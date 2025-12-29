@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="/css/style.css?v=3.1">
+    <style>
+        /* Ensure CSS is loaded */
+        .hero-banner {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+            padding: 25px 0 !important;
+            color: white !important;
+            margin-bottom: 0 !important;
+        }
+        .hero-banner .container {
+            padding: 0 !important;
+        }
+        .hero-banner h1 {
+            color: white !important;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3) !important;
+            font-size: 1.5rem !important;
+            font-weight: bold !important;
+            margin-bottom: 0.5rem !important;
+        }
+        .hero-banner .lead {
+            color: white !important;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3) !important;
+            font-size: 0.9rem !important;
+            margin-bottom: 0.5rem !important;
+        }
+        .hero-banner p {
+            font-size: 0.8rem !important;
+            margin-bottom: 0 !important;
+        }
+        .filter-sidebar {
+            background: white !important;
+            border: 1px solid #e9ecef !important;
+            border-radius: 8px !important;
+            padding: 20px !important;
+            margin-bottom: 20px !important;
+        }
+        .filter-section {
+            margin-bottom: 20px !important;
+        }
+        .filter-title {
+            font-weight: bold !important;
+            padding: 10px 0 !important;
+            cursor: pointer !important;
+            display: flex !important;
+            justify-content: space-between !important;
+            align-items: center !important;
+        }
+        .filter-options {
+            list-style: none !important;
+            padding: 0 !important;
+            margin: 0 !important;
+        }
+        .filter-options li {
+            margin-bottom: 8px !important;
+        }
+        .filter-options label {
+            display: flex !important;
+            align-items: center !important;
+            cursor: pointer !important;
+            padding: 8px !important;
+            border-radius: 4px !important;
+            transition: background 0.2s !important;
+        }
+        .filter-options label:hover {
+            background: #f8f9fa !important;
+        }
+        .list-header {
+            display: flex !important;
+            justify-content: space-between !important;
+            align-items: center !important;
+            margin-bottom: 30px !important;
+            padding: 20px !important;
+            background: white !important;
+            border-radius: 8px !important;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1) !important;
+        }
+        .service-card, .product-card {
+            border: 1px solid #e9ecef !important;
+            transition: transform 0.3s, box-shadow 0.3s !important;
+            height: 100% !important;
+        }
+        .service-card:hover, .product-card:hover {
+            transform: translateY(-5px) !important;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15) !important;
+        }
+        .product-card, .service-card {
+            border: 1px solid #e9ecef !important;
+            transition: transform 0.3s, box-shadow 0.3s !important;
+        }
+        .product-price {
+            font-size: 1.25rem !important;
+            font-weight: bold !important;
+            color: #dc3545 !important;
+        }
+        .product-actions {
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 8px !important;
+        }
+        .product-actions .btn {
+            width: 100% !important;
+        }
+        .floating-social-icons {
+            position: fixed !important;
+            right: 20px !important;
+            top: 50% !important;
+            transform: translateY(-50%) !important;
+            z-index: 1000 !important;
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 15px !important;
+        }
+        .floating-social-icons .social-icon {
+            width: 50px !important;
+            height: 50px !important;
+            border-radius: 50% !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            color: white !important;
+            font-size: 20px !important;
+            text-decoration: none !important;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2) !important;
+            transition: transform 0.3s !important;
+        }
+        .floating-social-icons .social-icon:hover {
+            transform: scale(1.1) !important;
+        }
+        .floating-social-icons .social-icon.zalo {
+            background-color: #0068FF !important;
+        }
+        .floating-social-icons .social-icon.phone {
+            background-color: #34C759 !important;
+        }
+        .floating-social-icons .social-icon.messenger {
+            background-color: #0084FF !important;
+        }
+        .floating-social-icons .social-icon.email {
+            background-color: #6C757D !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Banner -->
+    <div class="top-banner bg-light py-2">
+        <div class="container text-center">
+            <small class="text-muted">THƯƠNG HIỆU SALON TÓC HÀNG ĐẦU TẠI VIỆT NAM</small>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="/">
+                <i class="bi bi-scissors text-primary"></i> <span class="fs-3">SALON TÓC</span>
+                <small class="d-block text-muted small">SINCE 2024</small>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav mx-auto">
+                    <li class="nav-item">
+                        <a class="nav-link fw-semibold" href="/">TRANG CHỦ</a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link active fw-semibold dropdown-toggle" href="#" id="dichVuDropdown" role="button" data-bs-toggle="dropdown">
+                            DỊCH VỤ <i class="bi bi-chevron-down small"></i>
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><h6 class="dropdown-header fw-bold text-uppercase">DỊCH VỤ & SẢN PHẨM</h6></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="/dich-vu"><i class="bi bi-grid"></i> Tất cả dịch vụ</a></li>
+                            <% if (danhMucDichVu && danhMucDichVu.length > 0) { %>
+                                <% danhMucDichVu.forEach(function(dm) { %>
+                                    <li><a class="dropdown-item" href="/dich-vu?maDanhMuc=<%= dm.MaDanhMuc %>"><i class="bi bi-tag"></i> <%= dm.TenDanhMuc %></a></li>
+                                <% }); %>
+                            <% } %>
+                        </ul>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link fw-semibold dropdown-toggle" href="#" id="sanPhamDropdown" role="button" data-bs-toggle="dropdown">
+                            SẢN PHẨM <i class="bi bi-chevron-down small"></i>
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><h6 class="dropdown-header fw-bold text-uppercase">DỊCH VỤ & SẢN PHẨM</h6></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="/san-pham"><i class="bi bi-grid"></i> Tất cả sản phẩm</a></li>
+                            <% if (danhMucSanPham && danhMucSanPham.length > 0) { %>
+                                <% danhMucSanPham.forEach(function(dm) { %>
+                                    <li><a class="dropdown-item" href="/san-pham?maDanhMuc=<%= dm.MaDanhMuc %>"><i class="bi bi-tag"></i> <%= dm.TenDanhMuc %></a></li>
+                                <% }); %>
+                            <% } %>
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link fw-semibold" href="/stylist">STYLIST</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link fw-semibold" href="#lien-he">LIÊN HỆ</a>
+                    </li>
+                </ul>
+                <div class="d-flex align-items-center gap-3">
+                    <a href="#" class="text-dark"><i class="bi bi-search fs-5"></i></a>
+                    <% if (nguoiDung) { %>
+                        <div class="dropdown">
+                            <a href="#" class="text-dark position-relative dropdown-toggle" role="button" data-bs-toggle="dropdown" id="notificationDropdown" aria-expanded="false">
+                                <i class="bi bi-bell fs-5"></i>
+                                <% if (soLuongThongBaoChuaDoc > 0) { %>
+                                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="notification-badge"><%= soLuongThongBaoChuaDoc %></span>
+                                <% } else { %>
+                                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="notification-badge" style="display: none;">0</span>
+                                <% } %>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end notification-dropdown" style="width: 350px; max-height: 400px; overflow-y: auto;">
+                                <li>
+                                    <h6 class="dropdown-header d-flex justify-content-between align-items-center">
+                                        <span><i class="bi bi-bell"></i> Thông báo</span>
+                                        <a href="/thong-bao" class="text-primary small text-decoration-none">Xem tất cả</a>
+                                    </h6>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <div id="notification-list" class="px-2 py-2">
+                                        <div class="text-center py-3">
+                                            <div class="spinner-border spinner-border-sm text-primary" role="status">
+                                                <span class="visually-hidden">Loading...</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                    <% } %>
+                    <a href="<%= nguoiDung ? '/gio-hang' : '/dang-nhap' %>" class="text-dark position-relative">
+                        <i class="bi bi-cart3 fs-5"></i>
+                        <% if (nguoiDung) { %>
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="cart-badge">0</span>
+                        <% } %>
+                    </a>
+                    <% if (nguoiDung) { %>
+                        <div class="dropdown">
+                            <a class="text-dark text-decoration-none dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                <i class="bi bi-person-circle fs-4"></i> <%= nguoiDung.HoTen %>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <% if (nguoiDung.VaiTro === 'Admin') { %>
+                                    <li><a class="dropdown-item" href="/admin/dashboard">Dashboard Admin</a></li>
+                                <% } else if (nguoiDung.VaiTro === 'NhanVien') { %>
+                                    <li><a class="dropdown-item" href="/nhan-vien/dashboard">Dashboard Nhân viên</a></li>
+                                <% } else { %>
+                                    <li><a class="dropdown-item" href="/tai-khoan-cua-toi">Tài khoản của tôi</a></li>
+                                <% } %>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="/dang-xuat">Đăng xuất</a></li>
+                            </ul>
+                        </div>
+                    <% } else { %>
+                        <a href="/dang-nhap" class="btn btn-outline-primary">Đăng nhập</a>
+                        <a href="/dang-ky" class="btn btn-primary">Đăng ký</a>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    <% if (flash && flash.error && flash.error.length > 0) { %>
+        <% flash.error.forEach(function(error) { %>
+            <div class="alert alert-danger alert-dismissible fade show m-3" role="alert">
+                <i class="bi bi-exclamation-triangle"></i> <%= error %>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        <% }); %>
+    <% } %>
+    <% if (flash && flash.success && flash.success.length > 0) { %>
+        <% flash.success.forEach(function(success) { %>
+            <div class="alert alert-success alert-dismissible fade show m-3" role="alert">
+                <i class="bi bi-check-circle"></i> <%= success %>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        <% }); %>
+    <% } %>
+
+    <!-- Breadcrumb -->
+    <div class="container mt-3">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/">Trang chủ</a></li>
+                <li class="breadcrumb-item"><a href="/dich-vu">Danh mục dịch vụ</a></li>
+                <% if (maDanhMuc && maDanhMuc !== 'all' && danhMuc && danhMuc.find) { %>
+                    <% const selectedDanhMuc = danhMuc.find(dm => dm.MaDanhMuc == maDanhMuc); %>
+                    <% if (selectedDanhMuc) { %>
+                        <li class="breadcrumb-item active"><%= selectedDanhMuc.TenDanhMuc %></li>
+                    <% } else { %>
+                        <li class="breadcrumb-item active">Tất cả dịch vụ</li>
+                    <% } %>
+                <% } else { %>
+                    <li class="breadcrumb-item active">Tất cả dịch vụ</li>
+                <% } %>
+            </ol>
+        </nav>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container py-5">
+        <div class="row">
+            <!-- Sidebar Filter -->
+            <div class="col-lg-3 mb-4">
+                <div class="filter-sidebar">
+                    <h5 class="mb-4">BỘ LỌC</h5>
+                    
+                    <!-- Danh mục Filter -->
+                    <div class="filter-section">
+                        <div class="filter-title" data-bs-toggle="collapse" data-bs-target="#filterDanhMuc">
+                            <span>Danh mục</span>
+                            <i class="bi bi-chevron-down"></i>
+                        </div>
+                        <div class="collapse show" id="filterDanhMuc">
+                            <ul class="filter-options">
+                                <li>
+                                    <label>
+                                        <input type="radio" name="maDanhMuc" value="all" <%= maDanhMuc === 'all' ? 'checked' : '' %> data-url="/dich-vu">
+                                        <span>Tất cả</span>
+                                    </label>
+                                </li>
+                                <% if (danhMuc && Array.isArray(danhMuc)) { %>
+                                    <% danhMuc.forEach(function(dm) { %>
+                                    <li>
+                                        <label>
+                                            <input type="radio" name="maDanhMuc" value="<%= dm.MaDanhMuc %>" <%= maDanhMuc == dm.MaDanhMuc ? 'checked' : '' %> data-url="/dich-vu?maDanhMuc=<%= dm.MaDanhMuc %>">
+                                            <span><%= dm.TenDanhMuc %></span>
+                                        </label>
+                                    </li>
+                                    <% }); %>
+                                <% } %>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Khoảng giá Filter -->
+                    <div class="filter-section">
+                        <div class="filter-title" data-bs-toggle="collapse" data-bs-target="#filterGia">
+                            <span>Khoảng giá</span>
+                            <i class="bi bi-chevron-down"></i>
+                        </div>
+                        <div class="collapse" id="filterGia">
+                            <ul class="filter-options">
+                                <li>
+                                    <label>
+                                        <input type="radio" name="khoangGia" value="all" checked>
+                                        <span>Tất cả</span>
+                                    </label>
+                                </li>
+                                <li>
+                                    <label>
+                                        <input type="radio" name="khoangGia" value="0-50000">
+                                        <span>Dưới 50.000₫</span>
+                                    </label>
+                                </li>
+                                <li>
+                                    <label>
+                                        <input type="radio" name="khoangGia" value="50000-200000">
+                                        <span>50.000₫ - 200.000₫</span>
+                                    </label>
+                                </li>
+                                <li>
+                                    <label>
+                                        <input type="radio" name="khoangGia" value="200000-500000">
+                                        <span>200.000₫ - 500.000₫</span>
+                                    </label>
+                                </li>
+                                <li>
+                                    <label>
+                                        <input type="radio" name="khoangGia" value="500000+">
+                                        <span>Trên 500.000₫</span>
+                                    </label>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <% if (nguoiDung && (nguoiDung.VaiTro === 'Admin' || nguoiDung.VaiTro === 'NhanVien')) { %>
+                    <a href="/dich-vu/tao" class="btn btn-primary w-100 mb-3">
+                        <i class="bi bi-plus-circle"></i> Thêm dịch vụ
+                    </a>
+                <% } %>
+            </div>
+
+            <!-- Main Content Area -->
+            <div class="col-lg-9">
+                <!-- Form Tìm kiếm và Sắp xếp -->
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <form method="GET" action="/dich-vu" class="row g-3">
+                            <input type="hidden" name="maDanhMuc" value="<%= maDanhMuc %>">
+                            <div class="col-md-4">
+                                <label class="form-label">Tìm kiếm</label>
+                                <input type="text" class="form-control" name="timKiem" 
+                                       value="<%= filters ? filters.timKiem : '' %>" placeholder="Tên dịch vụ...">
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label">Giá từ (VNĐ)</label>
+                                <input type="number" class="form-control" name="giaMin" 
+                                       value="<%= filters ? filters.giaMin : '' %>" placeholder="0">
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label">Giá đến (VNĐ)</label>
+                                <input type="number" class="form-control" name="giaMax" 
+                                       value="<%= filters ? filters.giaMax : '' %>" placeholder="999999999">
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label">Sắp xếp</label>
+                                <select class="form-select" name="sapXep">
+                                    <option value="">Mặc định</option>
+                                    <option value="gia-tang" <%= filters && filters.sapXep === 'gia-tang' ? 'selected' : '' %>>Giá tăng dần</option>
+                                    <option value="gia-giam" <%= filters && filters.sapXep === 'gia-giam' ? 'selected' : '' %>>Giá giảm dần</option>
+                                    <option value="ten-az" <%= filters && filters.sapXep === 'ten-az' ? 'selected' : '' %>>Tên A-Z</option>
+                                    <option value="ten-za" <%= filters && filters.sapXep === 'ten-za' ? 'selected' : '' %>>Tên Z-A</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2 d-flex align-items-end">
+                                <button type="submit" class="btn btn-primary w-100">
+                                    <i class="bi bi-search"></i> Tìm
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- List Header -->
+                <div class="list-header">
+                    <div>
+                        <h2>DỊCH VỤ</h2>
+                        <span class="product-count"><%= dichVu ? dichVu.length : 0 %> dịch vụ</span>
+                    </div>
+                </div>
+
+                <!-- Service Grid -->
+                <div class="row g-4">
+                    <% if (dichVu && dichVu.length > 0) { %>
+                        <% dichVu.forEach(function(dv) { %>
+                            <div class="col-md-6 col-lg-3">
+                                <div class="service-card bg-white rounded shadow-sm h-100 overflow-hidden" style="border: 1px solid #e9ecef; transition: transform 0.3s, box-shadow 0.3s;">
+                                    <div class="service-image bg-light d-flex align-items-center justify-content-center" style="height: 250px; overflow: hidden;">
+                                        <% if (dv.HinhAnh) { %>
+                                            <img src="<%= dv.HinhAnh %>" alt="<%= dv.TenDichVu %>" class="w-100 h-100" style="object-fit: cover;" data-error-handler>
+                                        <% } else { %>
+                                            <i class="bi bi-scissors fs-1 text-muted"></i>
+                                        <% } %>
+                                    </div>
+                                    <div class="service-info" style="padding: 1rem;">
+                                        <div class="product-rating mb-2">
+                                            <small class="text-muted"><i class="bi bi-clock"></i> <%= dv.ThoiGianThucHien || 'N/A' %> phút</small>
+                                        </div>
+                                        <h6 class="service-title fw-bold mb-2" style="font-size: 1rem;"><%= dv.TenDichVu %></h6>
+                                        <p class="text-muted small mb-3" style="min-height: 40px; font-size: 0.875rem;"><%= (dv.MoTa || 'Dịch vụ chăm sóc tóc chuyên nghiệp').substring(0, 50) %><% if ((dv.MoTa || '').length > 50) { %>...<% } %></p>
+                                        <div class="product-price mb-3" style="font-size: 1.25rem; font-weight: bold; color: #dc3545;">
+                                            <%= new Intl.NumberFormat('vi-VN', {style: 'currency', currency: 'VND'}).format(dv.GiaTien) %>
+                                        </div>
+                                        <div class="product-actions d-flex flex-column gap-2">
+                                            <a href="/#dat-lich-tu-van" class="btn btn-dark btn-sm w-100" style="font-size: 0.875rem;">Đặt Lịch Tư Vấn</a>
+                                            <a href="/dich-vu/<%= dv.MaDichVu %>" class="btn btn-outline-dark btn-sm w-100" style="font-size: 0.875rem;">Xem Chi Tiết</a>
+                                        </div>
+                                        <% if (nguoiDung && (nguoiDung.VaiTro === 'Admin' || nguoiDung.VaiTro === 'NhanVien')) { %>
+                                            <div class="d-flex gap-2 mt-2">
+                                                <a href="/dich-vu/<%= dv.MaDichVu %>/sua" class="btn btn-warning btn-sm flex-fill">Sửa</a>
+                                                <form action="/dich-vu/<%= dv.MaDichVu %>/xoa" method="POST" class="flex-fill" data-confirm-delete="Bạn có chắc muốn xóa?">
+                                                    <button type="submit" class="btn btn-danger btn-sm w-100">Xóa</button>
+                                                </form>
+                                            </div>
+                                        <% } %>
+                                    </div>
+                                </div>
+                            </div>
+                        <% }); %>
+                    <% } else { %>
+                        <div class="col-12 text-center py-5">
+                            <i class="bi bi-scissors fs-1 text-muted mb-3 d-block"></i>
+                            <p class="text-muted">Không có dịch vụ nào</p>
+                            <% if (nguoiDung && (nguoiDung.VaiTro === 'Admin' || nguoiDung.VaiTro === 'NhanVien')) { %>
+                                <a href="/dich-vu/tao" class="btn btn-primary">Thêm dịch vụ</a>
+                            <% } %>
+                        </div>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Social Icons -->
+    <div class="floating-social-icons">
+        <a href="#" class="social-icon zalo" title="Zalo">
+            <i class="bi bi-chat-dots-fill"></i>
+        </a>
+        <a href="tel:0123456789" class="social-icon phone" title="Gọi điện">
+            <i class="bi bi-telephone-fill"></i>
+        </a>
+        <a href="#" class="social-icon messenger" title="Messenger">
+            <i class="bi bi-messenger"></i>
+        </a>
+        <a href="mailto:contact@salon.com" class="social-icon email" title="Email">
+            <i class="bi bi-envelope-fill"></i>
+        </a>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-light py-5 mt-5" id="lien-he">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <h5 class="fw-bold mb-3">SALON TÓC</h5>
+                    <p>Thương hiệu salon tóc hàng đầu tại Việt Nam. Chúng tôi cam kết mang đến dịch vụ tốt nhất cho khách hàng.</p>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <h5 class="fw-bold mb-3">Liên hệ</h5>
+                    <p><i class="bi bi-geo-alt"></i> 123 Đường ABC, Quận XYZ, TP.HCM</p>
+                    <p><i class="bi bi-telephone"></i> 0123 456 789</p>
+                    <p><i class="bi bi-envelope"></i> contact@salon.com</p>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <h5 class="fw-bold mb-3">Theo dõi chúng tôi</h5>
+                    <div class="d-flex gap-3">
+                        <a href="#" class="text-light fs-4"><i class="bi bi-facebook"></i></a>
+                        <a href="#" class="text-light fs-4"><i class="bi bi-instagram"></i></a>
+                        <a href="#" class="text-light fs-4"><i class="bi bi-youtube"></i></a>
+                    </div>
+                </div>
+            </div>
+            <hr class="my-4">
+            <div class="text-center">
+                <p class="mb-0">&copy; 2024 Salon Tóc. Tất cả quyền được bảo lưu.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/main.js"></script>
+    <% if (nguoiDung) { %>
+        <script src="/js/thongBao.js"></script>
+    <% } %>
+</body>
+</html>

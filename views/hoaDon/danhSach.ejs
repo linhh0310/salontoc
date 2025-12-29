@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %> - Salon Tóc</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <!-- Top Banner -->
+    <div class="top-banner bg-light py-2">
+        <div class="container text-center">
+            <small class="text-muted">THƯƠNG HIỆU SALON TÓC HÀNG ĐẦU TẠI VIỆT NAM</small>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="/">
+                <i class="bi bi-scissors text-primary"></i> <span class="fs-3">SALON TÓC</span>
+                <small class="d-block text-muted small">SINCE 2024</small>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav mx-auto">
+                    <li class="nav-item">
+                        <a class="nav-link fw-semibold" href="/">TRANG CHỦ</a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link fw-semibold dropdown-toggle" href="#" id="dichVuDropdown" role="button" data-bs-toggle="dropdown">
+                            DỊCH VỤ <i class="bi bi-chevron-down small"></i>
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><h6 class="dropdown-header fw-bold text-uppercase">DỊCH VỤ & SẢN PHẨM</h6></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="/dich-vu"><i class="bi bi-grid"></i> Tất cả dịch vụ</a></li>
+                            <% if (danhMucDichVu && danhMucDichVu.length > 0) { %>
+                                <% danhMucDichVu.forEach(function(dm) { %>
+                                    <li><a class="dropdown-item" href="/dich-vu?maDanhMuc=<%= dm.MaDanhMuc %>"><i class="bi bi-tag"></i> <%= dm.TenDanhMuc %></a></li>
+                                <% }); %>
+                            <% } %>
+                        </ul>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link fw-semibold dropdown-toggle" href="#" id="sanPhamDropdown" role="button" data-bs-toggle="dropdown">
+                            SẢN PHẨM <i class="bi bi-chevron-down small"></i>
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><h6 class="dropdown-header fw-bold text-uppercase">DỊCH VỤ & SẢN PHẨM</h6></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="/san-pham"><i class="bi bi-grid"></i> Tất cả sản phẩm</a></li>
+                            <% if (danhMucSanPham && danhMucSanPham.length > 0) { %>
+                                <% danhMucSanPham.forEach(function(dm) { %>
+                                    <li><a class="dropdown-item" href="/san-pham?maDanhMuc=<%= dm.MaDanhMuc %>"><i class="bi bi-tag"></i> <%= dm.TenDanhMuc %></a></li>
+                                <% }); %>
+                            <% } %>
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link fw-semibold" href="/stylist">STYLIST</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link fw-semibold" href="#lien-he">LIÊN HỆ</a>
+                    </li>
+                </ul>
+                <div class="d-flex align-items-center gap-3">
+                    <a href="<%= nguoiDung ? '/gio-hang' : '/dang-nhap' %>" class="text-dark position-relative">
+                        <i class="bi bi-cart3 fs-5"></i>
+                        <% if (nguoiDung) { %>
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="cart-badge">0</span>
+                        <% } %>
+                    </a>
+                    <% if (nguoiDung) { %>
+                        <div class="dropdown">
+                            <a class="text-dark text-decoration-none dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                <i class="bi bi-person-circle fs-4"></i> <%= nguoiDung.HoTen %>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" href="/tai-khoan-cua-toi">Tài khoản của tôi</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="/dang-xuat">Đăng xuất</a></li>
+                            </ul>
+                        </div>
+                    <% } else { %>
+                        <a href="/dang-nhap" class="btn btn-outline-primary">Đăng nhập</a>
+                        <a href="/dang-ky" class="btn btn-primary">Đăng ký</a>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container py-5">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1><i class="bi bi-receipt"></i> Danh sách hóa đơn</h1>
+            <a href="/tai-khoan-cua-toi?tab=lich-su" class="btn btn-outline-primary">
+                <i class="bi bi-arrow-left"></i> Quay lại
+            </a>
+        </div>
+
+        <% if (flash && flash.error && flash.error.length > 0) { %>
+            <% flash.error.forEach(function(error) { %>
+                <div class="alert alert-danger alert-dismissible fade show">
+                    <i class="bi bi-exclamation-triangle"></i> <%= error %>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            <% }); %>
+        <% } %>
+
+        <% if (hoaDon && hoaDon.length > 0) { %>
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-primary">
+                        <tr>
+                            <th>Mã hóa đơn</th>
+                            <th>Ngày lập</th>
+                            <th>Lịch hẹn</th>
+                            <th>Nhân viên</th>
+                            <th>Tổng tiền</th>
+                            <th>Trạng thái</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% hoaDon.forEach(function(hd) { %>
+                            <tr>
+                                <td><strong>#<%= hd.MaHoaDon %></strong></td>
+                                <td><%= new Date(hd.NgayLap).toLocaleDateString('vi-VN') %></td>
+                                <td>
+                                    <% if (hd.NgayHen) { %>
+                                        <%= new Date(hd.NgayHen).toLocaleDateString('vi-VN') %> <%= hd.GioHen %>
+                                    <% } else { %>
+                                        -
+                                    <% } %>
+                                </td>
+                                <td><%= hd.TenNhanVien || '-' %></td>
+                                <td>
+                                    <strong class="text-danger">
+                                        <%= new Intl.NumberFormat('vi-VN', {style: 'currency', currency: 'VND'}).format(hd.ThanhTien) %>
+                                    </strong>
+                                </td>
+                                <td>
+                                    <% if (hd.TrangThai === 'Đã thanh toán') { %>
+                                        <span class="badge bg-success"><%= hd.TrangThai %></span>
+                                    <% } else { %>
+                                        <span class="badge bg-warning"><%= hd.TrangThai %></span>
+                                    <% } %>
+                                </td>
+                                <td>
+                                    <div class="d-flex gap-2">
+                                        <a href="/hoa-don/<%= hd.MaHoaDon %>" class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-eye"></i> Xem
+                                        </a>
+                                        <a href="/hoa-don/<%= hd.MaHoaDon %>/pdf" class="btn btn-sm btn-outline-danger" target="_blank">
+                                            <i class="bi bi-file-pdf"></i> PDF
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        <% }); %>
+                    </tbody>
+                </table>
+            </div>
+        <% } else { %>
+            <div class="alert alert-info">
+                <i class="bi bi-info-circle"></i> Chưa có hóa đơn nào.
+            </div>
+        <% } %>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-light py-5 mt-5" id="lien-he">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <h5 class="fw-bold mb-3">SALON TÓC</h5>
+                    <p>Thương hiệu salon tóc hàng đầu tại Việt Nam.</p>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <h5 class="fw-bold mb-3">Liên hệ</h5>
+                    <p><i class="bi bi-telephone"></i> 0123 456 789</p>
+                    <p><i class="bi bi-envelope"></i> contact@salon.com</p>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <h5 class="fw-bold mb-3">Theo dõi chúng tôi</h5>
+                    <div class="d-flex gap-3">
+                        <a href="#" class="text-light fs-4"><i class="bi bi-facebook"></i></a>
+                        <a href="#" class="text-light fs-4"><i class="bi bi-instagram"></i></a>
+                        <a href="#" class="text-light fs-4"><i class="bi bi-youtube"></i></a>
+                    </div>
+                </div>
+            </div>
+            <hr class="my-4">
+            <div class="text-center">
+                <p class="mb-0">&copy; 2024 Salon Tóc. Tất cả quyền được bảo lưu.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+

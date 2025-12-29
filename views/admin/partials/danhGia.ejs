@@ -1,0 +1,330 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="mb-0"><i class="bi bi-star"></i> Quản lý đánh giá</h1>
+</div>
+
+<!-- Filter Form -->
+<form method="GET" onsubmit="event.preventDefault(); loadDanhGia(this);" class="mb-4">
+    <div class="row g-3">
+        <div class="col-md-3">
+            <select name="loai" class="form-select">
+                <option value="all" <%= filters.loai === 'all' ? 'selected' : '' %>>Tất cả</option>
+                <option value="dichVu" <%= filters.loai === 'dichVu' ? 'selected' : '' %>>Đánh giá dịch vụ</option>
+                <option value="stylist" <%= filters.loai === 'stylist' ? 'selected' : '' %>>Đánh giá stylist</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <select name="soSao" class="form-select">
+                <option value="all" <%= filters.soSao === 'all' ? 'selected' : '' %>>Tất cả sao</option>
+                <option value="5" <%= filters.soSao === '5' ? 'selected' : '' %>>5 sao</option>
+                <option value="4" <%= filters.soSao === '4' ? 'selected' : '' %>>4 sao</option>
+                <option value="3" <%= filters.soSao === '3' ? 'selected' : '' %>>3 sao</option>
+                <option value="2" <%= filters.soSao === '2' ? 'selected' : '' %>>2 sao</option>
+                <option value="1" <%= filters.soSao === '1' ? 'selected' : '' %>>1 sao</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <input type="text" name="timKiem" class="form-control" placeholder="Tìm kiếm theo tên khách hàng, dịch vụ..." value="<%= filters.timKiem || '' %>">
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary w-100">Lọc</button>
+        </div>
+    </div>
+</form>
+
+<% if (danhGia && danhGia.length > 0) { %>
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead class="table-primary">
+                <tr>
+                    <th>Mã</th>
+                    <th>Khách hàng</th>
+                    <th>Loại</th>
+                    <th>Đối tượng</th>
+                    <th>Số sao</th>
+                    <th>Nội dung</th>
+                    <th>Ngày đánh giá</th>
+                    <th>Phản hồi</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% danhGia.forEach(function(dg) { %>
+                    <tr>
+                        <td>#<%= dg.MaDanhGia %></td>
+                        <td><strong><%= dg.TenKhachHang || 'N/A' %></strong></td>
+                        <td>
+                            <% if (dg.MaDichVu && !dg.MaNhanVien) { %>
+                                <span class="badge bg-info">Dịch vụ</span>
+                            <% } else if (dg.MaNhanVien) { %>
+                                <span class="badge bg-primary">Stylist</span>
+                            <% } else { %>
+                                <span class="badge bg-secondary">-</span>
+                            <% } %>
+                        </td>
+                        <td>
+                            <% if (dg.MaDichVu) { %>
+                                <strong><%= dg.TenDichVu || 'N/A' %></strong>
+                            <% } %>
+                            <% if (dg.MaNhanVien) { %>
+                                <br><small class="text-muted">Stylist: <%= dg.TenNhanVien || 'N/A' %></small>
+                            <% } %>
+                        </td>
+                        <td>
+                            <% for (let i = 1; i <= 5; i++) { %>
+                                <i class="bi bi-star<%= i <= dg.SoSao ? '-fill' : '' %> text-warning"></i>
+                            <% } %>
+                            <br><small class="text-muted">(<%= dg.SoSao %>/5)</small>
+                        </td>
+                        <td>
+                            <div style="max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                                <%= dg.NoiDung || '<span class="text-muted">Không có nội dung</span>' %>
+                            </div>
+                        </td>
+                        <td><%= new Date(dg.NgayDanhGia).toLocaleString('vi-VN') %></td>
+                        <td>
+                            <% if (dg.PhanHoi) { %>
+                                <span class="badge bg-success">Đã phản hồi</span>
+                            <% } else { %>
+                                <span class="badge bg-secondary">Chưa phản hồi</span>
+                            <% } %>
+                        </td>
+                        <td>
+                            <div class="btn-group" role="group">
+                                <button class="btn btn-sm btn-primary" onclick="viewDanhGiaDetail(<%= dg.MaDanhGia %>)" title="Xem chi tiết">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                                <% if (!dg.PhanHoi) { %>
+                                    <button class="btn btn-sm btn-info" onclick="openPhanHoiModal(<%= dg.MaDanhGia %>)" title="Phản hồi">
+                                        <i class="bi bi-reply"></i>
+                                    </button>
+                                <% } %>
+                                <button class="btn btn-sm btn-danger" onclick="xoaDanhGia(<%= dg.MaDanhGia %>)" title="Xóa">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                <% }); %>
+            </tbody>
+        </table>
+    </div>
+<% } else { %>
+    <div class="alert alert-info">
+        <i class="bi bi-info-circle"></i> Chưa có đánh giá nào.
+    </div>
+<% } %>
+
+<script>
+// Load danh sách đánh giá
+function loadDanhGia(form) {
+    const formData = new FormData(form);
+    const params = new URLSearchParams(formData);
+    fetch(`/admin/api/danh-gia?${params}`)
+        .then(res => res.text())
+        .then(html => {
+            document.getElementById('main-content').innerHTML = html;
+        })
+        .catch(err => {
+            showAlert('danger', 'Có lỗi xảy ra: ' + err.message);
+        });
+}
+
+// Xem chi tiết đánh giá
+async function viewDanhGiaDetail(maDanhGia) {
+    try {
+        const response = await fetch(`/admin/api/danh-gia/${maDanhGia}`);
+        const data = await response.json();
+        
+        if (!data.success) {
+            showAlert('danger', data.message || 'Không thể tải chi tiết đánh giá');
+            return;
+        }
+        
+        const dg = data.danhGia;
+        let html = `
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-star"></i> Chi tiết đánh giá #${dg.MaDanhGia}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>Khách hàng:</strong> ${dg.TenKhachHang || 'N/A'}<br>
+                        <strong>Ngày đánh giá:</strong> ${new Date(dg.NgayDanhGia).toLocaleString('vi-VN')}
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Số sao:</strong> 
+                        ${Array(5).fill(0).map((_, i) => `<i class="bi bi-star${i < dg.SoSao ? '-fill' : ''} text-warning"></i>`).join('')}
+                        (${dg.SoSao}/5)
+                    </div>
+                </div>
+                
+                ${dg.MaDichVu ? `<div class="mb-3"><strong>Dịch vụ:</strong> ${dg.TenDichVu || 'N/A'}</div>` : ''}
+                ${dg.MaNhanVien ? `<div class="mb-3"><strong>Stylist:</strong> ${dg.TenNhanVien || 'N/A'}</div>` : ''}
+                ${dg.MaLichHen ? `<div class="mb-3"><strong>Lịch hẹn:</strong> #${dg.MaLichHen} - ${dg.NgayHen ? new Date(dg.NgayHen).toLocaleDateString('vi-VN') : ''} ${dg.GioHen || ''}</div>` : ''}
+                
+                <div class="mb-3">
+                    <strong>Nội dung:</strong>
+                    <div class="border p-3 rounded mt-2">
+                        ${dg.NoiDung || '<span class="text-muted">Không có nội dung</span>'}
+                    </div>
+                </div>
+                
+                ${dg.PhanHoi ? `
+                <div class="mb-3">
+                    <strong>Phản hồi từ admin:</strong>
+                    <div class="border p-3 rounded mt-2 bg-light">
+                        ${dg.PhanHoi}
+                    </div>
+                    <small class="text-muted">Ngày phản hồi: ${dg.NgayPhanHoi ? new Date(dg.NgayPhanHoi).toLocaleString('vi-VN') : ''}</small>
+                </div>
+                ` : ''}
+            </div>
+            <div class="modal-footer">
+                ${!dg.PhanHoi ? `<button type="button" class="btn btn-info" onclick="openPhanHoiModal(${maDanhGia})"><i class="bi bi-reply"></i> Phản hồi</button>` : ''}
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+            </div>
+        `;
+        
+        let modalElement = document.getElementById('danhGiaDetailModal');
+        if (!modalElement) {
+            modalElement = document.createElement('div');
+            modalElement.className = 'modal fade';
+            modalElement.id = 'danhGiaDetailModal';
+            modalElement.setAttribute('tabindex', '-1');
+            document.body.appendChild(modalElement);
+        }
+        
+        modalElement.innerHTML = `<div class="modal-dialog modal-lg"><div class="modal-content">${html}</div></div>`;
+        const modal = new bootstrap.Modal(modalElement);
+        modal.show();
+    } catch (error) {
+        console.error('Lỗi xem chi tiết đánh giá:', error);
+        showAlert('danger', 'Có lỗi xảy ra: ' + error.message);
+    }
+}
+
+// Mở modal phản hồi
+async function openPhanHoiModal(maDanhGia) {
+    try {
+        const response = await fetch(`/admin/api/danh-gia/${maDanhGia}`);
+        const data = await response.json();
+        
+        if (!data.success) {
+            showAlert('danger', 'Không thể tải thông tin đánh giá');
+            return;
+        }
+        
+        const dg = data.danhGia;
+        
+        let html = `
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-reply"></i> Phản hồi đánh giá #${dg.MaDanhGia}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-info">
+                    <strong>Khách hàng:</strong> ${dg.TenKhachHang || 'N/A'}<br>
+                    <strong>Đánh giá:</strong> ${Array(5).fill(0).map((_, i) => `<i class="bi bi-star${i < dg.SoSao ? '-fill' : ''} text-warning"></i>`).join('')} (${dg.SoSao}/5)
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Nội dung phản hồi <span class="text-danger">*</span></label>
+                    <textarea class="form-control" id="phanHoiNoiDung" rows="5" placeholder="Nhập nội dung phản hồi..." required>${dg.PhanHoi || ''}</textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-primary" onclick="submitPhanHoi(${maDanhGia})">
+                    <i class="bi bi-send"></i> Gửi phản hồi
+                </button>
+            </div>
+        `;
+        
+        let modalElement = document.getElementById('phanHoiModal');
+        if (!modalElement) {
+            modalElement = document.createElement('div');
+            modalElement.className = 'modal fade';
+            modalElement.id = 'phanHoiModal';
+            modalElement.setAttribute('tabindex', '-1');
+            document.body.appendChild(modalElement);
+        }
+        
+        modalElement.innerHTML = `<div class="modal-dialog"><div class="modal-content">${html}</div></div>`;
+        const modal = new bootstrap.Modal(modalElement);
+        modal.show();
+    } catch (error) {
+        console.error('Lỗi mở modal phản hồi:', error);
+        showAlert('danger', 'Có lỗi xảy ra: ' + error.message);
+    }
+}
+
+// Submit phản hồi
+async function submitPhanHoi(maDanhGia) {
+    const noiDung = document.getElementById('phanHoiNoiDung').value.trim();
+    
+    if (!noiDung) {
+        showAlert('danger', 'Vui lòng nhập nội dung phản hồi');
+        return;
+    }
+    
+    try {
+        const response = await fetch(`/admin/api/danh-gia/${maDanhGia}/phan-hoi`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ phanHoi: noiDung })
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            showAlert('success', result.message || 'Gửi phản hồi thành công!');
+            bootstrap.Modal.getInstance(document.getElementById('phanHoiModal')).hide();
+            setTimeout(() => {
+                loadDanhGia(document.querySelector('form[onsubmit*="loadDanhGia"]'));
+            }, 500);
+        } else {
+            showAlert('danger', result.message || 'Có lỗi xảy ra');
+        }
+    } catch (error) {
+        console.error('Lỗi gửi phản hồi:', error);
+        showAlert('danger', 'Có lỗi xảy ra: ' + error.message);
+    }
+}
+
+// Xóa đánh giá
+async function xoaDanhGia(maDanhGia) {
+    if (!confirm('Bạn có chắc chắn muốn xóa đánh giá này? Hành động này không thể hoàn tác!')) {
+        return;
+    }
+    
+    try {
+        const response = await fetch(`/admin/api/danh-gia/${maDanhGia}`, {
+            method: 'DELETE'
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            showAlert('success', result.message || 'Xóa đánh giá thành công!');
+            setTimeout(() => {
+                loadDanhGia(document.querySelector('form[onsubmit*="loadDanhGia"]'));
+            }, 500);
+        } else {
+            showAlert('danger', result.message || 'Có lỗi xảy ra khi xóa đánh giá');
+        }
+    } catch (error) {
+        console.error('Lỗi xóa đánh giá:', error);
+        showAlert('danger', 'Có lỗi xảy ra: ' + error.message);
+    }
+}
+
+// Export functions to global scope
+window.loadDanhGia = loadDanhGia;
+window.viewDanhGiaDetail = viewDanhGiaDetail;
+window.openPhanHoiModal = openPhanHoiModal;
+window.submitPhanHoi = submitPhanHoi;
+window.xoaDanhGia = xoaDanhGia;
+</script>
+

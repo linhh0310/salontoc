@@ -1,0 +1,746 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="mb-0"><i class="bi bi-scissors"></i> Quản lý dịch vụ</h1>
+    <div>
+        <button class="btn btn-primary" onclick="openDichVuModal()" id="btnThemDichVu" style="display: none;">
+            <i class="bi bi-plus-circle"></i> Thêm dịch vụ mới
+        </button>
+        <button class="btn btn-success" onclick="openDanhMucDichVuModal()" id="btnThemDanhMuc" style="display: none;">
+            <i class="bi bi-plus-circle"></i> Thêm danh mục mới
+        </button>
+    </div>
+</div>
+
+<!-- Dashboard Statistics -->
+<% if (typeof stats !== 'undefined' && stats) { %>
+<div class="row mb-4">
+    <div class="col-md-4 mb-3">
+        <div class="card border-0 shadow-sm h-100 admin-stat-card bg-primary">
+            <div class="card-body text-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-white-50 mb-2">Tổng dịch vụ</h6>
+                        <h2 class="mb-0"><%= stats.tongDichVu || 0 %></h2>
+                    </div>
+                    <i class="bi bi-scissors" style="font-size: 3rem; opacity: 0.3;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card border-0 shadow-sm h-100 admin-stat-card bg-success">
+            <div class="card-body text-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-white-50 mb-2">Đang hoạt động</h6>
+                        <h2 class="mb-0"><%= stats.dichVuDangHoatDong || 0 %></h2>
+                    </div>
+                    <i class="bi bi-check-circle-fill" style="font-size: 3rem; opacity: 0.3;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card border-0 shadow-sm h-100 admin-stat-card bg-info">
+            <div class="card-body text-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-white-50 mb-2">Tổng danh mục</h6>
+                        <h2 class="mb-0"><%= stats.tongDanhMuc || 0 %></h2>
+                    </div>
+                    <i class="bi bi-tags-fill" style="font-size: 3rem; opacity: 0.3;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<% } %>
+
+<!-- Tabs Navigation -->
+<ul class="nav nav-tabs mb-4" id="dichVuTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="dichVu-tab" data-bs-toggle="tab" data-bs-target="#dichVu-pane" type="button" role="tab" data-tab="dichVu">
+            <i class="bi bi-scissors"></i> Dịch vụ
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="danhMuc-tab" data-bs-toggle="tab" data-bs-target="#danhMuc-pane" type="button" role="tab" data-tab="danhMuc">
+            <i class="bi bi-tags"></i> Danh mục
+        </button>
+    </li>
+</ul>
+
+<!-- Tab Content -->
+<div class="tab-content" id="dichVuTabContent">
+    <!-- Tab Dịch vụ -->
+    <div class="tab-pane fade show active" id="dichVu-pane" role="tabpanel">
+
+<!-- Modal Thêm/Sửa Dịch vụ -->
+<div class="modal fade" id="dichVuModal" tabindex="-1" aria-labelledby="dichVuModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="dichVuModalLabel">
+                    <i class="bi bi-plus-circle"></i> Thêm dịch vụ mới
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="dichVuForm" onsubmit="event.preventDefault(); submitDichVuForm();">
+                <div class="modal-body">
+                    <input type="hidden" id="dichVuMaDichVu" name="MaDichVu">
+                    
+                    <div class="mb-3">
+                        <label for="dichVuMaDanhMuc" class="form-label">Danh mục</label>
+                        <select class="form-select" id="dichVuMaDanhMuc" name="MaDanhMuc">
+                            <option value="">-- Chọn danh mục --</option>
+                            <% if (danhMuc && danhMuc.length > 0) { %>
+                                <% danhMuc.forEach(function(dm) { %>
+                                    <option value="<%= dm.MaDanhMuc %>"><%= dm.TenDanhMuc %></option>
+                                <% }); %>
+                            <% } %>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="dichVuTenDichVu" class="form-label">Tên dịch vụ <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="dichVuTenDichVu" name="TenDichVu" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="dichVuMoTa" class="form-label">Mô tả</label>
+                        <textarea class="form-control" id="dichVuMoTa" name="MoTa" rows="4"></textarea>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="dichVuGiaTien" class="form-label">Giá tiền <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control" id="dichVuGiaTien" name="GiaTien" min="0" step="1000" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="dichVuThoiGianThucHien" class="form-label">Thời gian thực hiện (phút)</label>
+                            <input type="number" class="form-control" id="dichVuThoiGianThucHien" name="ThoiGianThucHien" min="0" placeholder="30">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="dichVuHinhAnh" class="form-label">Hình ảnh</label>
+                        <input type="text" class="form-control" id="dichVuHinhAnh" name="HinhAnh" placeholder="/img/ten-file.jpg">
+                        <small class="text-muted">Nhập đường dẫn ảnh (ví dụ: /img/8.jpg)</small>
+                        <div id="dichVuHinhAnhPreview" class="mt-2"></div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-circle"></i> Lưu
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Filter Form -->
+<form method="GET" action="/admin/api/dich-vu" onsubmit="event.preventDefault(); loadDichVu(this);" class="mb-4">
+    <div class="row g-3">
+        <div class="col-md-3">
+            <select name="maDanhMuc" class="form-select">
+                <option value="all" <%= filters.maDanhMuc === 'all' ? 'selected' : '' %>>Tất cả danh mục</option>
+                <% if (danhMuc && danhMuc.length > 0) { %>
+                    <% danhMuc.forEach(function(dm) { %>
+                        <option value="<%= dm.MaDanhMuc %>" <%= filters.maDanhMuc == dm.MaDanhMuc ? 'selected' : '' %>><%= dm.TenDanhMuc %></option>
+                    <% }); %>
+                <% } %>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <input type="text" name="timKiem" class="form-control" placeholder="Tìm kiếm..." value="<%= filters.timKiem %>">
+        </div>
+        <div class="col-md-2">
+            <input type="number" name="giaMin" class="form-control" placeholder="Giá tối thiểu" value="<%= filters.giaMin %>">
+        </div>
+        <div class="col-md-2">
+            <input type="number" name="giaMax" class="form-control" placeholder="Giá tối đa" value="<%= filters.giaMax %>">
+        </div>
+        <div class="col-md-2">
+            <select name="sapXep" class="form-select">
+                <option value="moi-nhat" <%= filters.sapXep === 'moi-nhat' ? 'selected' : '' %>>Mới nhất</option>
+                <option value="gia-tang" <%= filters.sapXep === 'gia-tang' ? 'selected' : '' %>>Giá tăng dần</option>
+                <option value="gia-giam" <%= filters.sapXep === 'gia-giam' ? 'selected' : '' %>>Giá giảm dần</option>
+                <option value="ten-az" <%= filters.sapXep === 'ten-az' ? 'selected' : '' %>>Tên A-Z</option>
+                <option value="ten-za" <%= filters.sapXep === 'ten-za' ? 'selected' : '' %>>Tên Z-A</option>
+            </select>
+        </div>
+    </div>
+    <div class="row mt-2">
+        <div class="col-12">
+            <button type="submit" class="btn btn-primary">Lọc</button>
+            <button type="button" class="btn btn-secondary" onclick="resetDichVuFilter()">Reset</button>
+        </div>
+    </div>
+</form>
+
+<% if (dichVu && dichVu.length > 0) { %>
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead class="table-primary">
+                <tr>
+                    <th>Mã</th>
+                    <th>Tên dịch vụ</th>
+                    <th>Danh mục</th>
+                    <th>Giá</th>
+                    <th>Thời gian</th>
+                    <th>Trạng thái</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% dichVu.forEach(function(dv) { %>
+                    <tr>
+                        <td>#<%= dv.MaDichVu %></td>
+                        <td><strong><%= dv.TenDichVu %></strong></td>
+                        <td><%= dv.TenDanhMuc || '-' %></td>
+                        <td><%= new Intl.NumberFormat('vi-VN', {style: 'currency', currency: 'VND'}).format(dv.GiaTien) %></td>
+                        <td><%= dv.ThoiGianThucHien || '-' %> phút</td>
+                        <td>
+                            <% if (dv.TrangThai == 1) { %>
+                                <span class="badge bg-success">Hoạt động</span>
+                            <% } else { %>
+                                <span class="badge bg-secondary">Ngừng</span>
+                            <% } %>
+                        </td>
+                        <td>
+                            <button class="btn btn-sm btn-info" onclick="viewDichVu(<%= dv.MaDichVu %>)" title="Xem chi tiết">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                            <button class="btn btn-sm btn-warning" onclick="openDichVuModal(<%= dv.MaDichVu %>)" title="Sửa">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                            <button class="btn btn-sm btn-danger" onclick="deleteDichVu(<%= dv.MaDichVu %>)" title="Xóa">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                <% }); %>
+            </tbody>
+        </table>
+    </div>
+<% } else { %>
+    <div class="alert alert-info">
+        <i class="bi bi-info-circle"></i> Chưa có dịch vụ nào.
+    </div>
+<% } %>
+    </div>
+
+    <!-- Tab Danh mục -->
+    <div class="tab-pane fade" id="danhMuc-pane" role="tabpanel">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-primary">
+                    <tr>
+                        <th>Mã</th>
+                        <th>Tên danh mục</th>
+                        <th>Mô tả</th>
+                        <th>Số dịch vụ</th>
+                        <th>Trạng thái</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody id="danhMucDichVuTableBody">
+                    <tr>
+                        <td colspan="6" class="text-center">
+                            <div class="spinner-border spinner-border-sm text-primary" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+// Đảm bảo tất cả các hàm ở global scope
+(function() {
+// Wrapper để tránh conflict với các biến global
+
+function loadDichVu(form) {
+    const formData = new FormData(form);
+    const params = new URLSearchParams(formData);
+    fetch(`/admin/api/dich-vu?${params}`)
+        .then(res => res.text())
+        .then(html => {
+            document.getElementById('main-content').innerHTML = html;
+        })
+        .catch(err => {
+            showAlert('danger', 'Có lỗi xảy ra: ' + err.message);
+        });
+}
+
+function resetDichVuFilter() {
+    fetch('/admin/api/dich-vu')
+        .then(res => res.text())
+        .then(html => {
+            document.getElementById('main-content').innerHTML = html;
+        })
+        .catch(err => {
+            showAlert('danger', 'Có lỗi xảy ra: ' + err.message);
+        });
+}
+
+// Mở modal thêm/sửa dịch vụ
+async function openDichVuModal(maDichVu = null) {
+    const modal = new bootstrap.Modal(document.getElementById('dichVuModal'));
+    const form = document.getElementById('dichVuForm');
+    const modalTitle = document.getElementById('dichVuModalLabel');
+    
+    // Reset form
+    form.reset();
+    document.getElementById('dichVuMaDichVu').value = '';
+    document.getElementById('dichVuHinhAnhPreview').innerHTML = '';
+    
+    if (maDichVu) {
+        // Sửa: Load dữ liệu
+        modalTitle.innerHTML = '<i class="bi bi-pencil-square"></i> Sửa dịch vụ';
+        try {
+            const response = await fetch(`/admin/api/dich-vu/${maDichVu}`);
+            const data = await response.json();
+            
+            if (data.success) {
+                const dv = data.dichVu;
+                document.getElementById('dichVuMaDichVu').value = dv.MaDichVu || '';
+                document.getElementById('dichVuMaDanhMuc').value = dv.MaDanhMuc || '';
+                document.getElementById('dichVuTenDichVu').value = dv.TenDichVu || '';
+                document.getElementById('dichVuMoTa').value = dv.MoTa || '';
+                document.getElementById('dichVuGiaTien').value = dv.GiaTien || '';
+                document.getElementById('dichVuThoiGianThucHien').value = dv.ThoiGianThucHien || '';
+                document.getElementById('dichVuHinhAnh').value = dv.HinhAnh || '';
+                
+                // Preview hình ảnh
+                if (dv.HinhAnh) {
+                    document.getElementById('dichVuHinhAnhPreview').innerHTML = 
+                        `<img src="${dv.HinhAnh}" alt="Preview" class="img-thumbnail" style="max-width: 200px; max-height: 200px;">`;
+                }
+            } else {
+                showAlert('danger', data.message || 'Không thể tải dữ liệu');
+                return;
+            }
+        } catch (error) {
+            showAlert('danger', 'Có lỗi xảy ra: ' + error.message);
+            return;
+        }
+    } else {
+        // Thêm mới
+        modalTitle.innerHTML = '<i class="bi bi-plus-circle"></i> Thêm dịch vụ mới';
+    }
+    
+    modal.show();
+}
+
+// Submit form dịch vụ
+async function submitDichVuForm() {
+    const form = document.getElementById('dichVuForm');
+    const formData = new FormData(form);
+    const maDichVu = document.getElementById('dichVuMaDichVu').value;
+    
+    const url = maDichVu ? `/admin/api/dich-vu/${maDichVu}` : '/admin/api/dich-vu';
+    const method = maDichVu ? 'PUT' : 'POST';
+    
+    try {
+        const response = await fetch(url, {
+            method: method,
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(Object.fromEntries(formData))
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            showAlert('success', result.message || 'Thao tác thành công!');
+            bootstrap.Modal.getInstance(document.getElementById('dichVuModal')).hide();
+            
+            // Reload danh sách
+            const currentSection = window.history.state?.section || 'dich-vu';
+            loadSection(currentSection);
+        } else {
+            showAlert('danger', result.message || 'Có lỗi xảy ra');
+        }
+    } catch (error) {
+        showAlert('danger', 'Có lỗi xảy ra: ' + error.message);
+    }
+}
+
+// Xóa dịch vụ
+async function deleteDichVu(maDichVu) {
+    if (!confirm('Bạn có chắc chắn muốn xóa dịch vụ này?')) return;
+    
+    try {
+        const response = await fetch(`/admin/api/dich-vu/${maDichVu}`, {
+            method: 'DELETE'
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            showAlert('success', 'Xóa dịch vụ thành công!');
+            const currentSection = window.history.state?.section || 'dich-vu';
+            loadSection(currentSection);
+        } else {
+            showAlert('danger', result.message || 'Có lỗi xảy ra');
+        }
+    } catch (error) {
+        showAlert('danger', 'Có lỗi xảy ra: ' + error.message);
+    }
+}
+
+// Xem chi tiết dịch vụ (mở tab mới)
+function viewDichVu(maDichVu) {
+    window.open(`/dich-vu/${maDichVu}`, '_blank');
+}
+
+// ============================================
+// QUẢN LÝ DANH MỤC DỊCH VỤ
+// ============================================
+
+// Hiển thị tab dịch vụ
+function showDichVuTab() {
+    document.getElementById('btnThemDichVu').style.display = 'inline-block';
+    document.getElementById('btnThemDanhMuc').style.display = 'none';
+}
+
+// Đảm bảo các hàm ở global scope
+window.showDichVuTab = showDichVuTab;
+window.showDanhMucTab = showDanhMucTab;
+window.loadDanhMucDichVu = loadDanhMucDichVu;
+window.openDanhMucDichVuModal = openDanhMucDichVuModal;
+window.submitDanhMucDichVuForm = submitDanhMucDichVuForm;
+window.deleteDanhMucDichVu = deleteDanhMucDichVu;
+
+// Khởi tạo tabs với event listeners
+function initDichVuTabs() {
+    const tabsContainer = document.getElementById('dichVuTabs');
+    if (!tabsContainer) return;
+    
+    // Thêm event listeners cho tabs
+    tabsContainer.addEventListener('click', function(e) {
+        const btn = e.target.closest('button[data-tab]');
+        if (!btn) return;
+        
+        const tabName = btn.getAttribute('data-tab');
+        if (tabName === 'dichVu') {
+            showDichVuTab();
+        } else if (tabName === 'danhMuc') {
+            showDanhMucTab();
+        }
+    });
+    
+    // Lắng nghe Bootstrap tab events
+    const tabButtons = tabsContainer.querySelectorAll('button[data-bs-toggle="tab"]');
+    tabButtons.forEach(btn => {
+        btn.addEventListener('shown.bs.tab', function(e) {
+            const tabName = this.getAttribute('data-tab');
+            console.log('Tab shown:', tabName);
+            if (tabName === 'dichVu') {
+                showDichVuTab();
+            } else if (tabName === 'danhMuc') {
+                showDanhMucTab();
+            }
+        });
+        
+        // Cũng lắng nghe click để load ngay
+        btn.addEventListener('click', function(e) {
+            const tabName = this.getAttribute('data-tab');
+            if (tabName === 'danhMuc') {
+                // Load ngay khi click, không đợi Bootstrap
+                setTimeout(() => {
+                    showDanhMucTab();
+                }, 100);
+            }
+        });
+    });
+    
+    // Khởi tạo tab mặc định
+    setTimeout(() => {
+        showDichVuTab();
+    }, 50);
+}
+
+// Khởi tạo khi load trang
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initDichVuTabs);
+} else {
+    // DOM đã được load
+    setTimeout(initDichVuTabs, 100);
+}
+
+// Hiển thị tab danh mục
+async function showDanhMucTab() {
+    console.log('showDanhMucTab được gọi');
+    document.getElementById('btnThemDichVu').style.display = 'none';
+    document.getElementById('btnThemDanhMuc').style.display = 'inline-block';
+    
+    // Đảm bảo tab pane được hiển thị
+    const tabPane = document.getElementById('danhMuc-pane');
+    if (tabPane) {
+        tabPane.classList.add('show', 'active');
+    }
+    
+    // Đợi tab được active trước khi load dữ liệu
+    setTimeout(async () => {
+        console.log('Bắt đầu load danh mục...');
+        await loadDanhMucDichVu();
+    }, 300);
+}
+
+// Load danh sách danh mục
+async function loadDanhMucDichVu() {
+    // Đợi một chút để đảm bảo tab đã được active và element đã render
+    await new Promise(resolve => setTimeout(resolve, 200));
+    
+    const tbody = document.getElementById('danhMucDichVuTableBody');
+    if (!tbody) {
+        console.error('Không tìm thấy element danhMucDichVuTableBody. Đang thử lại...');
+        // Thử lại sau 500ms
+        setTimeout(() => {
+            const retryTbody = document.getElementById('danhMucDichVuTableBody');
+            if (retryTbody) {
+                loadDanhMucDichVu();
+            } else {
+                console.error('Vẫn không tìm thấy element sau khi retry');
+            }
+        }, 500);
+        return;
+    }
+    
+    // Hiển thị loading
+    tbody.innerHTML = `
+        <tr>
+            <td colspan="6" class="text-center">
+                <div class="spinner-border spinner-border-sm text-primary" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+            </td>
+        </tr>
+    `;
+    
+    try {
+        console.log('Đang gọi API /admin/api/dich-vu/danh-muc...');
+        const response = await fetch('/admin/api/dich-vu/danh-muc');
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        
+        const data = await response.json();
+        console.log('API response:', data);
+        
+        if (data.success) {
+            if (data.danhMuc && data.danhMuc.length > 0) {
+                console.log(`Tìm thấy ${data.danhMuc.length} danh mục`);
+                let html = '';
+                data.danhMuc.forEach(function(dm) {
+                    html += `
+                        <tr>
+                            <td>#${dm.MaDanhMuc}</td>
+                            <td><strong>${dm.TenDanhMuc}</strong></td>
+                            <td>${dm.MoTa || '-'}</td>
+                            <td><span class="badge bg-info">${dm.SoDichVu || 0} dịch vụ</span></td>
+                            <td>
+                                ${dm.TrangThai == 1 
+                                    ? '<span class="badge bg-success">Hoạt động</span>' 
+                                    : '<span class="badge bg-secondary">Ngừng</span>'}
+                            </td>
+                            <td>
+                                <button class="btn btn-sm btn-warning" onclick="if(typeof openDanhMucDichVuModal === 'function') openDanhMucDichVuModal(${dm.MaDanhMuc})" title="Sửa">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                                <button class="btn btn-sm btn-danger" onclick="if(typeof deleteDanhMucDichVu === 'function') deleteDanhMucDichVu(${dm.MaDanhMuc})" title="Xóa">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                });
+                tbody.innerHTML = html;
+                console.log('Đã render danh sách danh mục');
+            } else {
+                console.log('Không có danh mục nào');
+                tbody.innerHTML = '<tr><td colspan="6" class="text-center">Chưa có danh mục nào</td></tr>';
+            }
+        } else {
+            console.error('API trả về success: false', data.message);
+            tbody.innerHTML = `<tr><td colspan="6" class="text-center text-danger">${data.message || 'Có lỗi xảy ra'}</td></tr>`;
+        }
+    } catch (error) {
+        console.error('Lỗi load danh mục:', error);
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center text-danger">Lỗi: ${error.message}</td></tr>`;
+        showAlert('danger', 'Có lỗi xảy ra khi tải danh mục: ' + error.message);
+    }
+}
+
+// Mở modal thêm/sửa danh mục
+async function openDanhMucDichVuModal(maDanhMuc = null) {
+    const modal = new bootstrap.Modal(document.getElementById('danhMucDichVuModal'));
+    const form = document.getElementById('danhMucDichVuForm');
+    const modalTitle = document.getElementById('danhMucDichVuModalLabel');
+    
+    form.reset();
+    document.getElementById('danhMucDichVuMaDanhMuc').value = '';
+    document.getElementById('danhMucDichVuTrangThai').checked = true;
+    
+    if (maDanhMuc) {
+        modalTitle.innerHTML = '<i class="bi bi-pencil-square"></i> Sửa danh mục';
+        try {
+            const response = await fetch(`/admin/api/dich-vu/danh-muc/${maDanhMuc}`);
+            const data = await response.json();
+            
+            if (data.success) {
+                const dm = data.danhMuc;
+                document.getElementById('danhMucDichVuMaDanhMuc').value = dm.MaDanhMuc || '';
+                document.getElementById('danhMucDichVuTenDanhMuc').value = dm.TenDanhMuc || '';
+                document.getElementById('danhMucDichVuMoTa').value = dm.MoTa || '';
+                document.getElementById('danhMucDichVuTrangThai').checked = dm.TrangThai == 1;
+            } else {
+                showAlert('danger', data.message || 'Không thể tải dữ liệu');
+                return;
+            }
+        } catch (error) {
+            showAlert('danger', 'Có lỗi xảy ra: ' + error.message);
+            return;
+        }
+    } else {
+        modalTitle.innerHTML = '<i class="bi bi-plus-circle"></i> Thêm danh mục mới';
+    }
+    
+    modal.show();
+}
+
+// Submit form danh mục
+async function submitDanhMucDichVuForm() {
+    const form = document.getElementById('danhMucDichVuForm');
+    const formData = new FormData(form);
+    const maDanhMuc = document.getElementById('danhMucDichVuMaDanhMuc').value;
+    
+    const data = {
+        TenDanhMuc: document.getElementById('danhMucDichVuTenDanhMuc').value,
+        MoTa: document.getElementById('danhMucDichVuMoTa').value,
+        TrangThai: document.getElementById('danhMucDichVuTrangThai').checked ? 1 : 0
+    };
+    
+    const url = maDanhMuc ? `/admin/api/dich-vu/danh-muc/${maDanhMuc}` : '/admin/api/dich-vu/danh-muc';
+    const method = maDanhMuc ? 'PUT' : 'POST';
+    
+    try {
+        const response = await fetch(url, {
+            method: method,
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(data)
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            showAlert('success', result.message || 'Thao tác thành công!');
+            bootstrap.Modal.getInstance(document.getElementById('danhMucDichVuModal')).hide();
+            await loadDanhMucDichVu();
+            // Reload lại section để cập nhật dropdown danh mục
+            const currentSection = window.history.state?.section || 'dich-vu';
+            loadSection(currentSection);
+        } else {
+            showAlert('danger', result.message || 'Có lỗi xảy ra');
+        }
+    } catch (error) {
+        showAlert('danger', 'Có lỗi xảy ra: ' + error.message);
+    }
+}
+
+// Xóa danh mục
+async function deleteDanhMucDichVu(maDanhMuc) {
+    if (!confirm('Bạn có chắc chắn muốn xóa danh mục này? Các dịch vụ trong danh mục sẽ không bị xóa nhưng sẽ mất liên kết.')) return;
+    
+    try {
+        const response = await fetch(`/admin/api/dich-vu/danh-muc/${maDanhMuc}`, {
+            method: 'DELETE'
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            showAlert('success', 'Xóa danh mục thành công!');
+            await loadDanhMucDichVu();
+            // Reload lại section để cập nhật dropdown danh mục
+            const currentSection = window.history.state?.section || 'dich-vu';
+            loadSection(currentSection);
+        } else {
+            showAlert('danger', result.message || 'Có lỗi xảy ra');
+        }
+    } catch (error) {
+        showAlert('danger', 'Có lỗi xảy ra: ' + error.message);
+    }
+}
+
+// Export tất cả hàm ra global scope (nếu chưa export)
+if (typeof window.loadDichVu === 'undefined') window.loadDichVu = loadDichVu;
+if (typeof window.resetDichVuFilter === 'undefined') window.resetDichVuFilter = resetDichVuFilter;
+if (typeof window.openDichVuModal === 'undefined') window.openDichVuModal = openDichVuModal;
+if (typeof window.submitDichVuForm === 'undefined') window.submitDichVuForm = submitDichVuForm;
+if (typeof window.deleteDichVu === 'undefined') window.deleteDichVu = deleteDichVu;
+if (typeof window.viewDichVu === 'undefined') window.viewDichVu = viewDichVu;
+if (typeof window.showDichVuTab === 'undefined') window.showDichVuTab = showDichVuTab;
+if (typeof window.showDanhMucTab === 'undefined') window.showDanhMucTab = showDanhMucTab;
+if (typeof window.loadDanhMucDichVu === 'undefined') window.loadDanhMucDichVu = loadDanhMucDichVu;
+if (typeof window.openDanhMucDichVuModal === 'undefined') window.openDanhMucDichVuModal = openDanhMucDichVuModal;
+if (typeof window.submitDanhMucDichVuForm === 'undefined') window.submitDanhMucDichVuForm = submitDanhMucDichVuForm;
+if (typeof window.deleteDanhMucDichVu === 'undefined') window.deleteDanhMucDichVu = deleteDanhMucDichVu;
+if (typeof window.initDichVuTabs === 'undefined') window.initDichVuTabs = initDichVuTabs;
+
+})(); // End wrapper
+</script>
+
+<!-- Modal Thêm/Sửa Danh mục Dịch vụ -->
+<div class="modal fade" id="danhMucDichVuModal" tabindex="-1" aria-labelledby="danhMucDichVuModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="danhMucDichVuModalLabel">
+                    <i class="bi bi-plus-circle"></i> Thêm danh mục mới
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="danhMucDichVuForm" onsubmit="event.preventDefault(); submitDanhMucDichVuForm();">
+                <div class="modal-body">
+                    <input type="hidden" id="danhMucDichVuMaDanhMuc" name="MaDanhMuc">
+                    
+                    <div class="mb-3">
+                        <label for="danhMucDichVuTenDanhMuc" class="form-label">Tên danh mục <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="danhMucDichVuTenDanhMuc" name="TenDanhMuc" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="danhMucDichVuMoTa" class="form-label">Mô tả</label>
+                        <textarea class="form-control" id="danhMucDichVuMoTa" name="MoTa" rows="3"></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="danhMucDichVuTrangThai" name="TrangThai" checked>
+                            <label class="form-check-label" for="danhMucDichVuTrangThai">
+                                Hoạt động
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-circle"></i> Lưu
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+

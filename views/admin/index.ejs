@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Quản lý Salon</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        .admin-sidebar {
+            width: 250px;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 1000;
+        }
+        .admin-content {
+            margin-left: 250px;
+            min-height: 100vh;
+        }
+        .admin-nav-link {
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .admin-nav-link:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        .admin-nav-link.active {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+        #content-area {
+            min-height: calc(100vh - 60px);
+        }
+        .loading-spinner {
+            display: none;
+            text-align: center;
+            padding: 50px;
+        }
+        .loading-spinner.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="d-flex">
+        <!-- Sidebar -->
+        <div class="bg-dark text-white admin-sidebar p-3">
+            <h4 class="mb-4"><i class="bi bi-scissors"></i> Admin</h4>
+            <ul class="nav flex-column">
+                <li class="nav-item mb-2">
+                    <a class="nav-link text-white admin-nav-link active" data-section="dashboard">
+                        <i class="bi bi-speedometer2"></i> Dashboard
+                    </a>
+                </li>
+                <li class="nav-item mb-2">
+                    <a class="nav-link text-white admin-nav-link" data-section="dich-vu">
+                        <i class="bi bi-scissors"></i> Dịch vụ
+                    </a>
+                </li>
+                <li class="nav-item mb-2">
+                    <a class="nav-link text-white admin-nav-link" data-section="san-pham">
+                        <i class="bi bi-box-seam"></i> Sản phẩm
+                    </a>
+                </li>
+                <li class="nav-item mb-2">
+                    <a class="nav-link text-white admin-nav-link" data-section="lich-hen">
+                        <i class="bi bi-calendar-check"></i> Lịch hẹn
+                    </a>
+                </li>
+                <li class="nav-item mb-2">
+                    <a class="nav-link text-white admin-nav-link" data-section="tu-van">
+                        <i class="bi bi-telephone"></i> Yêu cầu tư vấn
+                    </a>
+                </li>
+                <li class="nav-item mb-2">
+                    <a class="nav-link text-white admin-nav-link" data-section="quan-ly-hoa-don">
+                        <i class="bi bi-receipt"></i> Đơn hàng & Hóa đơn
+                    </a>
+                </li>
+                <li class="nav-item mb-2">
+                    <a class="nav-link text-white admin-nav-link" data-section="khach-hang">
+                        <i class="bi bi-people"></i> Khách hàng
+                    </a>
+                </li>
+                <li class="nav-item mb-2">
+                    <a class="nav-link text-white admin-nav-link" data-section="nhan-vien">
+                        <i class="bi bi-person-badge"></i> Nhân viên
+                    </a>
+                </li>
+                <li class="nav-item mb-2">
+                    <a class="nav-link text-white admin-nav-link" data-section="danh-gia">
+                        <i class="bi bi-star"></i> Đánh giá
+                    </a>
+                </li>
+                <li class="nav-item mb-2">
+                    <a class="nav-link text-white admin-nav-link" data-section="thong-bao-quan-ly">
+                        <i class="bi bi-bell"></i> Thông báo
+                    </a>
+                </li>
+                <li class="nav-item mb-2">
+                    <a class="nav-link text-white admin-nav-link" href="/" target="_blank">
+                        <i class="bi bi-house"></i> Về trang chủ
+                    </a>
+                </li>
+                <li class="nav-item mb-2">
+                    <a class="nav-link text-white admin-nav-link" href="/dang-xuat">
+                        <i class="bi bi-box-arrow-right"></i> Đăng xuất
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="admin-content flex-grow-1">
+            <nav class="navbar navbar-light bg-light border-bottom">
+                <div class="container-fluid">
+                    <span class="navbar-text">Xin chào, <strong><%= nguoiDung.HoTen %></strong></span>
+                </div>
+            </nav>
+
+            <!-- Alert Area -->
+            <div id="alert-area"></div>
+
+            <!-- Content Area -->
+            <div id="content-area" class="p-4">
+                <div class="loading-spinner">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Đang tải...</span>
+                    </div>
+                </div>
+                <div id="main-content"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Admin Navigation Handler
+        document.addEventListener('DOMContentLoaded', function() {
+            // Load dashboard by default
+            loadSection('dashboard');
+
+            // Handle sidebar navigation clicks
+            document.querySelectorAll('.admin-nav-link[data-section]').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const section = this.getAttribute('data-section');
+                    
+                    // Update active state
+                    document.querySelectorAll('.admin-nav-link').forEach(l => l.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Load section
+                    loadSection(section);
+                });
+            });
+
+            // Handle browser back/forward
+            window.addEventListener('popstate', function(e) {
+                if (e.state && e.state.section) {
+                    loadSection(e.state.section, false);
+                }
+            });
+        });
+
+        // Load section content via AJAX
+        async function loadSection(section, pushState = true, action = null, id = null) {
+            const contentArea = document.getElementById('content-area');
+            const mainContent = document.getElementById('main-content');
+            const loadingSpinner = contentArea.querySelector('.loading-spinner');
+            
+            // Show loading
+            mainContent.innerHTML = '';
+            loadingSpinner.classList.add('active');
+            
+            try {
+                let url = `/admin/api/${section}`;
+                
+                // Hỗ trợ sub-routes: /admin/dich-vu/sua/5
+                if (action && id) {
+                    url = `/admin/api/${section}/${action}/${id}`;
+                } else if (action) {
+                    url = `/admin/api/${section}/${action}`;
+                }
+                
+                const response = await fetch(url);
+                if (!response.ok) {
+                    throw new Error('Không thể tải nội dung');
+                }
+                
+                const html = await response.text();
+                
+                // Extract và thực thi script tags từ HTML
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(html, 'text/html');
+                const scripts = doc.querySelectorAll('script');
+                
+                // Lưu nội dung script để thực thi sau
+                const scriptContents = [];
+                scripts.forEach(script => {
+                    if (script.src) {
+                        // External script - tạo script tag mới
+                        const newScript = document.createElement('script');
+                        newScript.src = script.src;
+                        scriptContents.push(newScript);
+                    } else {
+                        // Inline script - lưu nội dung
+                        // Dùng textContent trực tiếp để tránh decode HTML entities gây lỗi
+                        let scriptText = script.textContent || script.innerHTML || '';
+                        if (scriptText.trim()) {
+                            scriptContents.push(scriptText);
+                        }
+                    }
+                    // Xóa script tag khỏi HTML
+                    script.remove();
+                });
+                
+                // Set HTML (không có script tags)
+                mainContent.innerHTML = doc.body.innerHTML;
+                
+                // Tách external scripts và inline scripts
+                const externalScripts = [];
+                const inlineScripts = [];
+                
+                scriptContents.forEach(script => {
+                    if (typeof script === 'string') {
+                        inlineScripts.push(script);
+                    } else {
+                        externalScripts.push(script);
+                    }
+                });
+                
+                // Load external scripts trước và đợi chúng load xong
+                if (externalScripts.length > 0) {
+                    let loadedCount = 0;
+                    const checkAndRun = () => {
+                        loadedCount++;
+                        if (loadedCount === externalScripts.length) {
+                            // Tất cả external scripts đã load, chạy inline scripts sau một chút delay
+                            setTimeout(() => executeInlineScripts(inlineScripts), 100);
+                        }
+                    };
+                    
+                    externalScripts.forEach(script => {
+                        // Kiểm tra xem script đã tồn tại chưa (cached)
+                        const existingScript = document.querySelector(`script[src="${script.src}"]`);
+                        if (existingScript) {
+                            // Script đã tồn tại, coi như đã load
+                            checkAndRun();
+                        } else {
+                            script.onload = script.onerror = checkAndRun;
+                            document.head.appendChild(script);
+                        }
+                    });
+                } else {
+                    // Không có external scripts, chạy inline scripts ngay
+                    setTimeout(() => executeInlineScripts(inlineScripts), 50);
+                }
+                
+                // Hàm thực thi inline scripts
+                function executeInlineScripts(scripts) {
+                    scripts.forEach((script, index) => {
+                        try {
+                            const scriptFunction = new Function(script);
+                            scriptFunction();
+                        } catch (e) {
+                            console.error('Lỗi thực thi script:', e);
+                            console.error('Script index:', index);
+                            console.error('Script content (first 500 chars):', script.substring(0, 500));
+                            
+                            // Fallback: thử tạo script element
+                            try {
+                                const scriptElement = document.createElement('script');
+                                scriptElement.textContent = script;
+                                document.body.appendChild(scriptElement);
+                                setTimeout(() => {
+                                    if (scriptElement.parentNode) {
+                                        scriptElement.parentNode.removeChild(scriptElement);
+                                    }
+                                }, 100);
+                            } catch (e2) {
+                                console.error('Script element fallback cũng thất bại:', e2);
+                            }
+                        }
+                    });
+                }
+                
+                // Update URL without reload
+                if (pushState) {
+                    let urlPath = `/admin/${section}`;
+                    if (action && id) {
+                        urlPath = `/admin/${section}/${action}/${id}`;
+                    } else if (action) {
+                        urlPath = `/admin/${section}/${action}`;
+                    }
+                    window.history.pushState({ section, action, id }, '', urlPath);
+                }
+                
+                // Initialize scripts in loaded content
+                initializeSection(section);
+                
+                // Re-initialize tabs if needed (for dichVu and sanPham sections)
+                setTimeout(() => {
+                    if (section === 'dich-vu' && typeof initDichVuTabs === 'function') {
+                        initDichVuTabs();
+                    } else if (section === 'san-pham' && typeof initSanPhamTabs === 'function') {
+                        initSanPhamTabs();
+                    } else if (section === 'lich-hen') {
+                        // Re-initialize lich hen functions
+                        if (typeof loadNhanVienFilter === 'function') {
+                            loadNhanVienFilter();
+                        }
+                        // Load calendar view nếu đang ở view calendar
+                        if (typeof currentView !== 'undefined' && currentView === 'calendar') {
+                            if (typeof loadCalendarView === 'function') {
+                                setTimeout(() => loadCalendarView(), 200);
+                            }
+                        }
+                    } else if (section === 'khach-hang') {
+                        // Đảm bảo các functions được expose
+                        setTimeout(() => {
+                            if (typeof window.loadKhachHang !== 'function') {
+                                console.warn('loadKhachHang chưa được định nghĩa');
+                            }
+                            if (typeof window.viewKhachHangDetail !== 'function') {
+                                console.warn('viewKhachHangDetail chưa được định nghĩa');
+                            }
+                            if (typeof window.openSuaKhachHangModal !== 'function') {
+                                console.warn('openSuaKhachHangModal chưa được định nghĩa');
+                            }
+                            if (typeof window.openQuanLyDiemModal !== 'function') {
+                                console.warn('openQuanLyDiemModal chưa được định nghĩa');
+                            }
+                            if (typeof window.khoaTaiKhoanKhachHang !== 'function') {
+                                console.warn('khoaTaiKhoanKhachHang chưa được định nghĩa');
+                            }
+                        }, 200);
+                    }
+                }, 300);
+                
+                // Nếu có action và id, thực hiện action (ví dụ: mở modal sửa)
+                if (action === 'sua' && id) {
+                    setTimeout(() => {
+                        if (section === 'dich-vu' && typeof openDichVuModal === 'function') {
+                            openDichVuModal(parseInt(id));
+                        } else if (section === 'san-pham' && typeof openSanPhamModal === 'function') {
+                            openSanPhamModal(parseInt(id));
+                        }
+                    }, 100);
+                }
+                
+            } catch (error) {
+                console.error('Lỗi tải nội dung:', error);
+                mainContent.innerHTML = `
+                    <div class="alert alert-danger">
+                        <i class="bi bi-exclamation-triangle"></i> Có lỗi xảy ra khi tải nội dung: ${error.message}
+                    </div>
+                `;
+            } finally {
+                loadingSpinner.classList.remove('active');
+            }
+        }
+        
+        // Parse URL để xác định section và action
+        function parseURL() {
+            const path = window.location.pathname;
+            const match = path.match(/^\/admin\/([^\/]+)(?:\/([^\/]+)(?:\/(\d+))?)?$/);
+            
+            if (match) {
+                const section = match[1];
+                const action = match[2] || null;
+                const id = match[3] || null;
+                return { section, action, id };
+            }
+            
+            return { section: 'dashboard', action: null, id: null };
+        }
+        
+        // Khởi tạo từ URL khi load trang
+        const urlParams = parseURL();
+        if (urlParams.section !== 'dashboard' || urlParams.action) {
+            loadSection(urlParams.section, false, urlParams.action, urlParams.id);
+            
+            // Update active tab
+            document.querySelectorAll('.admin-nav-link').forEach(link => {
+                if (link.getAttribute('data-section') === urlParams.section) {
+                    link.classList.add('active');
+                } else {
+                    link.classList.remove('active');
+                }
+            });
+        }
+
+        // Initialize section-specific scripts
+        function initializeSection(section) {
+            // Re-initialize Bootstrap tooltips and popovers
+            const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+            tooltipTriggerList.map(function (tooltipTriggerEl) {
+                return new bootstrap.Tooltip(tooltipTriggerEl);
+            });
+
+            // Handle form submissions with AJAX
+            document.querySelectorAll('form[data-ajax]').forEach(form => {
+                form.addEventListener('submit', async function(e) {
+                    e.preventDefault();
+                    const formData = new FormData(this);
+                    const action = this.getAttribute('action');
+                    const method = this.getAttribute('method') || 'POST';
+                    
+                    try {
+                        const response = await fetch(action, {
+                            method: method,
+                            body: formData
+                        });
+                        
+                        if (response.ok) {
+                            const result = await response.json();
+                            if (result.success) {
+                                showAlert('success', result.message || 'Thao tác thành công!');
+                                // Reload current section
+                                const currentSection = window.history.state?.section || 'dashboard';
+                                loadSection(currentSection);
+                            } else {
+                                showAlert('danger', result.message || 'Có lỗi xảy ra');
+                            }
+                        } else {
+                            throw new Error('Lỗi server');
+                        }
+                    } catch (error) {
+                        showAlert('danger', 'Có lỗi xảy ra: ' + error.message);
+                    }
+                });
+            });
+
+            // Handle delete buttons
+            document.querySelectorAll('[data-delete]').forEach(btn => {
+                btn.addEventListener('click', async function() {
+                    if (!confirm('Bạn có chắc chắn muốn xóa?')) return;
+                    
+                    const url = this.getAttribute('data-delete');
+                    try {
+                        const response = await fetch(url, { method: 'DELETE' });
+                        const result = await response.json();
+                        
+                        if (result.success) {
+                            showAlert('success', 'Xóa thành công!');
+                            const currentSection = window.history.state?.section || 'dashboard';
+                            loadSection(currentSection);
+                        } else {
+                            showAlert('danger', result.message || 'Có lỗi xảy ra');
+                        }
+                    } catch (error) {
+                        showAlert('danger', 'Có lỗi xảy ra: ' + error.message);
+                    }
+                });
+            });
+        }
+
+        // Show alert message
+        function showAlert(type, message) {
+            const alertArea = document.getElementById('alert-area');
+            const alertId = 'alert-' + Date.now();
+            alertArea.innerHTML = `
+                <div class="alert alert-${type} alert-dismissible fade show m-3" id="${alertId}">
+                    <i class="bi bi-${type === 'success' ? 'check-circle' : 'exclamation-triangle'}"></i> ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            `;
+            
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                const alert = document.getElementById(alertId);
+                if (alert) {
+                    alert.remove();
+                }
+            }, 5000);
+        }
+
+        // Expose loadSection globally for use in loaded content
+        window.loadSection = loadSection;
+        window.showAlert = showAlert;
+    </script>
+</body>
+</html>
+

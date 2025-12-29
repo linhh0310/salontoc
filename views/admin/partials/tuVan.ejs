@@ -1,0 +1,719 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="mb-0"><i class="bi bi-telephone"></i> Quản lý yêu cầu tư vấn</h1>
+    <div class="btn-group" role="group">
+        <button type="button" class="btn <%= filterTrangThai === 'all' ? 'btn-primary' : 'btn-outline-primary' %>" onclick="loadTuVan('all')">Tất cả</button>
+        <button type="button" class="btn <%= filterTrangThai === 'Chờ xử lý' ? 'btn-warning' : 'btn-outline-warning' %>" onclick="loadTuVan('Chờ xử lý')">Chờ xử lý</button>
+        <button type="button" class="btn <%= filterTrangThai === 'Đã gọi' ? 'btn-info' : 'btn-outline-info' %>" onclick="loadTuVan('Đã gọi')">Đã gọi</button>
+        <button type="button" class="btn <%= filterTrangThai === 'Đã chốt lịch' ? 'btn-success' : 'btn-outline-success' %>" onclick="loadTuVan('Đã chốt lịch')">Đã chốt lịch</button>
+    </div>
+</div>
+
+<!-- Dashboard Statistics -->
+<% if (typeof stats !== 'undefined' && stats) { %>
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="card border-0 shadow-sm h-100 admin-stat-card bg-primary">
+            <div class="card-body text-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-white-50 mb-2">Tổng yêu cầu</h6>
+                        <h2 class="mb-0"><%= stats.tongYeuCau || 0 %></h2>
+                    </div>
+                    <i class="bi bi-telephone" style="font-size: 3rem; opacity: 0.3;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card border-0 shadow-sm h-100 admin-stat-card bg-warning">
+            <div class="card-body text-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-white-50 mb-2">Chờ xử lý</h6>
+                        <h2 class="mb-0"><%= stats.choXuLy || 0 %></h2>
+                    </div>
+                    <i class="bi bi-clock-history" style="font-size: 3rem; opacity: 0.3;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card border-0 shadow-sm h-100 admin-stat-card bg-info">
+            <div class="card-body text-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-white-50 mb-2">Đã gọi</h6>
+                        <h2 class="mb-0"><%= stats.daGoi || 0 %></h2>
+                    </div>
+                    <i class="bi bi-telephone-forward" style="font-size: 3rem; opacity: 0.3;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card border-0 shadow-sm h-100 admin-stat-card bg-success">
+            <div class="card-body text-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-white-50 mb-2">Đã chốt lịch</h6>
+                        <h2 class="mb-0"><%= stats.daChotLich || 0 %></h2>
+                    </div>
+                    <i class="bi bi-check-circle-fill" style="font-size: 3rem; opacity: 0.3;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<% } %>
+
+<% if (yeuCau && yeuCau.length > 0) { %>
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead class="table-primary">
+                <tr>
+                    <th>Mã</th>
+                    <th>Họ tên</th>
+                    <th>Số điện thoại</th>
+                    <th>Email</th>
+                    <th>Dịch vụ quan tâm</th>
+                    <th>Trạng thái</th>
+                    <th>Ngày tạo</th>
+                    <th>Nhân viên xử lý</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% yeuCau.forEach(function(yc) { %>
+                    <tr>
+                        <td>#<%= yc.MaYeuCau %></td>
+                        <td><strong><%= yc.HoTen %></strong></td>
+                        <td><%= yc.SoDienThoai %></td>
+                        <td><%= yc.Email || '-' %></td>
+                        <td><small><%= yc.DanhSachDichVu || 'Chưa chọn' %></small></td>
+                        <td>
+                            <% if (yc.TrangThai === 'Chờ xử lý') { %>
+                                <span class="badge bg-warning"><%= yc.TrangThai %></span>
+                            <% } else if (yc.TrangThai === 'Đã gọi') { %>
+                                <span class="badge bg-info"><%= yc.TrangThai %></span>
+                            <% } else if (yc.TrangThai === 'Đã chốt lịch') { %>
+                                <span class="badge bg-success"><%= yc.TrangThai %></span>
+                            <% } else { %>
+                                <span class="badge bg-secondary"><%= yc.TrangThai %></span>
+                            <% } %>
+                        </td>
+                        <td><%= new Date(yc.NgayTao).toLocaleString('vi-VN') %></td>
+                        <td><%= yc.TenNhanVienXuLy || '-' %></td>
+                        <td>
+                            <button class="btn btn-sm btn-primary" onclick="viewTuVanDetail(<%= yc.MaYeuCau %>)" title="Xem chi tiết">
+                                <i class="bi bi-eye"></i> Xem
+                            </button>
+                        </td>
+                    </tr>
+                <% }); %>
+            </tbody>
+        </table>
+    </div>
+<% } else { %>
+    <div class="alert alert-info">
+        <i class="bi bi-info-circle"></i> Chưa có yêu cầu tư vấn nào.
+    </div>
+<% } %>
+
+<!-- Modal Chi tiết yêu cầu tư vấn -->
+<div class="modal fade" id="tuVanDetailModal" tabindex="-1" aria-labelledby="tuVanDetailModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="tuVanDetailModalLabel">
+                    <i class="bi bi-telephone"></i> Chi tiết yêu cầu tư vấn
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="tuVanDetailContent">
+                <div class="text-center p-4">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Đang tải...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Load danh sách yêu cầu tư vấn với filter
+function loadTuVan(trangThai) {
+    const url = trangThai === 'all' ? '/admin/api/tu-van' : `/admin/api/tu-van?trangThai=${encodeURIComponent(trangThai)}`;
+    const mainContent = document.getElementById('main-content');
+    
+    // Hiển thị loading
+    if (mainContent) {
+        mainContent.innerHTML = '<div class="text-center p-4"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Đang tải...</span></div></div>';
+    }
+    
+    fetch(url)
+        .then(res => {
+            if (!res.ok) {
+                throw new Error(`HTTP error! status: ${res.status}`);
+            }
+            return res.text();
+        })
+        .then(html => {
+            if (mainContent) {
+                mainContent.innerHTML = html;
+            }
+            // Update active button
+            document.querySelectorAll('[onclick^="loadTuVan"]').forEach(btn => {
+                const btnText = btn.textContent.trim();
+                
+                // Remove all button classes
+                btn.classList.remove('btn-primary', 'btn-warning', 'btn-info', 'btn-success', 
+                                    'btn-outline-primary', 'btn-outline-warning', 'btn-outline-info', 'btn-outline-success', 'active');
+                
+                // Set active state based on button text
+                if (trangThai === 'all' && btnText === 'Tất cả') {
+                    btn.classList.add('btn-primary');
+                } else if (btnText === 'Tất cả') {
+                    btn.classList.add('btn-outline-primary');
+                } else if (trangThai === 'Chờ xử lý' && btnText === 'Chờ xử lý') {
+                    btn.classList.add('btn-warning');
+                } else if (btnText === 'Chờ xử lý') {
+                    btn.classList.add('btn-outline-warning');
+                } else if (trangThai === 'Đã gọi' && btnText === 'Đã gọi') {
+                    btn.classList.add('btn-info');
+                } else if (btnText === 'Đã gọi') {
+                    btn.classList.add('btn-outline-info');
+                } else if (trangThai === 'Đã chốt lịch' && btnText === 'Đã chốt lịch') {
+                    btn.classList.add('btn-success');
+                } else if (btnText === 'Đã chốt lịch') {
+                    btn.classList.add('btn-outline-success');
+                }
+            });
+        })
+        .catch(err => {
+            console.error('Lỗi load yêu cầu tư vấn:', err);
+            if (mainContent) {
+                mainContent.innerHTML = `<div class="alert alert-danger"><i class="bi bi-exclamation-triangle"></i> Có lỗi xảy ra: ${err.message}</div>`;
+            }
+            showAlert('danger', 'Có lỗi xảy ra: ' + err.message);
+        });
+}
+
+// Xem chi tiết yêu cầu tư vấn
+async function viewTuVanDetail(maYeuCau) {
+    const modal = new bootstrap.Modal(document.getElementById('tuVanDetailModal'));
+    const content = document.getElementById('tuVanDetailContent');
+    
+    // Hiển thị loading
+    content.innerHTML = `
+        <div class="text-center p-4">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Đang tải...</span>
+            </div>
+        </div>
+    `;
+    
+    modal.show();
+    
+    try {
+        const response = await fetch(`/admin/api/tu-van/${maYeuCau}`);
+        const data = await response.json();
+        
+        if (data.success) {
+            const yc = data.yeuCau;
+            let html = `
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>Mã yêu cầu:</strong> #${yc.MaYeuCau}
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Ngày tạo:</strong> ${new Date(yc.NgayTao).toLocaleString('vi-VN')}
+                    </div>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>Họ tên:</strong> ${yc.HoTen}
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Số điện thoại:</strong> ${yc.SoDienThoai}
+                    </div>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>Email:</strong> ${yc.Email || '-'}
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Trạng thái:</strong> 
+                        ${yc.TrangThai === 'Chờ xử lý' ? '<span class="badge bg-warning">Chờ xử lý</span>' : 
+                          yc.TrangThai === 'Đã gọi' ? '<span class="badge bg-info">Đã gọi</span>' : 
+                          yc.TrangThai === 'Đã chốt lịch' ? '<span class="badge bg-success">Đã chốt lịch</span>' : 
+                          '<span class="badge bg-secondary">' + yc.TrangThai + '</span>'}
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <strong>Dịch vụ quan tâm:</strong>
+                    <div class="mt-2">
+                        ${yc.DanhSachDichVu ? `<span class="badge bg-primary me-1">${yc.DanhSachDichVu}</span>` : '<span class="text-muted">Chưa chọn</span>'}
+                    </div>
+                </div>
+                
+                ${yc.GhiChu ? `
+                <div class="mb-3">
+                    <strong>Ghi chú:</strong>
+                    <p class="mt-2">${yc.GhiChu}</p>
+                </div>
+                ` : ''}
+                
+                ${yc.MaLichHen ? `
+                <div class="mb-3">
+                    <strong>Lịch hẹn đã tạo:</strong>
+                    <div class="alert alert-success mt-2">
+                        <i class="bi bi-calendar-check"></i> 
+                        Mã lịch hẹn: #${yc.MaLichHen}<br>
+                        ${yc.NgayHen ? `Ngày: ${new Date(yc.NgayHen).toLocaleDateString('vi-VN')}` : ''}<br>
+                        ${yc.GioHen ? `Giờ: ${yc.GioHen}` : ''}
+                    </div>
+                </div>
+                ` : ''}
+                
+                <hr>
+                
+                <div class="mb-3">
+                    <strong>Cập nhật trạng thái:</strong>
+                    <div class="mt-2">
+                        <select class="form-select" id="tuVanTrangThai">
+                            <option value="Chờ xử lý" ${yc.TrangThai === 'Chờ xử lý' ? 'selected' : ''}>Chờ xử lý</option>
+                            <option value="Đã gọi" ${yc.TrangThai === 'Đã gọi' ? 'selected' : ''}>Đã gọi</option>
+                            <option value="Đã chốt lịch" ${yc.TrangThai === 'Đã chốt lịch' ? 'selected' : ''}>Đã chốt lịch</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="tuVanGhiChu" class="form-label">Ghi chú:</label>
+                    <textarea class="form-control" id="tuVanGhiChu" rows="3">${yc.GhiChu || ''}</textarea>
+                </div>
+                
+                <div class="d-flex gap-2">
+                    <button class="btn btn-primary" onclick="saveTuVanTrangThai(${yc.MaYeuCau})">
+                        <i class="bi bi-save"></i> Lưu thay đổi
+                    </button>
+                    ${!yc.MaLichHen ? `
+                    <button class="btn btn-success" onclick="openTaoLichHenModal(${yc.MaYeuCau})">
+                        <i class="bi bi-calendar-plus"></i> Tạo lịch hẹn
+                    </button>
+                    ` : `
+                    <a href="/lich-hen/${yc.MaLichHen}" target="_blank" class="btn btn-info">
+                        <i class="bi bi-eye"></i> Xem lịch hẹn
+                    </a>
+                    `}
+                </div>
+            `;
+            
+            content.innerHTML = html;
+        } else {
+            content.innerHTML = `
+                <div class="alert alert-danger">
+                    <i class="bi bi-exclamation-triangle"></i> ${data.message || 'Không thể tải chi tiết yêu cầu'}
+                </div>
+            `;
+        }
+    } catch (error) {
+        console.error('Lỗi load chi tiết:', error);
+        content.innerHTML = `
+            <div class="alert alert-danger">
+                <i class="bi bi-exclamation-triangle"></i> Có lỗi xảy ra: ${error.message}
+            </div>
+        `;
+    }
+}
+
+// Lưu thay đổi trạng thái
+async function saveTuVanTrangThai(maYeuCau) {
+    const trangThai = document.getElementById('tuVanTrangThai').value;
+    const ghiChu = document.getElementById('tuVanGhiChu').value;
+    
+    try {
+        const response = await fetch(`/admin/api/tu-van/${maYeuCau}/cap-nhat`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ trangThai, ghiChu })
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            showAlert('success', result.message || 'Cập nhật thành công!');
+            bootstrap.Modal.getInstance(document.getElementById('tuVanDetailModal')).hide();
+            // Reload danh sách
+            const currentFilter = document.querySelector('[onclick^="loadTuVan"].active')?.textContent.trim();
+            loadTuVan(currentFilter === 'Tất cả' ? 'all' : currentFilter);
+        } else {
+            showAlert('danger', result.message || 'Có lỗi xảy ra');
+        }
+    } catch (error) {
+        console.error('Lỗi cập nhật trạng thái:', error);
+        showAlert('danger', 'Có lỗi xảy ra: ' + error.message);
+    }
+}
+
+// Mở modal tạo lịch hẹn
+async function openTaoLichHenModal(maYeuCau) {
+    // Đóng modal chi tiết trước
+    bootstrap.Modal.getInstance(document.getElementById('tuVanDetailModal')).hide();
+    
+    // Load dữ liệu yêu cầu và các options
+    try {
+        const [yeuCauRes, dichVuRes, nhanVienRes] = await Promise.all([
+            fetch(`/admin/api/tu-van/${maYeuCau}`),
+            fetch('/admin/api/dich-vu/list'),
+            fetch('/admin/api/nhan-vien/list')
+        ]);
+        
+        const yeuCauData = await yeuCauRes.json();
+        let dichVuData, nhanVienData;
+        
+        // Xử lý response dịch vụ
+        try {
+            if (!dichVuRes.ok) {
+                console.error('DichVu API error:', dichVuRes.status, dichVuRes.statusText);
+                const errorText = await dichVuRes.text();
+                console.error('Error response:', errorText);
+                dichVuData = { success: false, dichVu: [], message: `HTTP ${dichVuRes.status}: ${dichVuRes.statusText}` };
+            } else {
+                dichVuData = await dichVuRes.json();
+            }
+        } catch (e) {
+            console.error('Lỗi xử lý dichVu response:', e);
+            dichVuData = { success: false, dichVu: [], message: 'Lỗi xử lý response' };
+        }
+        
+        // Xử lý response nhân viên
+        try {
+            if (!nhanVienRes.ok) {
+                console.error('NhanVien API error:', nhanVienRes.status, nhanVienRes.statusText);
+                const errorText = await nhanVienRes.text();
+                console.error('Error response:', errorText);
+                nhanVienData = { success: false, nhanVien: [], message: `HTTP ${nhanVienRes.status}: ${nhanVienRes.statusText}` };
+            } else {
+                const contentType = nhanVienRes.headers.get('content-type');
+                if (contentType && contentType.includes('application/json')) {
+                    nhanVienData = await nhanVienRes.json();
+                } else {
+                    console.error('NhanVien API không trả về JSON, content-type:', contentType);
+                    const textResponse = await nhanVienRes.text();
+                    console.error('Response text (first 200 chars):', textResponse.substring(0, 200));
+                    nhanVienData = { success: false, nhanVien: [], message: 'API không trả về JSON' };
+                }
+            }
+        } catch (e) {
+            console.error('Lỗi xử lý nhanVien response:', e);
+            console.error('Error details:', e.message, e.stack);
+            nhanVienData = { success: false, nhanVien: [], message: e.message };
+        }
+        
+        console.log('=== API Response Debug ===');
+        console.log('DichVu response status:', dichVuRes.status);
+        console.log('DichVu data:', dichVuData);
+        console.log('NhanVien response status:', nhanVienRes.status);
+        console.log('NhanVien data:', nhanVienData);
+        
+        if (!yeuCauData.success) {
+            showAlert('danger', 'Không thể tải thông tin yêu cầu');
+            return;
+        }
+        
+        const yc = yeuCauData.yeuCau;
+        
+        // Kiểm tra dữ liệu dịch vụ
+        let dichVuOptions = '';
+        let hasDichVu = false;
+        
+        if (!dichVuData || !dichVuData.success) {
+            console.error('DichVu API failed:', dichVuData);
+            dichVuOptions = `<option value="" disabled>Lỗi: ${dichVuData?.message || 'Không thể tải danh sách dịch vụ'}</option>`;
+        } else if (dichVuData.dichVu && Array.isArray(dichVuData.dichVu) && dichVuData.dichVu.length > 0) {
+            hasDichVu = true;
+            dichVuOptions = dichVuData.dichVu.map(dv => {
+                if (!dv.MaDichVu) {
+                    console.warn('DichVu item missing MaDichVu:', dv);
+                    return '';
+                }
+                const giaTien = parseFloat(dv.GiaTien) || 0;
+                const formattedGia = new Intl.NumberFormat('vi-VN', {style: 'currency', currency: 'VND'}).format(giaTien);
+                return `<option value="${dv.MaDichVu}">${dv.TenDichVu || 'N/A'} - ${formattedGia}</option>`;
+            }).filter(opt => opt !== '').join('');
+            
+            if (!dichVuOptions) {
+                console.error('No valid dichVu options generated');
+                hasDichVu = false;
+                dichVuOptions = '<option value="" disabled>Dữ liệu dịch vụ không hợp lệ</option>';
+            }
+        } else {
+            console.warn('DichVu empty or invalid:', dichVuData);
+            dichVuOptions = '<option value="" disabled>Chưa có dịch vụ nào. Vui lòng thêm dịch vụ trong phần "Quản lý dịch vụ" trước.</option>';
+        }
+        
+        // Kiểm tra dữ liệu nhân viên
+        let nhanVienOptions = '<option value="">-- Chọn nhân viên --</option>';
+        console.log('📋 Kiểm tra dữ liệu nhân viên:', {
+            success: nhanVienData?.success,
+            hasNhanVien: !!nhanVienData?.nhanVien,
+            nhanVienLength: nhanVienData?.nhanVien?.length || 0,
+            nhanVienData: nhanVienData
+        });
+        
+        if (nhanVienData && nhanVienData.success && nhanVienData.nhanVien && Array.isArray(nhanVienData.nhanVien) && nhanVienData.nhanVien.length > 0) {
+            console.log('✅ Có', nhanVienData.nhanVien.length, 'nhân viên');
+            nhanVienOptions += nhanVienData.nhanVien.map(nv => {
+                if (!nv.MaNhanVien) {
+                    console.warn('⚠️ Nhân viên thiếu MaNhanVien:', nv);
+                    return '';
+                }
+                return `<option value="${nv.MaNhanVien}">${nv.HoTen || 'N/A'}</option>`;
+            }).filter(opt => opt !== '').join('');
+            
+            if (!nhanVienOptions.includes('<option value="')) {
+                console.error('❌ Không tạo được option nhân viên nào!');
+                nhanVienOptions += '<option value="" disabled>Lỗi: Dữ liệu nhân viên không hợp lệ</option>';
+            }
+        } else {
+            console.warn('⚠️ Không có nhân viên hoặc dữ liệu không hợp lệ');
+            nhanVienOptions += '<option value="" disabled>Chưa có nhân viên nào. Vui lòng thêm nhân viên trong phần "Quản lý nhân viên" trước.</option>';
+        }
+        
+        console.log('📝 nhanVienOptions length:', nhanVienOptions.length);
+        
+        // Tạo modal content
+        let html = `
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="bi bi-calendar-plus"></i> Tạo lịch hẹn từ yêu cầu tư vấn
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-info">
+                    <strong>Khách hàng:</strong> ${yc.HoTen} - ${yc.SoDienThoai}
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">Nhân viên phục vụ <span class="text-danger">*</span></label>
+                    <select class="form-select" id="taoLichHenMaNhanVien" required>
+                        ${nhanVienOptions}
+                    </select>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Ngày hẹn <span class="text-danger">*</span></label>
+                        <input type="date" class="form-control" id="taoLichHenNgayHen" required 
+                               min="${new Date().toISOString().split('T')[0]}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Giờ hẹn <span class="text-danger">*</span></label>
+                        <input type="time" class="form-control" id="taoLichHenGioHen" required>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">Dịch vụ <span class="text-danger">*</span></label>
+                    <select class="form-select" id="taoLichHenMaDichVu" multiple required size="5" style="min-height: 120px;">
+                        ${dichVuOptions || '<option value="" disabled>Đang tải dịch vụ...</option>'}
+                    </select>
+                    <small class="text-muted">Giữ Ctrl/Cmd để chọn nhiều dịch vụ</small>
+                    ${!hasDichVu ? 
+                      '<div class="alert alert-warning mt-2"><i class="bi bi-exclamation-triangle"></i> Chưa có dịch vụ nào. Vui lòng thêm dịch vụ trong phần "Quản lý dịch vụ" trước.</div>' : ''}
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">Ghi chú</label>
+                    <textarea class="form-control" id="taoLichHenGhiChu" rows="3" placeholder="Ghi chú về lịch hẹn...">${yc.GhiChu || ''}</textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-success" onclick="submitTaoLichHen(${maYeuCau})">
+                    <i class="bi bi-check-circle"></i> Tạo lịch hẹn và gửi cho khách hàng
+                </button>
+            </div>
+        `;
+        
+        // Xóa modal cũ nếu có
+        const oldModal = document.getElementById('taoLichHenModal');
+        if (oldModal) {
+            const oldModalInstance = bootstrap.Modal.getInstance(oldModal);
+            if (oldModalInstance) {
+                oldModalInstance.dispose();
+            }
+            oldModal.remove();
+        }
+        
+        // Tạo modal mới
+        const modalElement = document.createElement('div');
+        modalElement.className = 'modal fade';
+        modalElement.id = 'taoLichHenModal';
+        modalElement.setAttribute('tabindex', '-1');
+        modalElement.setAttribute('aria-labelledby', 'taoLichHenModalLabel');
+        modalElement.setAttribute('aria-hidden', 'true');
+        
+        modalElement.innerHTML = `
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    ${html}
+                </div>
+            </div>
+        `;
+        
+        // Append vào body
+        document.body.appendChild(modalElement);
+        
+        // Tạo và hiển thị modal
+        const modal = new bootstrap.Modal(modalElement, {
+            backdrop: true,
+            keyboard: true,
+            focus: true
+        });
+        
+        // Đảm bảo modal được hiển thị
+        modal.show();
+        
+        // Log để debug
+        console.log('✅ Modal đã được tạo và hiển thị');
+        console.log('📋 Select nhân viên có', document.querySelectorAll('#taoLichHenMaNhanVien option').length, 'options');
+        
+    } catch (error) {
+        console.error('Lỗi mở modal tạo lịch hẹn:', error);
+        showAlert('danger', 'Có lỗi xảy ra: ' + error.message);
+    }
+}
+
+// Submit tạo lịch hẹn
+async function submitTaoLichHen(maYeuCau) {
+    const maNhanVienEl = document.getElementById('taoLichHenMaNhanVien');
+    const ngayHenEl = document.getElementById('taoLichHenNgayHen');
+    const gioHenEl = document.getElementById('taoLichHenGioHen');
+    const maDichVuSelect = document.getElementById('taoLichHenMaDichVu');
+    const ghiChuEl = document.getElementById('taoLichHenGhiChu');
+    
+    if (!maNhanVienEl || !ngayHenEl || !gioHenEl || !maDichVuSelect) {
+        showAlert('danger', 'Không tìm thấy các trường form. Vui lòng thử lại.');
+        return;
+    }
+    
+    const maNhanVien = maNhanVienEl.value;
+    const ngayHen = ngayHenEl.value;
+    const gioHen = gioHenEl.value;
+    
+    // Lấy danh sách dịch vụ đã chọn - xử lý an toàn
+    let maDichVu = [];
+    try {
+        if (maDichVuSelect && maDichVuSelect.selectedOptions) {
+            const selectedOptions = maDichVuSelect.selectedOptions;
+            if (selectedOptions && selectedOptions.length > 0) {
+                maDichVu = Array.from(selectedOptions)
+                    .map(opt => {
+                        const value = parseInt(opt.value);
+                        return !isNaN(value) && value > 0 ? value : null;
+                    })
+                    .filter(id => id !== null);
+            }
+        }
+    } catch (error) {
+        console.error('Lỗi khi lấy danh sách dịch vụ:', error);
+        showAlert('danger', 'Lỗi khi xử lý danh sách dịch vụ. Vui lòng thử lại.');
+        return;
+    }
+    
+    const ghiChu = ghiChuEl ? ghiChuEl.value : '';
+    
+    // Validation
+    if (!maNhanVien) {
+        showAlert('danger', 'Vui lòng chọn nhân viên phục vụ');
+        return;
+    }
+    
+    if (!ngayHen) {
+        showAlert('danger', 'Vui lòng chọn ngày hẹn');
+        return;
+    }
+    
+    if (!gioHen) {
+        showAlert('danger', 'Vui lòng chọn giờ hẹn');
+        return;
+    }
+    
+    if (!Array.isArray(maDichVu) || maDichVu.length === 0) {
+        showAlert('danger', 'Vui lòng chọn ít nhất một dịch vụ');
+        return;
+    }
+    
+    try {
+        // Disable button để tránh double submit
+        const submitBtn = document.querySelector('#taoLichHenModal button[onclick*="submitTaoLichHen"]');
+        if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Đang xử lý...';
+        }
+        
+        const response = await fetch(`/admin/api/tu-van/${maYeuCau}/tao-lich-hen`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                maNhanVien: parseInt(maNhanVien),
+                ngayHen,
+                gioHen,
+                maDichVu,
+                ghiChu
+            })
+        });
+        
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            showAlert('success', result.message || 'Tạo lịch hẹn thành công! Khách hàng đã nhận được thông báo.');
+            const modal = bootstrap.Modal.getInstance(document.getElementById('taoLichHenModal'));
+            if (modal) {
+                modal.hide();
+            }
+            // Reload danh sách
+            setTimeout(() => {
+                const currentFilter = document.querySelector('[onclick^="loadTuVan"].active')?.textContent.trim();
+                loadTuVan(currentFilter === 'Tất cả' ? 'all' : currentFilter);
+            }, 500);
+        } else {
+            showAlert('danger', result.message || 'Có lỗi xảy ra');
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="bi bi-check-circle"></i> Tạo lịch hẹn và gửi cho khách hàng';
+            }
+        }
+    } catch (error) {
+        console.error('Lỗi tạo lịch hẹn:', error);
+        showAlert('danger', 'Có lỗi xảy ra: ' + error.message);
+        const submitBtn = document.querySelector('#taoLichHenModal button[onclick*="submitTaoLichHen"]');
+        if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="bi bi-check-circle"></i> Tạo lịch hẹn và gửi cho khách hàng';
+        }
+    }
+}
+
+// Export functions to global scope
+window.loadTuVan = loadTuVan;
+window.viewTuVanDetail = viewTuVanDetail;
+window.saveTuVanTrangThai = saveTuVanTrangThai;
+window.openTaoLichHenModal = openTaoLichHenModal;
+window.submitTaoLichHen = submitTaoLichHen;
+</script>

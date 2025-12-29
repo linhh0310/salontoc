@@ -1,0 +1,639 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="mb-0"><i class="bi bi-person-badge"></i> Quản lý nhân viên</h1>
+    <button class="btn btn-primary" onclick="openTaoNhanVienModal()">
+        <i class="bi bi-plus-circle"></i> Thêm nhân viên
+    </button>
+</div>
+
+<!-- Dashboard Statistics -->
+<% if (typeof stats !== 'undefined' && stats) { %>
+<div class="row mb-4">
+    <div class="col-md-4 mb-3">
+        <div class="card border-0 shadow-sm h-100 admin-stat-card bg-primary">
+            <div class="card-body text-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-white-50 mb-2">Tổng nhân viên</h6>
+                        <h2 class="mb-0"><%= stats.tongNhanVien || 0 %></h2>
+                    </div>
+                    <i class="bi bi-people-fill" style="font-size: 3rem; opacity: 0.3;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card border-0 shadow-sm h-100 admin-stat-card bg-success">
+            <div class="card-body text-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-white-50 mb-2">Đang làm việc</h6>
+                        <h2 class="mb-0"><%= stats.dangLam || 0 %></h2>
+                    </div>
+                    <i class="bi bi-check-circle-fill" style="font-size: 3rem; opacity: 0.3;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card border-0 shadow-sm h-100 admin-stat-card bg-danger">
+            <div class="card-body text-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-white-50 mb-2">Nghỉ việc</h6>
+                        <h2 class="mb-0"><%= stats.nghiViec || 0 %></h2>
+                    </div>
+                    <i class="bi bi-x-circle-fill" style="font-size: 3rem; opacity: 0.3;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<% } %>
+
+<!-- Filter Form -->
+<form method="GET" onsubmit="event.preventDefault(); loadNhanVien(this);" class="mb-4">
+    <div class="row g-3">
+        <div class="col-md-8">
+            <input type="text" name="timKiem" class="form-control" placeholder="Tìm kiếm theo tên, SĐT, chức vụ..." value="<%= filters.timKiem || '' %>">
+        </div>
+        <div class="col-md-4">
+            <button type="submit" class="btn btn-primary w-100">Tìm kiếm</button>
+        </div>
+    </div>
+</form>
+
+<% if (nhanVien && nhanVien.length > 0) { %>
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead class="table-primary">
+                <tr>
+                    <th>Mã NV</th>
+                    <th>Họ tên</th>
+                    <th>SĐT</th>
+                    <th>Chức vụ</th>
+                    <th>Lương cơ bản</th>
+                    <th>Ngày vào làm</th>
+                    <th>Trạng thái</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% nhanVien.forEach(function(nv) { %>
+                    <tr>
+                        <td>#<%= nv.MaNhanVien %></td>
+                        <td>
+                            <% if (nv.HinhAnh) { %>
+                                <img src="<%= nv.HinhAnh %>" alt="<%= nv.HoTen %>" class="rounded-circle me-2" style="width: 40px; height: 40px; object-fit: cover;">
+                            <% } %>
+                            <strong><%= nv.HoTen || 'N/A' %></strong>
+                        </td>
+                        <td><%= nv.SoDienThoai || '-' %></td>
+                        <td><%= nv.ChucVu || '-' %></td>
+                        <td><%= new Intl.NumberFormat('vi-VN', {style: 'currency', currency: 'VND'}).format(nv.LuongCoBan || 0) %></td>
+                        <td><%= nv.NgayVaoLam ? new Date(nv.NgayVaoLam).toLocaleDateString('vi-VN') : '-' %></td>
+                        <td>
+                            <% if (nv.TrangThaiLamViec === 1) { %>
+                                <span class="badge bg-success">Đang làm</span>
+                            <% } else { %>
+                                <span class="badge bg-danger">Nghỉ việc</span>
+                            <% } %>
+                        </td>
+                        <td>
+                            <div class="btn-group" role="group">
+                                <button class="btn btn-sm btn-primary" onclick="viewNhanVienDetail(<%= nv.MaNhanVien %>)" title="Xem chi tiết">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                                <button class="btn btn-sm btn-warning" onclick="openSuaNhanVienModal(<%= nv.MaNhanVien %>)" title="Sửa">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                                <% if (nv.TrangThaiLamViec === 1) { %>
+                                    <button class="btn btn-sm btn-danger" onclick="nghiViecNhanVien(<%= nv.MaNhanVien %>)" title="Nghỉ việc">
+                                        <i class="bi bi-x-circle"></i>
+                                    </button>
+                                <% } else { %>
+                                    <button class="btn btn-sm btn-success" onclick="khoiPhucNhanVien(<%= nv.MaNhanVien %>)" title="Khôi phục">
+                                        <i class="bi bi-arrow-clockwise"></i>
+                                    </button>
+                                <% } %>
+                                <button class="btn btn-sm btn-outline-danger" onclick="xoaNhanVien(<%= nv.MaNhanVien %>)" title="Xóa">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                <% }); %>
+            </tbody>
+        </table>
+    </div>
+<% } else { %>
+    <div class="alert alert-info">
+        <i class="bi bi-info-circle"></i> Chưa có nhân viên nào.
+    </div>
+<% } %>
+
+<script>
+// Load danh sách nhân viên
+function loadNhanVien(form) {
+    const formData = new FormData(form);
+    const params = new URLSearchParams(formData);
+    fetch(`/admin/api/nhan-vien?${params}`)
+        .then(res => res.text())
+        .then(html => {
+            document.getElementById('main-content').innerHTML = html;
+        })
+        .catch(err => {
+            showAlert('danger', 'Có lỗi xảy ra: ' + err.message);
+        });
+}
+
+// Xem chi tiết nhân viên
+async function viewNhanVienDetail(maNhanVien) {
+    try {
+        const response = await fetch(`/admin/api/nhan-vien/${maNhanVien}`);
+        const data = await response.json();
+        
+        if (!data.success) {
+            showAlert('danger', data.message || 'Không thể tải chi tiết nhân viên');
+            return;
+        }
+        
+        const nv = data.nhanVien;
+        const avatarInitial = (nv.HoTen || 'N/A').charAt(0).toUpperCase();
+        let html = `
+            <div class="modal-header border-0 pb-0 bg-primary text-white">
+                <div class="w-100 text-center text-white py-4">
+                    <div class="mb-3">
+                        ${nv.HinhAnh ? 
+                            `<img src="${nv.HinhAnh}" alt="${nv.HoTen}" class="rounded-circle border border-4 border-white shadow" style="width: 120px; height: 120px; object-fit: cover;">` : 
+                            `<div class="rounded-circle border border-4 border-white shadow d-inline-flex align-items-center justify-content-center" style="width: 120px; height: 120px; background: rgba(255,255,255,0.2); color: white; font-weight: bold; font-size: 3rem;">
+                                ${avatarInitial}
+                            </div>`
+                        }
+                    </div>
+                    <h4 class="mb-1">${nv.HoTen || 'N/A'}</h4>
+                    <p class="mb-0 opacity-75">Nhân viên #${nv.MaNhanVien}</p>
+                </div>
+                <button type="button" class="btn-close btn-close-white position-absolute top-0 end-0 m-3" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body pt-4">
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <div class="info-item p-3 rounded border">
+                            <div class="d-flex align-items-center mb-2">
+                                <i class="bi bi-person-fill text-primary me-2"></i>
+                                <strong>Thông tin cá nhân</strong>
+                            </div>
+                            <hr class="my-2">
+                            <div class="mb-2">
+                                <small class="text-muted d-block">Họ tên</small>
+                                <span class="fw-semibold">${nv.HoTen || 'N/A'}</span>
+                            </div>
+                            <div class="mb-2">
+                                <small class="text-muted d-block">Số điện thoại</small>
+                                <a href="tel:${nv.SoDienThoai}" class="text-decoration-none">
+                                    <i class="bi bi-telephone text-primary"></i> ${nv.SoDienThoai || '-'}
+                                </a>
+                            </div>
+                            <div>
+                                <small class="text-muted d-block">Email</small>
+                                ${nv.Email ? `<a href="mailto:${nv.Email}" class="text-decoration-none"><i class="bi bi-envelope text-primary"></i> ${nv.Email}</a>` : '<span class="text-muted">-</span>'}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="info-item p-3 rounded border">
+                            <div class="d-flex align-items-center mb-2">
+                                <i class="bi bi-briefcase-fill text-success me-2"></i>
+                                <strong>Thông tin công việc</strong>
+                            </div>
+                            <hr class="my-2">
+                            <div class="mb-2">
+                                <small class="text-muted d-block">Chức vụ</small>
+                                ${nv.ChucVu ? `<span class="badge bg-info bg-opacity-10 text-info">${nv.ChucVu}</span>` : '<span class="text-muted">-</span>'}
+                            </div>
+                            <div class="mb-2">
+                                <small class="text-muted d-block">Lương cơ bản</small>
+                                <span class="fw-bold text-success fs-5">
+                                    ${new Intl.NumberFormat('vi-VN', {style: 'currency', currency: 'VND'}).format(nv.LuongCoBan || 0)}
+                                </span>
+                            </div>
+                            <div>
+                                <small class="text-muted d-block">Ngày vào làm</small>
+                                <span>
+                                    <i class="bi bi-calendar3 text-muted"></i>
+                                    ${nv.NgayVaoLam ? new Date(nv.NgayVaoLam).toLocaleDateString('vi-VN') : '-'}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <div class="p-3 rounded border bg-light">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div>
+                                <small class="text-muted d-block mb-1">Trạng thái làm việc</small>
+                                ${nv.TrangThaiLamViec === 1 ? 
+                                    '<span class="badge bg-success rounded-pill px-3 py-2"><i class="bi bi-check-circle"></i> Đang làm việc</span>' : 
+                                    '<span class="badge bg-danger rounded-pill px-3 py-2"><i class="bi bi-x-circle"></i> Nghỉ việc</span>'
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer border-0 bg-light">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="bi bi-x-lg"></i> Đóng
+                </button>
+                <button type="button" class="btn btn-warning" onclick="bootstrap.Modal.getInstance(document.getElementById('nhanVienDetailModal')).hide(); setTimeout(() => openSuaNhanVienModal(${maNhanVien}), 300);">
+                    <i class="bi bi-pencil"></i> Sửa thông tin
+                </button>
+            </div>
+        `;
+        
+        let modalElement = document.getElementById('nhanVienDetailModal');
+        if (!modalElement) {
+            modalElement = document.createElement('div');
+            modalElement.className = 'modal fade';
+            modalElement.id = 'nhanVienDetailModal';
+            modalElement.setAttribute('tabindex', '-1');
+            document.body.appendChild(modalElement);
+        }
+        
+        modalElement.innerHTML = `<div class="modal-dialog modal-lg"><div class="modal-content">${html}</div></div>`;
+        const modal = new bootstrap.Modal(modalElement);
+        modal.show();
+    } catch (error) {
+        console.error('Lỗi xem chi tiết nhân viên:', error);
+        showAlert('danger', 'Có lỗi xảy ra: ' + error.message);
+    }
+}
+
+// Mở modal tạo nhân viên
+function openTaoNhanVienModal() {
+    let html = `
+        <div class="modal-header">
+            <h5 class="modal-title"><i class="bi bi-person-plus"></i> Thêm nhân viên mới</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+            <form id="taoNhanVienForm">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Họ tên <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="taoNhanVienHoTen" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Số điện thoại <span class="text-danger">*</span></label>
+                        <input type="tel" class="form-control" id="taoNhanVienSoDienThoai" required>
+                        <small class="text-muted">Số điện thoại sẽ được dùng làm tên đăng nhập</small>
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-control" id="taoNhanVienEmail">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Mật khẩu</label>
+                        <input type="password" class="form-control" id="taoNhanVienMatKhau" placeholder="Để trống sẽ dùng số điện thoại">
+                        <small class="text-muted">Nếu để trống, mật khẩu mặc định là số điện thoại</small>
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Chức vụ</label>
+                        <input type="text" class="form-control" id="taoNhanVienChucVu" placeholder="VD: Thợ cắt tóc, Nhân viên tư vấn...">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Lương cơ bản</label>
+                        <input type="number" class="form-control" id="taoNhanVienLuongCoBan" min="0" placeholder="0">
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Ngày vào làm</label>
+                        <input type="date" class="form-control" id="taoNhanVienNgayVaoLam" value="${new Date().toISOString().split('T')[0]}">
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+            <button type="button" class="btn btn-primary" onclick="submitTaoNhanVien()">
+                <i class="bi bi-save"></i> Tạo nhân viên
+            </button>
+        </div>
+    `;
+    
+    let modalElement = document.getElementById('taoNhanVienModal');
+    if (!modalElement) {
+        modalElement = document.createElement('div');
+        modalElement.className = 'modal fade';
+        modalElement.id = 'taoNhanVienModal';
+        modalElement.setAttribute('tabindex', '-1');
+        document.body.appendChild(modalElement);
+    }
+    
+    modalElement.innerHTML = `<div class="modal-dialog modal-lg"><div class="modal-content">${html}</div></div>`;
+    const modal = new bootstrap.Modal(modalElement);
+    modal.show();
+}
+
+// Submit tạo nhân viên
+async function submitTaoNhanVien() {
+    const hoTen = document.getElementById('taoNhanVienHoTen').value.trim();
+    const soDienThoai = document.getElementById('taoNhanVienSoDienThoai').value.trim();
+    const email = document.getElementById('taoNhanVienEmail').value.trim();
+    const matKhau = document.getElementById('taoNhanVienMatKhau').value;
+    const chucVu = document.getElementById('taoNhanVienChucVu').value.trim();
+    const luongCoBan = parseFloat(document.getElementById('taoNhanVienLuongCoBan').value) || null;
+    const ngayVaoLam = document.getElementById('taoNhanVienNgayVaoLam').value;
+    
+    if (!hoTen || !soDienThoai) {
+        showAlert('danger', 'Vui lòng nhập đầy đủ thông tin bắt buộc (Họ tên, Số điện thoại)');
+        return;
+    }
+    
+    // Validate số điện thoại
+    if (!/^[0-9]{10,11}$/.test(soDienThoai.replace(/\s+/g, ''))) {
+        showAlert('danger', 'Số điện thoại không hợp lệ');
+        return;
+    }
+    
+    try {
+        const btn = document.querySelector('#taoNhanVienModal .btn-primary');
+        if (btn) {
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Đang tạo...';
+        }
+        
+        const response = await fetch('/admin/api/nhan-vien', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                HoTen: hoTen,
+                SoDienThoai: soDienThoai,
+                Email: email || null,
+                MatKhau: matKhau || null,
+                ChucVu: chucVu || null,
+                LuongCoBan: luongCoBan,
+                NgayVaoLam: ngayVaoLam || null
+            })
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            showAlert('success', result.message || 'Tạo nhân viên thành công!');
+            bootstrap.Modal.getInstance(document.getElementById('taoNhanVienModal')).hide();
+            setTimeout(() => {
+                loadNhanVien(document.querySelector('form[onsubmit*="loadNhanVien"]'));
+            }, 500);
+        } else {
+            showAlert('danger', result.message || 'Có lỗi xảy ra');
+            if (btn) {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="bi bi-save"></i> Tạo nhân viên';
+            }
+        }
+    } catch (error) {
+        console.error('Lỗi tạo nhân viên:', error);
+        showAlert('danger', 'Có lỗi xảy ra: ' + error.message);
+        const btn = document.querySelector('#taoNhanVienModal .btn-primary');
+        if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="bi bi-save"></i> Tạo nhân viên';
+        }
+    }
+}
+
+// Mở modal sửa nhân viên
+async function openSuaNhanVienModal(maNhanVien) {
+    try {
+        const response = await fetch(`/admin/api/nhan-vien/${maNhanVien}`);
+        const data = await response.json();
+        
+        if (!data.success) {
+            showAlert('danger', 'Không thể tải thông tin nhân viên');
+            return;
+        }
+        
+        const nv = data.nhanVien;
+        
+        let html = `
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-pencil"></i> Sửa thông tin nhân viên #${nv.MaNhanVien}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Họ tên <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="suaNhanVienHoTen" value="${nv.HoTen || ''}" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Số điện thoại <span class="text-danger">*</span></label>
+                        <input type="tel" class="form-control" id="suaNhanVienSoDienThoai" value="${nv.SoDienThoai || ''}" required>
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-control" id="suaNhanVienEmail" value="${nv.Email || ''}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Chức vụ</label>
+                        <input type="text" class="form-control" id="suaNhanVienChucVu" value="${nv.ChucVu || ''}">
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Lương cơ bản</label>
+                        <input type="number" class="form-control" id="suaNhanVienLuongCoBan" value="${nv.LuongCoBan || 0}" min="0">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Ngày vào làm</label>
+                        <input type="date" class="form-control" id="suaNhanVienNgayVaoLam" value="${nv.NgayVaoLam ? nv.NgayVaoLam.split('T')[0] : ''}">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-primary" onclick="submitSuaNhanVien(${maNhanVien})">
+                    <i class="bi bi-save"></i> Lưu
+                </button>
+            </div>
+        `;
+        
+        let modalElement = document.getElementById('suaNhanVienModal');
+        if (!modalElement) {
+            modalElement = document.createElement('div');
+            modalElement.className = 'modal fade';
+            modalElement.id = 'suaNhanVienModal';
+            modalElement.setAttribute('tabindex', '-1');
+            document.body.appendChild(modalElement);
+        }
+        
+        modalElement.innerHTML = `<div class="modal-dialog modal-lg"><div class="modal-content">${html}</div></div>`;
+        const modal = new bootstrap.Modal(modalElement);
+        modal.show();
+    } catch (error) {
+        console.error('Lỗi mở modal sửa nhân viên:', error);
+        showAlert('danger', 'Có lỗi xảy ra: ' + error.message);
+    }
+}
+
+// Submit sửa nhân viên
+async function submitSuaNhanVien(maNhanVien) {
+    const hoTen = document.getElementById('suaNhanVienHoTen').value;
+    const soDienThoai = document.getElementById('suaNhanVienSoDienThoai').value;
+    const email = document.getElementById('suaNhanVienEmail').value;
+    const chucVu = document.getElementById('suaNhanVienChucVu').value;
+    const luongCoBan = parseFloat(document.getElementById('suaNhanVienLuongCoBan').value) || 0;
+    const ngayVaoLam = document.getElementById('suaNhanVienNgayVaoLam').value;
+    
+    if (!hoTen || !soDienThoai) {
+        showAlert('danger', 'Vui lòng nhập đầy đủ thông tin bắt buộc');
+        return;
+    }
+    
+    try {
+        const response = await fetch(`/admin/api/nhan-vien/${maNhanVien}`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                HoTen: hoTen,
+                SoDienThoai: soDienThoai,
+                Email: email,
+                ChucVu: chucVu || null,
+                LuongCoBan: luongCoBan,
+                NgayVaoLam: ngayVaoLam || null
+            })
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            showAlert('success', result.message || 'Cập nhật thông tin thành công!');
+            bootstrap.Modal.getInstance(document.getElementById('suaNhanVienModal')).hide();
+            setTimeout(() => {
+                loadNhanVien(document.querySelector('form[onsubmit*="loadNhanVien"]'));
+            }, 500);
+        } else {
+            showAlert('danger', result.message || 'Có lỗi xảy ra');
+        }
+    } catch (error) {
+        console.error('Lỗi sửa nhân viên:', error);
+        showAlert('danger', 'Có lỗi xảy ra: ' + error.message);
+    }
+}
+
+// Nghỉ việc nhân viên
+async function nghiViecNhanVien(maNhanVien) {
+    if (!confirm('Bạn có chắc chắn muốn cho nhân viên này nghỉ việc?')) {
+        return;
+    }
+    
+    try {
+        const response = await fetch(`/admin/api/nhan-vien/${maNhanVien}/trang-thai`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ trangThaiLamViec: 0 })
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            showAlert('success', result.message || 'Cập nhật trạng thái thành công!');
+            setTimeout(() => {
+                loadNhanVien(document.querySelector('form[onsubmit*="loadNhanVien"]'));
+            }, 500);
+        } else {
+            showAlert('danger', result.message || 'Có lỗi xảy ra');
+        }
+    } catch (error) {
+        console.error('Lỗi cập nhật trạng thái:', error);
+        showAlert('danger', 'Có lỗi xảy ra: ' + error.message);
+    }
+}
+
+// Khôi phục nhân viên
+async function khoiPhucNhanVien(maNhanVien) {
+    if (!confirm('Bạn có chắc chắn muốn khôi phục nhân viên này?')) {
+        return;
+    }
+    
+    try {
+        const response = await fetch(`/admin/api/nhan-vien/${maNhanVien}/trang-thai`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ trangThaiLamViec: 1 })
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            showAlert('success', result.message || 'Khôi phục thành công!');
+            setTimeout(() => {
+                loadNhanVien(document.querySelector('form[onsubmit*="loadNhanVien"]'));
+            }, 500);
+        } else {
+            showAlert('danger', result.message || 'Có lỗi xảy ra');
+        }
+    } catch (error) {
+        console.error('Lỗi khôi phục:', error);
+        showAlert('danger', 'Có lỗi xảy ra: ' + error.message);
+    }
+}
+
+// Xóa nhân viên
+async function xoaNhanVien(maNhanVien) {
+    if (!confirm('Bạn có chắc chắn muốn xóa nhân viên này? Hành động này không thể hoàn tác!')) {
+        return;
+    }
+    
+    try {
+        const response = await fetch(`/admin/api/nhan-vien/${maNhanVien}`, {
+            method: 'DELETE',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            showAlert('success', result.message || 'Xóa nhân viên thành công!');
+            setTimeout(() => {
+                loadNhanVien(document.querySelector('form[onsubmit*="loadNhanVien"]'));
+            }, 500);
+        } else {
+            showAlert('danger', result.message || 'Có lỗi xảy ra');
+        }
+    } catch (error) {
+        console.error('Lỗi xóa nhân viên:', error);
+        showAlert('danger', 'Có lỗi xảy ra: ' + error.message);
+    }
+}
+
+// Export functions to global scope
+window.loadNhanVien = loadNhanVien;
+window.viewNhanVienDetail = viewNhanVienDetail;
+window.openTaoNhanVienModal = openTaoNhanVienModal;
+window.submitTaoNhanVien = submitTaoNhanVien;
+window.openSuaNhanVienModal = openSuaNhanVienModal;
+window.submitSuaNhanVien = submitSuaNhanVien;
+window.nghiViecNhanVien = nghiViecNhanVien;
+window.khoiPhucNhanVien = khoiPhucNhanVien;
+window.xoaNhanVien = xoaNhanVien;
+</script>
+

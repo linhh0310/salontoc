@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="d-flex">
+        <!-- Sidebar -->
+        <div class="bg-dark text-white vh-100 p-3" style="width: 250px; position: fixed;">
+            <h4 class="mb-4"><i class="bi bi-scissors"></i> Admin</h4>
+            <ul class="nav flex-column">
+                <li class="nav-item mb-2"><a class="nav-link text-white" href="/admin/dashboard"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+                <li class="nav-item mb-2"><a class="nav-link text-white" href="/dich-vu"><i class="bi bi-scissors"></i> Dịch vụ</a></li>
+                <li class="nav-item mb-2"><a class="nav-link text-white" href="/san-pham"><i class="bi bi-box-seam"></i> Sản phẩm</a></li>
+                <li class="nav-item mb-2"><a class="nav-link text-white" href="/admin/tu-van"><i class="bi bi-telephone"></i> Yêu cầu tư vấn</a></li>
+                <li class="nav-item mb-2"><a class="nav-link text-white" href="/don-hang"><i class="bi bi-receipt"></i> Đơn hàng</a></li>
+                <li class="nav-item mb-2"><a class="nav-link text-white" href="/"><i class="bi bi-house"></i> Về trang chủ</a></li>
+                <li class="nav-item mb-2"><a class="nav-link text-white" href="/dang-xuat"><i class="bi bi-box-arrow-right"></i> Đăng xuất</a></li>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-grow-1" style="margin-left: 250px;">
+            <nav class="navbar navbar-light bg-light border-bottom">
+                <div class="container-fluid">
+                    <span class="navbar-text">Xin chào, <strong><%= nguoiDung.HoTen %></strong></span>
+                </div>
+            </nav>
+
+            <% if (flash && flash.error) { %>
+                <div class="alert alert-danger alert-dismissible fade show m-3">
+                    <i class="bi bi-exclamation-triangle"></i> <%= flash.error %>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            <% } %>
+            <% if (flash && flash.success) { %>
+                <div class="alert alert-success alert-dismissible fade show m-3">
+                    <i class="bi bi-check-circle"></i> <%= flash.success %>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            <% } %>
+
+            <div class="p-4">
+                <h1 class="mb-4">Dashboard Admin</h1>
+                
+                <div class="row mb-4">
+                    <div class="col-md-3">
+                        <div class="stat-card">
+                            <div class="stat-value"><%= thongKe.tongKhachHang %></div>
+                            <div class="stat-label">Tổng khách hàng</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card">
+                            <div class="stat-value"><%= thongKe.tongNhanVien %></div>
+                            <div class="stat-label">Tổng nhân viên</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card">
+                            <div class="stat-value"><%= thongKe.tongDonHang %></div>
+                            <div class="stat-label">Tổng đơn hàng</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card">
+                            <div class="stat-value"><%= new Intl.NumberFormat('vi-VN', {style: 'currency', currency: 'VND'}).format(thongKe.doanhThuThangNay) %></div>
+                            <div class="stat-label">Doanh thu tháng này</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mb-4">
+                    <div class="card-header"><h5>Lịch hẹn hôm nay</h5></div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Khách hàng</th>
+                                        <th>Nhân viên</th>
+                                        <th>Giờ hẹn</th>
+                                        <th>Trạng thái</th>
+                                        <th>Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <% if (lichHenHomNay && lichHenHomNay.length > 0) { %>
+                                        <% lichHenHomNay.forEach(function(lh) { %>
+                                            <tr>
+                                                <td><%= lh.TenKhachHang || 'N/A' %></td>
+                                                <td><%= lh.TenNhanVien || 'Chưa phân công' %></td>
+                                                <td><%= lh.GioHen %></td>
+                                                <td><span class="badge bg-warning"><%= lh.TrangThai %></span></td>
+                                                <td><a href="/lich-hen/<%= lh.MaLichHen %>" class="btn btn-sm btn-primary">Xem</a></td>
+                                            </tr>
+                                        <% }); %>
+                                    <% } else { %>
+                                        <tr><td colspan="5" class="text-center">Không có lịch hẹn nào hôm nay</td></tr>
+                                    <% } %>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+

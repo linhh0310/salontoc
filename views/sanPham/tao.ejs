@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <!-- Top Banner -->
+    <div class="top-banner bg-light py-2">
+        <div class="container text-center">
+            <small class="text-muted">THƯƠNG HIỆU SALON TÓC HÀNG ĐẦU TẠI VIỆT NAM</small>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="/">
+                <i class="bi bi-scissors text-primary"></i> <span class="fs-3">SALON TÓC</span>
+                <small class="d-block text-muted small">SINCE 2024</small>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav mx-auto">
+                    <li class="nav-item">
+                        <a class="nav-link fw-semibold" href="/">TRANG CHỦ</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link fw-semibold" href="/dich-vu">DỊCH VỤ</a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link active fw-semibold dropdown-toggle" href="#" id="sanPhamDropdown" role="button" data-bs-toggle="dropdown">
+                            SẢN PHẨM <i class="bi bi-chevron-down small"></i>
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="/san-pham">Tất cả sản phẩm</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link fw-semibold" href="/stylist">STYLIST</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link fw-semibold" href="#lien-he">LIÊN HỆ</a>
+                    </li>
+                </ul>
+                <div class="d-flex align-items-center gap-3">
+                    <a href="#" class="text-dark"><i class="bi bi-search fs-5"></i></a>
+                    <a href="<%= nguoiDung ? '/gio-hang' : '/dang-nhap' %>" class="text-dark position-relative">
+                        <i class="bi bi-cart3 fs-5"></i>
+                        <% if (nguoiDung) { %>
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="cart-badge">0</span>
+                        <% } %>
+                    </a>
+                    <% if (nguoiDung) { %>
+                        <div class="dropdown">
+                            <a class="text-dark text-decoration-none dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                <i class="bi bi-person-circle fs-4"></i> <%= nguoiDung.HoTen %>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <% if (nguoiDung.VaiTro === 'Admin') { %>
+                                    <li><a class="dropdown-item" href="/admin/dashboard">Dashboard Admin</a></li>
+                                <% } else if (nguoiDung.VaiTro === 'NhanVien') { %>
+                                    <li><a class="dropdown-item" href="/nhan-vien/dashboard">Dashboard Nhân viên</a></li>
+                                <% } else { %>
+                                    <li><a class="dropdown-item" href="/tai-khoan-cua-toi">Tài khoản của tôi</a></li>
+                                <% } %>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="/dang-xuat">Đăng xuất</a></li>
+                            </ul>
+                        </div>
+                    <% } else { %>
+                        <a href="/dang-nhap" class="btn btn-outline-primary">Đăng nhập</a>
+                        <a href="/dang-ky" class="btn btn-primary">Đăng ký</a>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Breadcrumb -->
+    <div class="container mt-3">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/">Trang chủ</a></li>
+                <li class="breadcrumb-item"><a href="/san-pham">Sản phẩm</a></li>
+                <li class="breadcrumb-item active">Thêm sản phẩm mới</li>
+            </ol>
+        </nav>
+    </div>
+
+    <!-- Flash Messages -->
+    <% if (flash && flash.error) { %>
+        <div class="alert alert-danger alert-dismissible fade show m-3" role="alert">
+            <i class="bi bi-exclamation-triangle"></i> <%= flash.error %>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    <% } %>
+    <% if (flash && flash.success) { %>
+        <div class="alert alert-success alert-dismissible fade show m-3" role="alert">
+            <i class="bi bi-check-circle"></i> <%= flash.success %>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    <% } %>
+
+    <!-- Main Content -->
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card shadow-sm border-0">
+                    <div class="card-header bg-primary text-white">
+                        <h4 class="mb-0"><i class="bi bi-plus-circle"></i> Thêm sản phẩm mới</h4>
+                    </div>
+                    <div class="card-body p-4">
+                        <form action="/san-pham/tao" method="POST" enctype="multipart/form-data">
+                            <div class="mb-3">
+                                <label for="MaDanhMuc" class="form-label fw-semibold">Danh mục <span class="text-danger">*</span></label>
+                                <select class="form-select" id="MaDanhMuc" name="MaDanhMuc">
+                                    <option value="">-- Chọn danh mục --</option>
+                                    <% danhMuc.forEach(function(dm) { %>
+                                        <option value="<%= dm.MaDanhMuc %>"><%= dm.TenDanhMuc %></option>
+                                    <% }); %>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="TenSanPham" class="form-label fw-semibold">Tên sản phẩm <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="TenSanPham" name="TenSanPham" required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="MoTa" class="form-label fw-semibold">Mô tả</label>
+                                <textarea class="form-control" id="MoTa" name="MoTa" rows="4"></textarea>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="GiaBan" class="form-label fw-semibold">Giá bán <span class="text-danger">*</span></label>
+                                    <input type="number" class="form-control" id="GiaBan" name="GiaBan" min="0" step="1000" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="GiaNhap" class="form-label fw-semibold">Giá nhập</label>
+                                    <input type="number" class="form-control" id="GiaNhap" name="GiaNhap" min="0" step="1000">
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="SoLuongTon" class="form-label fw-semibold">Số lượng tồn kho</label>
+                                    <input type="number" class="form-control" id="SoLuongTon" name="SoLuongTon" min="0" value="0">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="DonViTinh" class="form-label fw-semibold">Đơn vị tính</label>
+                                    <input type="text" class="form-control" id="DonViTinh" name="DonViTinh" value="Cái" placeholder="Cái, Chai, Hộp...">
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="HinhAnh" class="form-label fw-semibold">Hình ảnh</label>
+                                <input type="text" class="form-control" id="HinhAnh" name="HinhAnh" placeholder="/img/ten-file.jpg">
+                                <small class="text-muted">Nhập đường dẫn ảnh (ví dụ: /img/8.jpg)</small>
+                            </div>
+
+                            <div class="d-flex gap-2 justify-content-end mt-4">
+                                <a href="/san-pham" class="btn btn-outline-secondary">Hủy</a>
+                                <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle"></i> Thêm sản phẩm</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Social Icons -->
+    <div class="floating-social-icons">
+        <a href="#" class="social-icon zalo" title="Zalo">
+            <i class="bi bi-chat-dots-fill"></i>
+        </a>
+        <a href="tel:0123456789" class="social-icon phone" title="Gọi điện">
+            <i class="bi bi-telephone-fill"></i>
+        </a>
+        <a href="#" class="social-icon messenger" title="Messenger">
+            <i class="bi bi-messenger"></i>
+        </a>
+        <a href="mailto:contact@salon.com" class="social-icon email" title="Email">
+            <i class="bi bi-envelope-fill"></i>
+        </a>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/main.js"></script>
+</body>
+</html>
+

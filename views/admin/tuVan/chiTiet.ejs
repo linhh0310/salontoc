@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="d-flex">
+        <!-- Sidebar -->
+        <div class="bg-dark text-white vh-100 p-3" style="width: 250px; position: fixed;">
+            <h4 class="mb-4"><i class="bi bi-scissors"></i> Admin</h4>
+            <ul class="nav flex-column">
+                <li class="nav-item mb-2"><a class="nav-link text-white" href="/admin/dashboard"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+                <li class="nav-item mb-2"><a class="nav-link text-white" href="/dich-vu"><i class="bi bi-scissors"></i> Dịch vụ</a></li>
+                <li class="nav-item mb-2"><a class="nav-link text-white" href="/san-pham"><i class="bi bi-box-seam"></i> Sản phẩm</a></li>
+                <li class="nav-item mb-2"><a class="nav-link text-white active" href="/admin/tu-van"><i class="bi bi-telephone"></i> Yêu cầu tư vấn</a></li>
+                <li class="nav-item mb-2"><a class="nav-link text-white" href="/don-hang"><i class="bi bi-receipt"></i> Đơn hàng</a></li>
+                <li class="nav-item mb-2"><a class="nav-link text-white" href="/"><i class="bi bi-house"></i> Về trang chủ</a></li>
+                <li class="nav-item mb-2"><a class="nav-link text-white" href="/dang-xuat"><i class="bi bi-box-arrow-right"></i> Đăng xuất</a></li>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-grow-1" style="margin-left: 250px;">
+            <nav class="navbar navbar-light bg-light border-bottom">
+                <div class="container-fluid">
+                    <span class="navbar-text">Xin chào, <strong><%= nguoiDung.HoTen %></strong></span>
+                </div>
+            </nav>
+
+            <% if (flash && flash.error && flash.error.length > 0) { %>
+                <% flash.error.forEach(function(error) { %>
+                    <div class="alert alert-danger alert-dismissible fade show m-3">
+                        <i class="bi bi-exclamation-triangle"></i> <%= error %>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                <% }); %>
+            <% } %>
+            <% if (flash && flash.success && flash.success.length > 0) { %>
+                <% flash.success.forEach(function(success) { %>
+                    <div class="alert alert-success alert-dismissible fade show m-3">
+                        <i class="bi bi-check-circle"></i> <%= success %>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                <% }); %>
+            <% } %>
+
+            <div class="p-4">
+                <div class="mb-4">
+                    <a href="/admin/tu-van" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left"></i> Quay lại
+                    </a>
+                </div>
+
+                <h1 class="mb-4"><i class="bi bi-telephone"></i> Chi tiết yêu cầu tư vấn #<%= yeuCau.MaYeuCau %></h1>
+
+                <div class="row">
+                    <div class="col-md-6 mb-4">
+                        <div class="card">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0">Thông tin khách hàng</h5>
+                            </div>
+                            <div class="card-body">
+                                <p><strong>Họ tên:</strong> <%= yeuCau.HoTen %></p>
+                                <p><strong>Số điện thoại:</strong> <a href="tel:<%= yeuCau.SoDienThoai %>"><%= yeuCau.SoDienThoai %></a></p>
+                                <p><strong>Email:</strong> <%= yeuCau.Email || '-' %></p>
+                                <p><strong>Ngày tạo:</strong> <%= new Date(yeuCau.NgayTao).toLocaleString('vi-VN') %></p>
+                                <p><strong>Trạng thái:</strong> 
+                                    <% if (yeuCau.TrangThai === 'Chờ xử lý') { %>
+                                        <span class="badge bg-warning"><%= yeuCau.TrangThai %></span>
+                                    <% } else if (yeuCau.TrangThai === 'Đã gọi') { %>
+                                        <span class="badge bg-info"><%= yeuCau.TrangThai %></span>
+                                    <% } else if (yeuCau.TrangThai === 'Đã chốt lịch') { %>
+                                        <span class="badge bg-success"><%= yeuCau.TrangThai %></span>
+                                    <% } else { %>
+                                        <span class="badge bg-secondary"><%= yeuCau.TrangThai %></span>
+                                    <% } %>
+                                </p>
+                                <% if (yeuCau.TenNhanVienXuLy) { %>
+                                    <p><strong>Nhân viên xử lý:</strong> <%= yeuCau.TenNhanVienXuLy %></p>
+                                <% } %>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 mb-4">
+                        <div class="card">
+                            <div class="card-header bg-info text-white">
+                                <h5 class="mb-0">Cập nhật trạng thái</h5>
+                            </div>
+                            <div class="card-body">
+                                <form action="/admin/tu-van/<%= yeuCau.MaYeuCau %>/cap-nhat" method="POST">
+                                    <div class="mb-3">
+                                        <label class="form-label">Trạng thái</label>
+                                        <select class="form-select" name="trangThai" required>
+                                            <option value="Chờ xử lý" <%= yeuCau.TrangThai === 'Chờ xử lý' ? 'selected' : '' %>>Chờ xử lý</option>
+                                            <option value="Đã gọi" <%= yeuCau.TrangThai === 'Đã gọi' ? 'selected' : '' %>>Đã gọi</option>
+                                            <option value="Đã hủy" <%= yeuCau.TrangThai === 'Đã hủy' ? 'selected' : '' %>>Đã hủy</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Ghi chú</label>
+                                        <textarea class="form-control" name="ghiChu" rows="3" 
+                                                  placeholder="Ghi chú sau khi gọi điện..."><%= yeuCau.GhiChu || '' %></textarea>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="bi bi-save"></i> Cập nhật
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <% if (yeuCau.MaLichHen) { %>
+                    <div class="alert alert-success">
+                        <h5><i class="bi bi-check-circle"></i> Đã tạo lịch hẹn</h5>
+                        <p><strong>Mã lịch hẹn:</strong> #<%= yeuCau.MaLichHen %></p>
+                        <p><strong>Ngày hẹn:</strong> <%= new Date(yeuCau.NgayHen).toLocaleDateString('vi-VN') %></p>
+                        <p><strong>Giờ hẹn:</strong> <%= yeuCau.GioHen %></p>
+                        <p><strong>Trạng thái:</strong> <%= yeuCau.TrangThaiLichHen %></p>
+                        <a href="/lich-hen/<%= yeuCau.MaLichHen %>" class="btn btn-sm btn-outline-primary">Xem chi tiết lịch hẹn</a>
+                    </div>
+                <% } else if (yeuCau.TrangThai !== 'Đã hủy') { %>
+                    <div class="card">
+                        <div class="card-header bg-success text-white">
+                            <h5 class="mb-0"><i class="bi bi-calendar-plus"></i> Tạo lịch hẹn từ yêu cầu này</h5>
+                        </div>
+                        <div class="card-body">
+                            <form action="/admin/tu-van/<%= yeuCau.MaYeuCau %>/tao-lich-hen" method="POST">
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Chọn dịch vụ <span class="text-danger">*</span></label>
+                                        <% if (dichVu && dichVu.length > 0) { %>
+                                            <% dichVu.forEach(function(dv) { %>
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="checkbox" name="maDichVu" 
+                                                           value="<%= dv.MaDichVu %>" id="dv<%= dv.MaDichVu %>">
+                                                    <label class="form-check-label" for="dv<%= dv.MaDichVu %>">
+                                                        <%= dv.TenDichVu %> - <%= new Intl.NumberFormat('vi-VN', {style: 'currency', currency: 'VND'}).format(dv.GiaTien) %>
+                                                    </label>
+                                                </div>
+                                            <% }); %>
+                                        <% } else { %>
+                                            <p class="text-muted">Chưa có dịch vụ nào</p>
+                                        <% } %>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">Chọn stylist (tùy chọn)</label>
+                                            <select class="form-select" name="maNhanVien">
+                                                <option value="">-- Không chọn --</option>
+                                                <% if (nhanVien && nhanVien.length > 0) { %>
+                                                    <% nhanVien.forEach(function(nv) { %>
+                                                        <option value="<%= nv.MaNhanVien %>"><%= nv.HoTen %> - <%= nv.SoDienThoai %></option>
+                                                    <% }); %>
+                                                <% } %>
+                                            </select>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">Ngày hẹn <span class="text-danger">*</span></label>
+                                            <input type="date" class="form-control" name="ngayHen" required 
+                                                   min="<%= new Date().toISOString().split('T')[0] %>">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">Giờ hẹn <span class="text-danger">*</span></label>
+                                            <input type="time" class="form-control" name="gioHen" required>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">Ghi chú</label>
+                                            <textarea class="form-control" name="ghiChu" rows="3" 
+                                                      placeholder="Ghi chú cho lịch hẹn..."></textarea>
+                                        </div>
+                                        <button type="submit" class="btn btn-success btn-lg w-100">
+                                            <i class="bi bi-calendar-check"></i> Tạo lịch hẹn
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                <% } %>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+

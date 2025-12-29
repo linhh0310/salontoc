@@ -1,0 +1,1478 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="mb-0"><i class="bi bi-receipt"></i> Quản lý đơn hàng & hóa đơn</h1>
+</div>
+
+<!-- Tabs Navigation -->
+<ul class="nav nav-tabs mb-4" id="hoaDonTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="don-hang-tab" data-bs-toggle="tab" data-bs-target="#don-hang-pane" type="button" role="tab" aria-controls="don-hang-pane" aria-selected="true">
+            <i class="bi bi-receipt"></i> Đơn hàng
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="hoa-don-tab" data-bs-toggle="tab" data-bs-target="#hoa-don-pane" type="button" role="tab" aria-controls="hoa-don-pane" aria-selected="false">
+            <i class="bi bi-receipt-cutoff"></i> Hóa đơn dịch vụ
+        </button>
+    </li>
+</ul>
+
+<!-- Tab Content -->
+<div class="tab-content" id="hoaDonTabContent">
+    <!-- Đơn hàng Tab -->
+    <div class="tab-pane fade show active" id="don-hang-pane" role="tabpanel" aria-labelledby="don-hang-tab">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="mb-0">Danh sách đơn hàng</h5>
+            <button class="btn btn-primary btn-sm" onclick="openTaoDonHangModal()">
+                <i class="bi bi-plus-circle"></i> Tạo đơn hàng mới
+            </button>
+        </div>
+
+        <!-- Dashboard Statistics for Đơn hàng -->
+        <% if (typeof statsDonHang !== 'undefined' && statsDonHang) { %>
+        <div class="row mb-4">
+            <div class="col-md-3 mb-3">
+                <div class="card border-0 shadow-sm h-100 admin-stat-card bg-primary">
+                    <div class="card-body text-white">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="text-white-50 mb-2">Tổng đơn hàng</h6>
+                                <h2 class="mb-0"><%= statsDonHang.tongDonHang || 0 %></h2>
+                            </div>
+                            <i class="bi bi-receipt" style="font-size: 3rem; opacity: 0.3;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card border-0 shadow-sm h-100 admin-stat-card bg-warning">
+                    <div class="card-body text-white">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="text-white-50 mb-2">Chờ xử lý</h6>
+                                <h2 class="mb-0"><%= statsDonHang.choXuLy || 0 %></h2>
+                            </div>
+                            <i class="bi bi-clock-history" style="font-size: 3rem; opacity: 0.3;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card border-0 shadow-sm h-100 admin-stat-card bg-info">
+                    <div class="card-body text-white">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="text-white-50 mb-2">Đang giao hàng</h6>
+                                <h2 class="mb-0"><%= statsDonHang.dangGiaoHang || 0 %></h2>
+                            </div>
+                            <i class="bi bi-truck" style="font-size: 3rem; opacity: 0.3;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card border-0 shadow-sm h-100 admin-stat-card bg-success">
+                    <div class="card-body text-white">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="text-white-50 mb-2">Tổng doanh thu</h6>
+                                <h4 class="mb-0"><%= new Intl.NumberFormat('vi-VN', {style: 'currency', currency: 'VND', maximumFractionDigits: 0}).format(statsDonHang.tongDoanhThu || 0) %></h4>
+                            </div>
+                            <i class="bi bi-currency-exchange" style="font-size: 3rem; opacity: 0.3;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <% } %>
+
+        <!-- Filter Form for Đơn hàng -->
+        <form method="GET" action="/admin/api/don-hang" onsubmit="event.preventDefault(); loadDonHangTab(this);" class="mb-4">
+            <div class="row g-3">
+                <div class="col-md-2">
+                    <select name="trangThai" class="form-select">
+                        <option value="all" <%= filtersDonHang && filtersDonHang.trangThai === 'all' ? 'selected' : '' %>>Tất cả trạng thái</option>
+                        <option value="Chờ xử lý" <%= filtersDonHang && filtersDonHang.trangThai === 'Chờ xử lý' ? 'selected' : '' %>>Chờ xử lý</option>
+                        <option value="Đang xử lý" <%= filtersDonHang && filtersDonHang.trangThai === 'Đang xử lý' ? 'selected' : '' %>>Đang xử lý</option>
+                        <option value="Đang giao hàng" <%= filtersDonHang && filtersDonHang.trangThai === 'Đang giao hàng' ? 'selected' : '' %>>Đang giao hàng</option>
+                        <option value="Hoàn thành" <%= filtersDonHang && filtersDonHang.trangThai === 'Hoàn thành' ? 'selected' : '' %>>Hoàn thành</option>
+                        <option value="Hủy" <%= filtersDonHang && filtersDonHang.trangThai === 'Hủy' ? 'selected' : '' %>>Hủy</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <input type="date" name="ngayBatDau" class="form-control" value="<%= filtersDonHang && filtersDonHang.ngayBatDau ? filtersDonHang.ngayBatDau : '' %>">
+                </div>
+                <div class="col-md-2">
+                    <input type="date" name="ngayKetThuc" class="form-control" value="<%= filtersDonHang && filtersDonHang.ngayKetThuc ? filtersDonHang.ngayKetThuc : '' %>">
+                </div>
+                <div class="col-md-2">
+                    <input type="number" name="giaMin" class="form-control" placeholder="Giá tối thiểu" value="<%= filtersDonHang && filtersDonHang.giaMin ? filtersDonHang.giaMin : '' %>">
+                </div>
+                <div class="col-md-2">
+                    <input type="number" name="giaMax" class="form-control" placeholder="Giá tối đa" value="<%= filtersDonHang && filtersDonHang.giaMax ? filtersDonHang.giaMax : '' %>">
+                </div>
+                <div class="col-md-2">
+                    <select name="sapXep" class="form-select">
+                        <option value="ngay-moi" <%= filtersDonHang && filtersDonHang.sapXep === 'ngay-moi' ? 'selected' : '' %>>Mới nhất</option>
+                        <option value="ngay-cu" <%= filtersDonHang && filtersDonHang.sapXep === 'ngay-cu' ? 'selected' : '' %>>Cũ nhất</option>
+                        <option value="gia-cao" <%= filtersDonHang && filtersDonHang.sapXep === 'gia-cao' ? 'selected' : '' %>>Giá cao</option>
+                        <option value="gia-thap" <%= filtersDonHang && filtersDonHang.sapXep === 'gia-thap' ? 'selected' : '' %>>Giá thấp</option>
+                    </select>
+                </div>
+            </div>
+            <div class="row mt-2">
+                <div class="col-12">
+                    <button type="submit" class="btn btn-primary">Lọc</button>
+                    <button type="button" class="btn btn-secondary" onclick="resetDonHangFilterTab()">Reset</button>
+                </div>
+            </div>
+        </form>
+
+        <!-- Đơn hàng Table -->
+        <div id="donHangTableContainer">
+            <% if (donHang && donHang.length > 0) { %>
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-primary">
+                            <tr>
+                                <th>Mã đơn</th>
+                                <th>Khách hàng</th>
+                                <th>Ngày đặt</th>
+                                <th>Tổng tiền</th>
+                                <th>Trạng thái</th>
+                                <th>Nhân viên</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% donHang.forEach(function(dh) { %>
+                                <tr>
+                                    <td>#<%= dh.MaDonHang %></td>
+                                    <td>
+                                        <strong><%= dh.TenKhachHang || 'N/A' %></strong><br>
+                                        <small class="text-muted"><%= dh.SDTKhachHang || '' %></small>
+                                    </td>
+                                    <td><%= new Date(dh.NgayDat).toLocaleDateString('vi-VN') %></td>
+                                    <td><strong><%= new Intl.NumberFormat('vi-VN', {style: 'currency', currency: 'VND'}).format(dh.ThanhTien) %></strong></td>
+                                    <td>
+                                        <% if (dh.TrangThai === 'Chờ xử lý') { %>
+                                            <span class="badge bg-warning"><%= dh.TrangThai %></span>
+                                        <% } else if (dh.TrangThai === 'Đang xử lý') { %>
+                                            <span class="badge bg-info"><%= dh.TrangThai %></span>
+                                        <% } else if (dh.TrangThai === 'Đang giao hàng') { %>
+                                            <span class="badge bg-primary"><%= dh.TrangThai %></span>
+                                        <% } else if (dh.TrangThai === 'Hoàn thành') { %>
+                                            <span class="badge bg-success"><%= dh.TrangThai %></span>
+                                        <% } else { %>
+                                            <span class="badge bg-danger"><%= dh.TrangThai %></span>
+                                        <% } %>
+                                    </td>
+                                    <td><%= dh.TenNhanVien || '-' %></td>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            <button class="btn btn-sm btn-primary" onclick="viewDonHangDetail(<%= dh.MaDonHang %>)" title="Xem chi tiết">
+                                                <i class="bi bi-eye"></i> Xem
+                                            </button>
+                                            <button class="btn btn-sm btn-warning" onclick="openUpdateTrangThaiModal(<%= dh.MaDonHang %>)" title="Cập nhật trạng thái">
+                                                <i class="bi bi-pencil"></i>
+                                            </button>
+                                            <% if (dh.TrangThai !== 'Hủy' && dh.TrangThai !== 'Hoàn thành') { %>
+                                            <button class="btn btn-sm btn-danger" onclick="deleteDonHang(<%= dh.MaDonHang %>)" title="Hủy đơn hàng">
+                                                <i class="bi bi-x-circle"></i>
+                                            </button>
+                                            <% } %>
+                                        </div>
+                                    </td>
+                                </tr>
+                            <% }); %>
+                        </tbody>
+                    </table>
+                </div>
+            <% } else { %>
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i> Chưa có đơn hàng nào.
+                </div>
+            <% } %>
+        </div>
+    </div>
+
+    <!-- Hóa đơn dịch vụ Tab -->
+    <div class="tab-pane fade" id="hoa-don-pane" role="tabpanel" aria-labelledby="hoa-don-tab">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="mb-0">Danh sách hóa đơn dịch vụ</h5>
+            <button class="btn btn-primary btn-sm" onclick="openTaoHoaDonThuCongModal()">
+                <i class="bi bi-plus-circle"></i> Tạo hóa đơn thủ công
+            </button>
+        </div>
+
+        <!-- Dashboard Statistics for Hóa đơn -->
+        <% if (typeof statsHoaDon !== 'undefined' && statsHoaDon) { %>
+        <div class="row mb-4">
+            <div class="col-md-3 mb-3">
+                <div class="card border-0 shadow-sm h-100 admin-stat-card bg-primary">
+                    <div class="card-body text-white">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="text-white-50 mb-2">Tổng hóa đơn</h6>
+                                <h2 class="mb-0"><%= statsHoaDon.tongHoaDon || 0 %></h2>
+                            </div>
+                            <i class="bi bi-receipt-cutoff" style="font-size: 3rem; opacity: 0.3;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card border-0 shadow-sm h-100 admin-stat-card bg-warning">
+                    <div class="card-body text-white">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="text-white-50 mb-2">Chưa thanh toán</h6>
+                                <h2 class="mb-0"><%= statsHoaDon.chuaThanhToan || 0 %></h2>
+                            </div>
+                            <i class="bi bi-x-circle" style="font-size: 3rem; opacity: 0.3;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card border-0 shadow-sm h-100 admin-stat-card bg-success">
+                    <div class="card-body text-white">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="text-white-50 mb-2">Đã thanh toán</h6>
+                                <h2 class="mb-0"><%= statsHoaDon.daThanhToan || 0 %></h2>
+                            </div>
+                            <i class="bi bi-check-circle-fill" style="font-size: 3rem; opacity: 0.3;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card border-0 shadow-sm h-100 admin-stat-card bg-info">
+                    <div class="card-body text-white">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="text-white-50 mb-2">Tổng doanh thu</h6>
+                                <h4 class="mb-0"><%= new Intl.NumberFormat('vi-VN', {style: 'currency', currency: 'VND', maximumFractionDigits: 0}).format(statsHoaDon.tongDoanhThu || 0) %></h4>
+                            </div>
+                            <i class="bi bi-currency-exchange" style="font-size: 3rem; opacity: 0.3;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <% } %>
+
+        <!-- Filter Form for Hóa đơn -->
+        <form method="GET" onsubmit="event.preventDefault(); loadHoaDonDichVuTab(this);" class="mb-4">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <input type="text" name="timKiem" class="form-control" placeholder="Tìm kiếm (mã, tên, SĐT)" value="<%= filtersHoaDon && filtersHoaDon.timKiem ? filtersHoaDon.timKiem : '' %>">
+                </div>
+                <div class="col-md-2">
+                    <select name="trangThai" class="form-select">
+                        <option value="all" <%= filtersHoaDon && filtersHoaDon.trangThai === 'all' ? 'selected' : '' %>>Tất cả trạng thái</option>
+                        <option value="Chưa thanh toán" <%= filtersHoaDon && filtersHoaDon.trangThai === 'Chưa thanh toán' ? 'selected' : '' %>>Chưa thanh toán</option>
+                        <option value="Đã thanh toán" <%= filtersHoaDon && filtersHoaDon.trangThai === 'Đã thanh toán' ? 'selected' : '' %>>Đã thanh toán</option>
+                        <option value="Đã hủy" <%= filtersHoaDon && filtersHoaDon.trangThai === 'Đã hủy' ? 'selected' : '' %>>Đã hủy</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <input type="date" name="ngayBatDau" class="form-control" value="<%= filtersHoaDon && filtersHoaDon.ngayBatDau ? filtersHoaDon.ngayBatDau : '' %>" placeholder="Từ ngày">
+                </div>
+                <div class="col-md-2">
+                    <input type="date" name="ngayKetThuc" class="form-control" value="<%= filtersHoaDon && filtersHoaDon.ngayKetThuc ? filtersHoaDon.ngayKetThuc : '' %>" placeholder="Đến ngày">
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-primary">Lọc</button>
+                    <button type="button" class="btn btn-secondary" onclick="resetHoaDonFilterTab()">Reset</button>
+                </div>
+            </div>
+        </form>
+
+        <!-- Hóa đơn Table -->
+        <div id="hoaDonTableContainer">
+            <% if (hoaDon && hoaDon.length > 0) { %>
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-primary">
+                            <tr>
+                                <th>Mã hóa đơn</th>
+                                <th>Khách hàng</th>
+                                <th>Lịch hẹn</th>
+                                <th>Ngày lập</th>
+                                <th>Thành tiền</th>
+                                <th>Trạng thái</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% hoaDon.forEach(function(hd) { %>
+                                <tr>
+                                    <td>#<%= hd.MaHoaDon %></td>
+                                    <td>
+                                        <strong><%= hd.TenKhachHang || 'N/A' %></strong><br>
+                                        <small class="text-muted"><%= hd.SDTKhachHang || '' %></small>
+                                    </td>
+                                    <td>
+                                        <% if (hd.MaLichHen) { %>
+                                            <a href="javascript:void(0)" onclick="viewLichHenFromHoaDon(<%= hd.MaLichHen %>)" class="text-decoration-none">
+                                                #<%= hd.MaLichHen %>
+                                            </a><br>
+                                            <small class="text-muted">
+                                                <%= hd.NgayHen ? new Date(hd.NgayHen).toLocaleDateString('vi-VN') : '' %> 
+                                                <%= hd.GioHen || '' %>
+                                            </small>
+                                        <% } else { %>
+                                            <span class="text-muted">-</span>
+                                        <% } %>
+                                    </td>
+                                    <td><%= new Date(hd.NgayLap).toLocaleDateString('vi-VN') %></td>
+                                    <td><strong><%= new Intl.NumberFormat('vi-VN', {style: 'currency', currency: 'VND'}).format(hd.ThanhTien) %></strong></td>
+                                    <td>
+                                        <% if (hd.TrangThai === 'Chưa thanh toán') { %>
+                                            <span class="badge bg-warning"><%= hd.TrangThai %></span>
+                                        <% } else if (hd.TrangThai === 'Đã thanh toán') { %>
+                                            <span class="badge bg-success"><%= hd.TrangThai %></span>
+                                        <% } else { %>
+                                            <span class="badge bg-danger"><%= hd.TrangThai %></span>
+                                        <% } %>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            <button class="btn btn-sm btn-primary" onclick="viewHoaDonDichVuDetail(<%= hd.MaHoaDon %>)" title="Xem chi tiết">
+                                                <i class="bi bi-eye"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-info" onclick="xuatPDFHoaDon(<%= hd.MaHoaDon %>)" title="Xuất PDF">
+                                                <i class="bi bi-file-pdf"></i>
+                                            </button>
+                                            <% if (hd.TrangThai === 'Chưa thanh toán') { %>
+                                                <button class="btn btn-sm btn-success" onclick="openUpdateTrangThaiHoaDonModal(<%= hd.MaHoaDon %>)" title="Cập nhật thanh toán">
+                                                    <i class="bi bi-cash-coin"></i>
+                                                </button>
+                                            <% } %>
+                                            <% if (hd.TrangThai === 'Chưa thanh toán') { %>
+                                                <button class="btn btn-sm btn-danger" onclick="huyHoaDon(<%= hd.MaHoaDon %>)" title="Hủy hóa đơn">
+                                                    <i class="bi bi-x-circle"></i>
+                                                </button>
+                                            <% } %>
+                                        </div>
+                                    </td>
+                                </tr>
+                            <% }); %>
+                        </tbody>
+                    </table>
+                </div>
+            <% } else { %>
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i> Chưa có hóa đơn nào.
+                </div>
+            <% } %>
+        </div>
+    </div>
+</div>
+
+<script>
+// Load đơn hàng tab
+function loadDonHangTab(form) {
+    const formData = new FormData(form);
+    const params = new URLSearchParams(formData);
+    fetch(`/admin/api/don-hang?${params}`)
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                // Update table container
+                const container = document.getElementById('donHangTableContainer');
+                if (container && data.html) {
+                    container.innerHTML = data.html;
+                } else {
+                    // Reload full page
+                    loadQuanLyHoaDon();
+                }
+            } else {
+                loadQuanLyHoaDon();
+            }
+        })
+        .catch(err => {
+            console.error('Lỗi load đơn hàng:', err);
+            showAlert('danger', 'Có lỗi xảy ra: ' + err.message);
+        });
+}
+
+function resetDonHangFilterTab() {
+    fetch('/admin/api/quan-ly-hoa-don')
+        .then(res => res.text())
+        .then(html => {
+            document.getElementById('main-content').innerHTML = html;
+        })
+        .catch(err => {
+            showAlert('danger', 'Có lỗi xảy ra: ' + err.message);
+        });
+}
+
+// Load hóa đơn tab
+function loadHoaDonDichVuTab(form) {
+    const formData = new FormData(form);
+    const params = new URLSearchParams(formData);
+    fetch(`/admin/api/hoa-don-dich-vu?${params}`)
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                // Update table container
+                const container = document.getElementById('hoaDonTableContainer');
+                if (container && data.html) {
+                    container.innerHTML = data.html;
+                } else {
+                    // Reload full page
+                    loadQuanLyHoaDon();
+                }
+            } else {
+                loadQuanLyHoaDon();
+            }
+        })
+        .catch(err => {
+            console.error('Lỗi load hóa đơn:', err);
+            showAlert('danger', 'Có lỗi xảy ra: ' + err.message);
+        });
+}
+
+function resetHoaDonFilterTab() {
+    fetch('/admin/api/quan-ly-hoa-don')
+        .then(res => res.text())
+        .then(html => {
+            document.getElementById('main-content').innerHTML = html;
+        })
+        .catch(err => {
+            showAlert('danger', 'Có lỗi xảy ra: ' + err.message);
+        });
+}
+
+function loadQuanLyHoaDon() {
+    fetch('/admin/api/quan-ly-hoa-don')
+        .then(res => res.text())
+        .then(html => {
+            document.getElementById('main-content').innerHTML = html;
+        })
+        .catch(err => {
+            showAlert('danger', 'Có lỗi xảy ra: ' + err.message);
+        });
+}
+
+// Load đơn hàng tab - reload full page
+function loadDonHangTab(form) {
+    const formData = new FormData(form);
+    const params = new URLSearchParams(formData);
+    // Reload toàn bộ trang với filters
+    window.location.href = `/admin/api/quan-ly-hoa-don?${params.toString()}`;
+}
+
+// Load hóa đơn tab - reload full page  
+function loadHoaDonDichVuTab(form) {
+    const formData = new FormData(form);
+    const params = new URLSearchParams(formData);
+    // Reload toàn bộ trang với filters
+    window.location.href = `/admin/api/quan-ly-hoa-don?${params.toString()}`;
+}
+
+function loadQuanLyHoaDon() {
+    fetch('/admin/api/quan-ly-hoa-don')
+        .then(res => res.text())
+        .then(html => {
+            document.getElementById('main-content').innerHTML = html;
+        })
+        .catch(err => {
+            showAlert('danger', 'Có lỗi xảy ra: ' + err.message);
+        });
+}
+
+// Override loadDonHang to reload full page
+function loadDonHang(form) {
+    if (form) {
+        loadDonHangTab(form);
+    } else {
+        loadQuanLyHoaDon();
+    }
+}
+
+// Override loadHoaDonDichVu to reload full page
+function loadHoaDonDichVu(form) {
+    if (form) {
+        loadHoaDonDichVuTab(form);
+    } else {
+        loadQuanLyHoaDon();
+    }
+}
+
+// ========== CÁC HÀM CHO ĐƠN HÀNG ==========
+
+// Xem chi tiết đơn hàng
+async function viewDonHangDetail(maDonHang) {
+    try {
+        const response = await fetch(`/admin/api/don-hang/${maDonHang}`);
+        const data = await response.json();
+        
+        if (!data.success) {
+            showAlert('danger', data.message || 'Không thể tải chi tiết đơn hàng');
+            return;
+        }
+        
+        const dh = data.donHang;
+        let html = `
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-receipt"></i> Chi tiết đơn hàng #${dh.MaDonHang}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>Khách hàng:</strong> ${dh.TenKhachHang || 'N/A'}<br>
+                        <strong>SĐT:</strong> ${dh.SDTKhachHang || '-'}
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Ngày đặt:</strong> ${new Date(dh.NgayDat).toLocaleString('vi-VN')}<br>
+                        <strong>Trạng thái:</strong> 
+                        ${dh.TrangThai === 'Chờ xử lý' ? '<span class="badge bg-warning">Chờ xử lý</span>' : 
+                          dh.TrangThai === 'Đang xử lý' ? '<span class="badge bg-info">Đang xử lý</span>' : 
+                          dh.TrangThai === 'Đang giao hàng' ? '<span class="badge bg-primary">Đang giao hàng</span>' : 
+                          dh.TrangThai === 'Hoàn thành' ? '<span class="badge bg-success">Hoàn thành</span>' : 
+                          '<span class="badge bg-danger">' + dh.TrangThai + '</span>'}
+                    </div>
+                </div>
+                
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Sản phẩm</th>
+                                <th>Số lượng</th>
+                                <th>Đơn giá</th>
+                                <th>Thành tiền</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+        `;
+        
+        if (dh.ChiTietSanPham && dh.ChiTietSanPham.length > 0) {
+            dh.ChiTietSanPham.forEach(ct => {
+                html += `
+                    <tr>
+                        <td>${ct.TenSanPham || 'N/A'}</td>
+                        <td>${ct.SoLuong} ${ct.DonViTinh || ''}</td>
+                        <td>${new Intl.NumberFormat('vi-VN', {style: 'currency', currency: 'VND'}).format(ct.DonGia)}</td>
+                        <td>${new Intl.NumberFormat('vi-VN', {style: 'currency', currency: 'VND'}).format(ct.ThanhTien)}</td>
+                    </tr>
+                `;
+            });
+        } else {
+            html += '<tr><td colspan="4" class="text-center">Chưa có sản phẩm</td></tr>';
+        }
+        
+        html += `
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <th colspan="3">Tổng tiền:</th>
+                                <th>${new Intl.NumberFormat('vi-VN', {style: 'currency', currency: 'VND'}).format(dh.TongTien || 0)}</th>
+                            </tr>
+                            <tr>
+                                <th colspan="3">Giảm giá:</th>
+                                <th>${new Intl.NumberFormat('vi-VN', {style: 'currency', currency: 'VND'}).format(dh.GiamGia || 0)}</th>
+                            </tr>
+                            <tr>
+                                <th colspan="3">Thành tiền:</th>
+                                <th>${new Intl.NumberFormat('vi-VN', {style: 'currency', currency: 'VND'}).format(dh.ThanhTien || 0)}</th>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+                
+                ${dh.GhiChu ? `<div class="mt-3"><strong>Ghi chú:</strong> ${dh.GhiChu}</div>` : ''}
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+            </div>
+        `;
+        
+        // Tạo hoặc cập nhật modal
+        let modalElement = document.getElementById('donHangDetailModal');
+        if (!modalElement) {
+            modalElement = document.createElement('div');
+            modalElement.className = 'modal fade';
+            modalElement.id = 'donHangDetailModal';
+            modalElement.setAttribute('tabindex', '-1');
+            document.body.appendChild(modalElement);
+        }
+        
+        modalElement.innerHTML = `<div class="modal-dialog modal-lg"><div class="modal-content">${html}</div></div>`;
+        const modal = new bootstrap.Modal(modalElement);
+        modal.show();
+    } catch (error) {
+        console.error('Lỗi xem chi tiết đơn hàng:', error);
+        showAlert('danger', 'Có lỗi xảy ra: ' + error.message);
+    }
+}
+
+// Mở modal cập nhật trạng thái
+async function openUpdateTrangThaiModal(maDonHang) {
+    try {
+        const response = await fetch(`/admin/api/don-hang/${maDonHang}`);
+        const data = await response.json();
+        
+        if (!data.success) {
+            showAlert('danger', data.message || 'Không thể tải thông tin đơn hàng');
+            return;
+        }
+        
+        const dh = data.donHang;
+        const trangThaiOptions = ['Chờ xử lý', 'Đang xử lý', 'Đang giao hàng', 'Hoàn thành', 'Hủy'];
+        
+        let html = `
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-pencil"></i> Cập nhật trạng thái đơn hàng #${dh.MaDonHang}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">Trạng thái hiện tại:</label>
+                    <div>
+                        ${dh.TrangThai === 'Chờ xử lý' ? '<span class="badge bg-warning">Chờ xử lý</span>' : 
+                          dh.TrangThai === 'Đang xử lý' ? '<span class="badge bg-info">Đang xử lý</span>' : 
+                          dh.TrangThai === 'Đang giao hàng' ? '<span class="badge bg-primary">Đang giao hàng</span>' : 
+                          dh.TrangThai === 'Hoàn thành' ? '<span class="badge bg-success">Hoàn thành</span>' : 
+                          '<span class="badge bg-danger">' + dh.TrangThai + '</span>'}
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Trạng thái mới <span class="text-danger">*</span></label>
+                    <select class="form-select" id="donHangTrangThaiMoi">
+                        ${trangThaiOptions.map(tt => 
+                            `<option value="${tt}" ${tt === dh.TrangThai ? 'selected' : ''}>${tt}</option>`
+                        ).join('')}
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Ghi chú</label>
+                    <textarea class="form-control" id="donHangGhiChu" rows="3">${dh.GhiChu || ''}</textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-primary" onclick="updateDonHangTrangThai(${maDonHang})">
+                    <i class="bi bi-save"></i> Lưu
+                </button>
+            </div>
+        `;
+        
+        let modalElement = document.getElementById('updateTrangThaiModal');
+        if (!modalElement) {
+            modalElement = document.createElement('div');
+            modalElement.className = 'modal fade';
+            modalElement.id = 'updateTrangThaiModal';
+            modalElement.setAttribute('tabindex', '-1');
+            document.body.appendChild(modalElement);
+        }
+        
+        modalElement.innerHTML = `<div class="modal-dialog"><div class="modal-content">${html}</div></div>`;
+        const modal = new bootstrap.Modal(modalElement);
+        modal.show();
+    } catch (error) {
+        console.error('Lỗi mở modal cập nhật trạng thái:', error);
+        showAlert('danger', 'Có lỗi xảy ra: ' + error.message);
+    }
+}
+
+// Cập nhật trạng thái đơn hàng
+async function updateDonHangTrangThai(maDonHang) {
+    const trangThai = document.getElementById('donHangTrangThaiMoi').value;
+    const ghiChu = document.getElementById('donHangGhiChu').value;
+    
+    try {
+        const response = await fetch(`/admin/api/don-hang/${maDonHang}`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ trangThai, ghiChu })
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            showAlert('success', result.message || 'Cập nhật trạng thái thành công!');
+            bootstrap.Modal.getInstance(document.getElementById('updateTrangThaiModal')).hide();
+            setTimeout(() => {
+                loadQuanLyHoaDon();
+            }, 500);
+        } else {
+            showAlert('danger', result.message || 'Có lỗi xảy ra');
+        }
+    } catch (error) {
+        console.error('Lỗi cập nhật trạng thái:', error);
+        showAlert('danger', 'Có lỗi xảy ra: ' + error.message);
+    }
+}
+
+// Mở modal tạo đơn hàng mới
+async function openTaoDonHangModal() {
+    try {
+        // Load danh sách khách hàng và sản phẩm
+        const [khachHangRes, sanPhamRes, nhanVienRes] = await Promise.all([
+            fetch('/admin/api/khach-hang'),
+            fetch('/admin/api/san-pham/list'),
+            fetch('/admin/api/nhan-vien')
+        ]);
+        
+        const khachHangData = await khachHangRes.json();
+        const sanPhamData = await sanPhamRes.json();
+        const nhanVienData = await nhanVienRes.json();
+        
+        let html = `
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-plus-circle"></i> Tạo đơn hàng mới</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">Khách hàng <span class="text-danger">*</span></label>
+                    <select class="form-select" id="taoDonHangMaKhachHang" required>
+                        <option value="">-- Chọn khách hàng --</option>
+                        ${khachHangData.success && khachHangData.khachHang ? 
+                          khachHangData.khachHang.map(kh => 
+                            `<option value="${kh.MaKhachHang}">${kh.HoTen} - ${kh.SoDienThoai || ''}</option>`
+                          ).join('') : ''}
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Nhân viên</label>
+                    <select class="form-select" id="taoDonHangMaNhanVien">
+                        <option value="">-- Chọn nhân viên --</option>
+                        ${nhanVienData.success && nhanVienData.nhanVien ? 
+                          nhanVienData.nhanVien.map(nv => 
+                            `<option value="${nv.MaNhanVien}">${nv.HoTen}</option>`
+                          ).join('') : ''}
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Sản phẩm <span class="text-danger">*</span></label>
+                    <div id="taoDonHangSanPhamList">
+                        <div class="row mb-2">
+                            <div class="col-md-5">
+                                <select class="form-select form-select-sm" onchange="updateDonHangSanPhamGia(this)">
+                                    <option value="">-- Chọn sản phẩm --</option>
+                                    ${sanPhamData.success && sanPhamData.sanPham ? 
+                                      sanPhamData.sanPham.map(sp => 
+                                        `<option value="${sp.MaSanPham}" data-gia="${sp.GiaBan || 0}" data-ton="${sp.SoLuongTon || 0}">${sp.TenSanPham} - ${new Intl.NumberFormat('vi-VN', {style: 'currency', currency: 'VND'}).format(sp.GiaBan || 0)} (Tồn: ${sp.SoLuongTon || 0})</option>`
+                                      ).join('') : ''}
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <input type="number" class="form-control form-control-sm" placeholder="Số lượng" min="1" onchange="updateDonHangSanPhamTien(this)">
+                            </div>
+                            <div class="col-md-3">
+                                <input type="text" class="form-control form-control-sm" placeholder="Thành tiền" readonly>
+                            </div>
+                            <div class="col-md-1">
+                                <button type="button" class="btn btn-sm btn-danger" onclick="removeDonHangSanPhamRow(this)"><i class="bi bi-x"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-outline-primary mt-2" onclick="addDonHangSanPhamRow()">
+                        <i class="bi bi-plus"></i> Thêm sản phẩm
+                    </button>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Giảm giá</label>
+                    <input type="number" class="form-control" id="taoDonHangGiamGia" value="0" min="0" onchange="updateDonHangTongTien()">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Phương thức thanh toán</label>
+                    <select class="form-select" id="taoDonHangPhuongThucThanhToan">
+                        <option value="Tiền mặt">Tiền mặt</option>
+                        <option value="Chuyển khoản">Chuyển khoản</option>
+                        <option value="Thẻ">Thẻ</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Ghi chú</label>
+                    <textarea class="form-control" id="taoDonHangGhiChu" rows="3"></textarea>
+                </div>
+                <div class="alert alert-info">
+                    <strong>Tổng tiền:</strong> <span id="taoDonHangTongTien">0</span> VND<br>
+                    <strong>Giảm giá:</strong> <span id="taoDonHangGiamGiaHienThi">0</span> VND<br>
+                    <strong>Thành tiền:</strong> <span id="taoDonHangThanhTien">0</span> VND
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-primary" onclick="submitTaoDonHang()">
+                    <i class="bi bi-check-circle"></i> Tạo đơn hàng
+                </button>
+            </div>
+        `;
+        
+        let modalElement = document.getElementById('taoDonHangModal');
+        if (!modalElement) {
+            modalElement = document.createElement('div');
+            modalElement.className = 'modal fade';
+            modalElement.id = 'taoDonHangModal';
+            modalElement.setAttribute('tabindex', '-1');
+            document.body.appendChild(modalElement);
+        }
+        
+        modalElement.innerHTML = `<div class="modal-dialog modal-lg"><div class="modal-content">${html}</div></div>`;
+        const modal = new bootstrap.Modal(modalElement);
+        modal.show();
+        
+        // Initialize functions
+        window.updateDonHangSanPhamGia = function(select) {
+            const row = select.closest('.row');
+            const gia = parseFloat(select.options[select.selectedIndex]?.dataset.gia || 0);
+            const soLuongInput = row.querySelector('input[type="number"]');
+            if (soLuongInput) {
+                soLuongInput.max = select.options[select.selectedIndex]?.dataset.ton || 0;
+            }
+            updateDonHangSanPhamTien(soLuongInput);
+        };
+        
+        window.updateDonHangSanPhamTien = function(input) {
+            if (!input) return;
+            const row = input.closest('.row');
+            const select = row.querySelector('select');
+            const gia = parseFloat(select.options[select.selectedIndex]?.dataset.gia || 0);
+            const soLuong = parseFloat(input.value || 0);
+            const thanhTien = gia * soLuong;
+            const tienInput = row.querySelector('input[readonly]');
+            if (tienInput) {
+                tienInput.value = new Intl.NumberFormat('vi-VN').format(thanhTien);
+            }
+            updateDonHangTongTien();
+        };
+        
+        window.addDonHangSanPhamRow = function() {
+            const list = document.getElementById('taoDonHangSanPhamList');
+            const firstRow = list.querySelector('.row');
+            if (!firstRow) return;
+            const newRow = firstRow.cloneNode(true);
+            newRow.querySelectorAll('input, select').forEach(el => el.value = '');
+            list.appendChild(newRow);
+        };
+        
+        window.removeDonHangSanPhamRow = function(btn) {
+            const list = document.getElementById('taoDonHangSanPhamList');
+            if (list.querySelectorAll('.row').length > 1) {
+                btn.closest('.row').remove();
+                updateDonHangTongTien();
+            }
+        };
+        
+        window.updateDonHangTongTien = function() {
+            let tongTien = 0;
+            document.querySelectorAll('#taoDonHangSanPhamList .row').forEach(row => {
+                const tienInput = row.querySelector('input[readonly]');
+                if (tienInput && tienInput.value) {
+                    tongTien += parseFloat(tienInput.value.replace(/,/g, '')) || 0;
+                }
+            });
+            const giamGia = parseFloat(document.getElementById('taoDonHangGiamGia').value || 0);
+            const thanhTien = Math.max(0, tongTien - giamGia);
+            
+            document.getElementById('taoDonHangTongTien').textContent = new Intl.NumberFormat('vi-VN').format(tongTien);
+            document.getElementById('taoDonHangGiamGiaHienThi').textContent = new Intl.NumberFormat('vi-VN').format(giamGia);
+            document.getElementById('taoDonHangThanhTien').textContent = new Intl.NumberFormat('vi-VN').format(thanhTien);
+        };
+    } catch (error) {
+        console.error('Lỗi mở modal tạo đơn hàng:', error);
+        showAlert('danger', 'Có lỗi xảy ra: ' + error.message);
+    }
+}
+
+// Submit tạo đơn hàng
+async function submitTaoDonHang() {
+    const maKhachHang = document.getElementById('taoDonHangMaKhachHang').value;
+    const maNhanVien = document.getElementById('taoDonHangMaNhanVien').value;
+    const giamGia = parseFloat(document.getElementById('taoDonHangGiamGia').value || 0);
+    const phuongThucThanhToan = document.getElementById('taoDonHangPhuongThucThanhToan').value;
+    const ghiChu = document.getElementById('taoDonHangGhiChu').value;
+    
+    // Lấy danh sách sản phẩm
+    const chiTiet = [];
+    document.querySelectorAll('#taoDonHangSanPhamList .row').forEach(row => {
+        const select = row.querySelector('select');
+        const soLuongInput = row.querySelector('input[type="number"]');
+        const tienInput = row.querySelector('input[readonly]');
+        
+        if (select.value && soLuongInput.value) {
+            const maSanPham = parseInt(select.value);
+            const soLuong = parseInt(soLuongInput.value);
+            const donGia = parseFloat(select.options[select.selectedIndex]?.dataset.gia || 0);
+            
+            if (maSanPham && soLuong > 0 && donGia > 0) {
+                chiTiet.push({ maSanPham, soLuong, donGia });
+            }
+        }
+    });
+    
+    if (!maKhachHang) {
+        showAlert('danger', 'Vui lòng chọn khách hàng');
+        return;
+    }
+    
+    if (chiTiet.length === 0) {
+        showAlert('danger', 'Vui lòng thêm ít nhất một sản phẩm');
+        return;
+    }
+    
+    // Tính tổng tiền
+    let tongTien = 0;
+    chiTiet.forEach(ct => {
+        tongTien += ct.soLuong * ct.donGia;
+    });
+    const thanhTien = Math.max(0, tongTien - giamGia);
+    
+    try {
+        const submitBtn = document.querySelector('#taoDonHangModal button[onclick*="submitTaoDonHang"]');
+        if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Đang xử lý...';
+        }
+        
+        const response = await fetch('/admin/api/don-hang', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                maKhachHang: parseInt(maKhachHang),
+                maNhanVien: maNhanVien ? parseInt(maNhanVien) : null,
+                tongTien,
+                giamGia,
+                thanhTien,
+                phuongThucThanhToan,
+                ghiChu,
+                chiTiet
+            })
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            showAlert('success', result.message || 'Tạo đơn hàng thành công!');
+            bootstrap.Modal.getInstance(document.getElementById('taoDonHangModal')).hide();
+            setTimeout(() => {
+                loadQuanLyHoaDon();
+            }, 500);
+        } else {
+            showAlert('danger', result.message || 'Có lỗi xảy ra');
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="bi bi-check-circle"></i> Tạo đơn hàng';
+            }
+        }
+    } catch (error) {
+        console.error('Lỗi tạo đơn hàng:', error);
+        showAlert('danger', 'Có lỗi xảy ra: ' + error.message);
+        const submitBtn = document.querySelector('#taoDonHangModal button[onclick*="submitTaoDonHang"]');
+        if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="bi bi-check-circle"></i> Tạo đơn hàng';
+        }
+    }
+}
+
+// Xóa/Hủy đơn hàng
+async function deleteDonHang(maDonHang) {
+    if (!confirm('Bạn có chắc chắn muốn hủy đơn hàng này?')) {
+        return;
+    }
+    
+    try {
+        const response = await fetch(`/admin/api/don-hang/${maDonHang}`, {
+            method: 'DELETE'
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            showAlert('success', result.message || 'Hủy đơn hàng thành công!');
+            setTimeout(() => {
+                loadQuanLyHoaDon();
+            }, 500);
+        } else {
+            showAlert('danger', result.message || 'Có lỗi xảy ra');
+        }
+    } catch (error) {
+        console.error('Lỗi hủy đơn hàng:', error);
+        showAlert('danger', 'Có lỗi xảy ra: ' + error.message);
+    }
+}
+
+// ========== CÁC HÀM CHO HÓA ĐƠN DỊCH VỤ ==========
+
+// Xem chi tiết hóa đơn dịch vụ
+async function viewHoaDonDichVuDetail(maHoaDon) {
+    try {
+        const response = await fetch(`/admin/api/hoa-don-dich-vu/${maHoaDon}`);
+        const data = await response.json();
+        
+        if (!data.success) {
+            showAlert('danger', data.message || 'Không thể tải chi tiết hóa đơn');
+            return;
+        }
+        
+        const hd = data.hoaDon;
+        let html = `
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-receipt-cutoff"></i> Chi tiết hóa đơn #${hd.MaHoaDon}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>Khách hàng:</strong> ${hd.TenKhachHang || 'N/A'}<br>
+                        <strong>SĐT:</strong> ${hd.SDTKhachHang || '-'}
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Ngày lập:</strong> ${new Date(hd.NgayLap).toLocaleString('vi-VN')}<br>
+                        <strong>Trạng thái:</strong> 
+                        ${hd.TrangThai === 'Chưa thanh toán' ? '<span class="badge bg-warning">Chưa thanh toán</span>' : 
+                          hd.TrangThai === 'Đã thanh toán' ? '<span class="badge bg-success">Đã thanh toán</span>' : 
+                          '<span class="badge bg-danger">' + hd.TrangThai + '</span>'}
+                    </div>
+                </div>
+                
+                ${hd.MaLichHen ? `
+                <div class="mb-3">
+                    <strong>Lịch hẹn:</strong> 
+                    <a href="javascript:void(0)" onclick="viewLichHenFromHoaDon(${hd.MaLichHen})" class="text-decoration-none">
+                        #${hd.MaLichHen}
+                    </a>
+                    ${hd.NgayHen ? ` - ${new Date(hd.NgayHen).toLocaleDateString('vi-VN')} ${hd.GioHen || ''}` : ''}
+                </div>
+                ` : ''}
+                
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Dịch vụ</th>
+                                <th>Giá</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+        `;
+        
+        if (hd.ChiTietDichVu && hd.ChiTietDichVu.length > 0) {
+            hd.ChiTietDichVu.forEach(dv => {
+                html += `
+                    <tr>
+                        <td>${dv.TenDichVu || 'N/A'}</td>
+                        <td>${new Intl.NumberFormat('vi-VN', {style: 'currency', currency: 'VND'}).format(dv.GiaTien || 0)}</td>
+                    </tr>
+                `;
+            });
+        } else {
+            html += '<tr><td colspan="2" class="text-center">Chưa có dịch vụ</td></tr>';
+        }
+        
+        html += `
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <th>Tổng tiền:</th>
+                                <th>${new Intl.NumberFormat('vi-VN', {style: 'currency', currency: 'VND'}).format(hd.TongTien || 0)}</th>
+                            </tr>
+                            <tr>
+                                <th>Giảm giá:</th>
+                                <th>${new Intl.NumberFormat('vi-VN', {style: 'currency', currency: 'VND'}).format(hd.GiamGia || 0)}</th>
+                            </tr>
+                            <tr>
+                                <th>Thành tiền:</th>
+                                <th>${new Intl.NumberFormat('vi-VN', {style: 'currency', currency: 'VND'}).format(hd.ThanhTien || 0)}</th>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+                
+                ${hd.PhuongThucThanhToan ? `<div class="mt-3"><strong>Phương thức thanh toán:</strong> ${hd.PhuongThucThanhToan}</div>` : ''}
+                ${hd.GhiChu ? `<div class="mt-3"><strong>Ghi chú:</strong> ${hd.GhiChu}</div>` : ''}
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-info" onclick="xuatPDFHoaDon(${maHoaDon})">
+                    <i class="bi bi-file-pdf"></i> Xuất PDF
+                </button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+            </div>
+        `;
+        
+        let modalElement = document.getElementById('hoaDonDichVuDetailModal');
+        if (!modalElement) {
+            modalElement = document.createElement('div');
+            modalElement.className = 'modal fade';
+            modalElement.id = 'hoaDonDichVuDetailModal';
+            modalElement.setAttribute('tabindex', '-1');
+            document.body.appendChild(modalElement);
+        }
+        
+        modalElement.innerHTML = `<div class="modal-dialog modal-lg"><div class="modal-content">${html}</div></div>`;
+        const modal = new bootstrap.Modal(modalElement);
+        modal.show();
+    } catch (error) {
+        console.error('Lỗi xem chi tiết hóa đơn:', error);
+        showAlert('danger', 'Có lỗi xảy ra: ' + error.message);
+    }
+}
+
+// Mở modal cập nhật trạng thái thanh toán
+async function openUpdateTrangThaiHoaDonModal(maHoaDon) {
+    try {
+        const response = await fetch(`/admin/api/hoa-don-dich-vu/${maHoaDon}`);
+        const data = await response.json();
+        
+        if (!data.success) {
+            showAlert('danger', data.message || 'Không thể tải thông tin hóa đơn');
+            return;
+        }
+        
+        const hd = data.hoaDon;
+        
+        let html = `
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-cash-coin"></i> Cập nhật thanh toán hóa đơn #${hd.MaHoaDon}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">Trạng thái hiện tại:</label>
+                    <div>
+                        ${hd.TrangThai === 'Chưa thanh toán' ? '<span class="badge bg-warning">Chưa thanh toán</span>' : 
+                          hd.TrangThai === 'Đã thanh toán' ? '<span class="badge bg-success">Đã thanh toán</span>' : 
+                          '<span class="badge bg-danger">' + hd.TrangThai + '</span>'}
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Trạng thái mới <span class="text-danger">*</span></label>
+                    <select class="form-select" id="hoaDonTrangThaiMoi">
+                        <option value="Chưa thanh toán" ${hd.TrangThai === 'Chưa thanh toán' ? 'selected' : ''}>Chưa thanh toán</option>
+                        <option value="Đã thanh toán" ${hd.TrangThai === 'Đã thanh toán' ? 'selected' : ''}>Đã thanh toán</option>
+                        <option value="Đã hủy" ${hd.TrangThai === 'Đã hủy' ? 'selected' : ''}>Đã hủy</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Phương thức thanh toán</label>
+                    <select class="form-select" id="hoaDonPhuongThucThanhToan">
+                        <option value="">-- Chọn phương thức --</option>
+                        <option value="Tiền mặt" ${hd.PhuongThucThanhToan === 'Tiền mặt' ? 'selected' : ''}>Tiền mặt</option>
+                        <option value="Chuyển khoản" ${hd.PhuongThucThanhToan === 'Chuyển khoản' ? 'selected' : ''}>Chuyển khoản</option>
+                        <option value="Thẻ" ${hd.PhuongThucThanhToan === 'Thẻ' ? 'selected' : ''}>Thẻ</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Ghi chú</label>
+                    <textarea class="form-control" id="hoaDonGhiChu" rows="3">${hd.GhiChu || ''}</textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-primary" onclick="updateHoaDonTrangThai(${maHoaDon})">
+                    <i class="bi bi-save"></i> Lưu
+                </button>
+            </div>
+        `;
+        
+        let modalElement = document.getElementById('updateTrangThaiHoaDonModal');
+        if (!modalElement) {
+            modalElement = document.createElement('div');
+            modalElement.className = 'modal fade';
+            modalElement.id = 'updateTrangThaiHoaDonModal';
+            modalElement.setAttribute('tabindex', '-1');
+            document.body.appendChild(modalElement);
+        }
+        
+        modalElement.innerHTML = `<div class="modal-dialog"><div class="modal-content">${html}</div></div>`;
+        const modal = new bootstrap.Modal(modalElement);
+        modal.show();
+    } catch (error) {
+        console.error('Lỗi mở modal cập nhật trạng thái:', error);
+        showAlert('danger', 'Có lỗi xảy ra: ' + error.message);
+    }
+}
+
+// Cập nhật trạng thái thanh toán
+async function updateHoaDonTrangThai(maHoaDon) {
+    const trangThai = document.getElementById('hoaDonTrangThaiMoi').value;
+    const phuongThucThanhToan = document.getElementById('hoaDonPhuongThucThanhToan').value;
+    const ghiChu = document.getElementById('hoaDonGhiChu').value;
+    
+    try {
+        const response = await fetch(`/admin/api/hoa-don-dich-vu/${maHoaDon}/trang-thai`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ trangThai, phuongThucThanhToan, ghiChu })
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            showAlert('success', result.message || 'Cập nhật trạng thái thành công!');
+            bootstrap.Modal.getInstance(document.getElementById('updateTrangThaiHoaDonModal')).hide();
+            setTimeout(() => {
+                loadQuanLyHoaDon();
+            }, 500);
+        } else {
+            showAlert('danger', result.message || 'Có lỗi xảy ra');
+        }
+    } catch (error) {
+        console.error('Lỗi cập nhật trạng thái:', error);
+        showAlert('danger', 'Có lỗi xảy ra: ' + error.message);
+    }
+}
+
+// Xuất PDF hóa đơn
+function xuatPDFHoaDon(maHoaDon) {
+    window.open(`/hoa-don/${maHoaDon}/pdf`, '_blank');
+}
+
+// Xem lịch hẹn từ hóa đơn
+function viewLichHenFromHoaDon(maLichHen) {
+    // Load section lịch hẹn và mở modal chi tiết
+    if (typeof loadSection === 'function') {
+        loadSection('lich-hen', false);
+        setTimeout(() => {
+            if (typeof viewLichHenDetail === 'function') {
+                viewLichHenDetail(maLichHen);
+            }
+        }, 500);
+    }
+}
+
+// Mở modal tạo hóa đơn thủ công
+async function openTaoHoaDonThuCongModal() {
+    try {
+        const [khachHangRes, dichVuRes, nhanVienRes] = await Promise.all([
+            fetch('/admin/api/khach-hang'),
+            fetch('/admin/api/dich-vu/list'),
+            fetch('/admin/api/nhan-vien')
+        ]);
+        
+        const khachHangData = await khachHangRes.json();
+        const dichVuData = await dichVuRes.json();
+        const nhanVienData = await nhanVienRes.json();
+        
+        let html = `
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-receipt"></i> Tạo hóa đơn thủ công</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">Khách hàng <span class="text-danger">*</span></label>
+                    <select class="form-select" id="taoHoaDonThuCongMaKhachHang" required>
+                        <option value="">-- Chọn khách hàng --</option>
+                        ${khachHangData.success && khachHangData.khachHang ? 
+                          khachHangData.khachHang.map(kh => 
+                            `<option value="${kh.MaKhachHang}">${kh.HoTen} - ${kh.SoDienThoai || ''}</option>`
+                          ).join('') : ''}
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Nhân viên</label>
+                    <select class="form-select" id="taoHoaDonThuCongMaNhanVien">
+                        <option value="">-- Chọn nhân viên --</option>
+                        ${nhanVienData.success && nhanVienData.nhanVien ? 
+                          nhanVienData.nhanVien.map(nv => 
+                            `<option value="${nv.MaNhanVien}">${nv.HoTen}</option>`
+                          ).join('') : ''}
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Dịch vụ <span class="text-danger">*</span></label>
+                    <select class="form-select" id="taoHoaDonThuCongMaDichVu" multiple required size="5">
+                        ${dichVuData.success && dichVuData.dichVu ? 
+                          dichVuData.dichVu.map(dv => 
+                            `<option value="${dv.MaDichVu}">${dv.TenDichVu} - ${new Intl.NumberFormat('vi-VN', {style: 'currency', currency: 'VND'}).format(dv.GiaTien || 0)}</option>`
+                          ).join('') : '<option disabled>Chưa có dịch vụ nào</option>'}
+                    </select>
+                    <small class="text-muted">Giữ Ctrl/Cmd để chọn nhiều dịch vụ</small>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Giảm giá</label>
+                    <input type="number" class="form-control" id="taoHoaDonThuCongGiamGia" value="0" min="0" onchange="updateHoaDonThuCongThanhTien()">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Phương thức thanh toán</label>
+                    <select class="form-select" id="taoHoaDonThuCongPhuongThucThanhToan">
+                        <option value="">-- Chọn phương thức --</option>
+                        <option value="Tiền mặt">Tiền mặt</option>
+                        <option value="Chuyển khoản">Chuyển khoản</option>
+                        <option value="Thẻ">Thẻ</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Ghi chú</label>
+                    <textarea class="form-control" id="taoHoaDonThuCongGhiChu" rows="3"></textarea>
+                </div>
+                <div class="alert alert-info">
+                    <strong>Thành tiền:</strong> <span id="taoHoaDonThuCongThanhTien">0 ₫</span>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-primary" onclick="submitTaoHoaDonThuCong()">
+                    <i class="bi bi-check-circle"></i> Tạo hóa đơn
+                </button>
+            </div>
+        `;
+        
+        let modalElement = document.getElementById('taoHoaDonThuCongModal');
+        if (!modalElement) {
+            modalElement = document.createElement('div');
+            modalElement.className = 'modal fade';
+            modalElement.id = 'taoHoaDonThuCongModal';
+            modalElement.setAttribute('tabindex', '-1');
+            document.body.appendChild(modalElement);
+        }
+        
+        modalElement.innerHTML = `<div class="modal-dialog modal-lg"><div class="modal-content">${html}</div></div>`;
+        const modal = new bootstrap.Modal(modalElement);
+        modal.show();
+        
+        // Initialize function
+        window.updateHoaDonThuCongThanhTien = function() {
+            const selectedDichVu = Array.from(document.getElementById('taoHoaDonThuCongMaDichVu').selectedOptions);
+            let tongTien = 0;
+            selectedDichVu.forEach(option => {
+                const text = option.text;
+                const match = text.match(/[\d,]+/);
+                if (match) {
+                    tongTien += parseFloat(match[0].replace(/,/g, '')) || 0;
+                }
+            });
+            const giamGia = parseFloat(document.getElementById('taoHoaDonThuCongGiamGia').value || 0);
+            const thanhTien = Math.max(0, tongTien - giamGia);
+            document.getElementById('taoHoaDonThuCongThanhTien').textContent = 
+                new Intl.NumberFormat('vi-VN', {style: 'currency', currency: 'VND'}).format(thanhTien);
+        };
+        
+        document.getElementById('taoHoaDonThuCongMaDichVu').addEventListener('change', updateHoaDonThuCongThanhTien);
+    } catch (error) {
+        console.error('Lỗi mở modal tạo hóa đơn thủ công:', error);
+        showAlert('danger', 'Có lỗi xảy ra: ' + error.message);
+    }
+}
+
+// Submit tạo hóa đơn thủ công
+async function submitTaoHoaDonThuCong() {
+    const maKhachHang = document.getElementById('taoHoaDonThuCongMaKhachHang').value;
+    const maNhanVien = document.getElementById('taoHoaDonThuCongMaNhanVien').value;
+    const maDichVu = Array.from(document.getElementById('taoHoaDonThuCongMaDichVu').selectedOptions).map(opt => parseInt(opt.value));
+    const giamGia = parseFloat(document.getElementById('taoHoaDonThuCongGiamGia').value || 0);
+    const phuongThucThanhToan = document.getElementById('taoHoaDonThuCongPhuongThucThanhToan').value;
+    const ghiChu = document.getElementById('taoHoaDonThuCongGhiChu').value;
+    
+    if (!maKhachHang || !maDichVu || maDichVu.length === 0) {
+        showAlert('danger', 'Vui lòng chọn khách hàng và ít nhất một dịch vụ');
+        return;
+    }
+    
+    try {
+        const submitBtn = document.querySelector('#taoHoaDonThuCongModal button[onclick*="submitTaoHoaDonThuCong"]');
+        if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Đang xử lý...';
+        }
+        
+        const response = await fetch('/admin/api/hoa-don-dich-vu/tao-thu-cong', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                maKhachHang: parseInt(maKhachHang),
+                maNhanVien: maNhanVien ? parseInt(maNhanVien) : null,
+                maDichVu,
+                giamGia,
+                phuongThucThanhToan,
+                ghiChu
+            })
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            showAlert('success', result.message || 'Tạo hóa đơn thành công!');
+            bootstrap.Modal.getInstance(document.getElementById('taoHoaDonThuCongModal')).hide();
+            setTimeout(() => {
+                loadQuanLyHoaDon();
+            }, 500);
+        } else {
+            showAlert('danger', result.message || 'Có lỗi xảy ra');
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="bi bi-check-circle"></i> Tạo hóa đơn';
+            }
+        }
+    } catch (error) {
+        console.error('Lỗi tạo hóa đơn thủ công:', error);
+        showAlert('danger', 'Có lỗi xảy ra: ' + error.message);
+        const submitBtn = document.querySelector('#taoHoaDonThuCongModal button[onclick*="submitTaoHoaDonThuCong"]');
+        if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="bi bi-check-circle"></i> Tạo hóa đơn';
+        }
+    }
+}
+
+// Hủy hóa đơn
+async function huyHoaDon(maHoaDon) {
+    if (!confirm('Bạn có chắc chắn muốn hủy hóa đơn này? Hành động này không thể hoàn tác!')) {
+        return;
+    }
+    
+    try {
+        const response = await fetch(`/admin/api/hoa-don-dich-vu/${maHoaDon}/trang-thai`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ trangThai: 'Đã hủy' })
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            showAlert('success', result.message || 'Hủy hóa đơn thành công!');
+            setTimeout(() => {
+                loadQuanLyHoaDon();
+            }, 500);
+        } else {
+            showAlert('danger', result.message || 'Có lỗi xảy ra khi hủy hóa đơn');
+        }
+    } catch (error) {
+        console.error('Lỗi hủy hóa đơn:', error);
+        showAlert('danger', 'Có lỗi xảy ra: ' + error.message);
+    }
+}
+
+// Export functions to global scope
+window.loadDonHangTab = loadDonHangTab;
+window.loadHoaDonDichVuTab = loadHoaDonDichVuTab;
+window.loadQuanLyHoaDon = loadQuanLyHoaDon;
+window.loadDonHang = loadDonHang;
+window.loadHoaDonDichVu = loadHoaDonDichVu;
+window.viewDonHangDetail = viewDonHangDetail;
+window.openUpdateTrangThaiModal = openUpdateTrangThaiModal;
+window.updateDonHangTrangThai = updateDonHangTrangThai;
+window.openTaoDonHangModal = openTaoDonHangModal;
+window.submitTaoDonHang = submitTaoDonHang;
+window.deleteDonHang = deleteDonHang;
+window.viewHoaDonDichVuDetail = viewHoaDonDichVuDetail;
+window.openUpdateTrangThaiHoaDonModal = openUpdateTrangThaiHoaDonModal;
+window.updateHoaDonTrangThai = updateHoaDonTrangThai;
+window.xuatPDFHoaDon = xuatPDFHoaDon;
+window.viewLichHenFromHoaDon = viewLichHenFromHoaDon;
+window.openTaoHoaDonThuCongModal = openTaoHoaDonThuCongModal;
+window.submitTaoHoaDonThuCong = submitTaoHoaDonThuCong;
+window.huyHoaDon = huyHoaDon;
+</script>
+

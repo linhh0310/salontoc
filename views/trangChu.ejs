@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title || 'Salon Tóc' %></title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="/css/style.css?v=3.0">
+    <style>
+        /* Ensure CSS is loaded */
+        .hero-booking-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+            min-height: 400px;
+            display: flex;
+            align-items: center;
+            padding: 40px 0 !important;
+        }
+        .hero-text-content {
+            color: white !important;
+            z-index: 2;
+            position: relative;
+        }
+        .floating-social-icons {
+            position: fixed !important;
+            right: 20px !important;
+            top: 50% !important;
+            transform: translateY(-50%) !important;
+            z-index: 1000 !important;
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 15px !important;
+        }
+        .floating-social-icons .social-icon {
+            width: 50px !important;
+            height: 50px !important;
+            border-radius: 50% !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            color: white !important;
+            font-size: 20px !important;
+            text-decoration: none !important;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2) !important;
+            transition: transform 0.3s !important;
+        }
+        .floating-social-icons .social-icon:hover {
+            transform: scale(1.1) !important;
+        }
+        .floating-social-icons .social-icon.zalo {
+            background-color: #0068FF !important;
+        }
+        .floating-social-icons .social-icon.phone {
+            background-color: #34C759 !important;
+        }
+        .floating-social-icons .social-icon.messenger {
+            background-color: #0084FF !important;
+        }
+        .floating-social-icons .social-icon.email {
+            background-color: #6C757D !important;
+        }
+        .product-card {
+            border: 1px solid #e9ecef !important;
+            transition: transform 0.3s, box-shadow 0.3s !important;
+        }
+        .product-card:hover, .service-card:hover {
+            transform: translateY(-5px) !important;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15) !important;
+        }
+        .service-card {
+            border: 1px solid #e9ecef !important;
+            transition: transform 0.3s, box-shadow 0.3s !important;
+        }
+        .product-info {
+            padding: 1rem !important;
+        }
+        .product-actions {
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 8px !important;
+        }
+        .product-actions .btn {
+            width: 100% !important;
+        }
+        .service-info {
+            padding: 1rem !important;
+        }
+        .product-price {
+            font-size: 1.25rem !important;
+            font-weight: bold !important;
+            color: #dc3545 !important;
+        }
+        .hero-text-content h1,
+        .hero-text-content p {
+            color: white !important;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3) !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Banner -->
+    <div class="top-banner bg-light py-2">
+        <div class="container text-center">
+            <small class="text-muted">THƯƠNG HIỆU SALON TÓC HÀNG ĐẦU TẠI VIỆT NAM</small>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="/">
+                <i class="bi bi-scissors text-primary"></i> <span class="fs-3">SALON TÓC</span>
+                <small class="d-block text-muted small">SINCE 2024</small>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav mx-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active fw-semibold" href="/">TRANG CHỦ</a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link fw-semibold dropdown-toggle" href="#" id="dichVuDropdown" role="button" data-bs-toggle="dropdown">
+                            DỊCH VỤ <i class="bi bi-chevron-down small"></i>
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><h6 class="dropdown-header fw-bold text-uppercase">DỊCH VỤ & SẢN PHẨM</h6></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="/dich-vu"><i class="bi bi-grid"></i> Tất cả dịch vụ</a></li>
+                            <% if (danhMucDichVu && danhMucDichVu.length > 0) { %>
+                                <% danhMucDichVu.forEach(function(dm) { %>
+                                    <li><a class="dropdown-item" href="/dich-vu?maDanhMuc=<%= dm.MaDanhMuc %>"><i class="bi bi-tag"></i> <%= dm.TenDanhMuc %></a></li>
+                                <% }); %>
+                            <% } %>
+                        </ul>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link fw-semibold dropdown-toggle" href="#" id="sanPhamDropdown" role="button" data-bs-toggle="dropdown">
+                            SẢN PHẨM <i class="bi bi-chevron-down small"></i>
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><h6 class="dropdown-header fw-bold text-uppercase">DỊCH VỤ & SẢN PHẨM</h6></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="/san-pham"><i class="bi bi-grid"></i> Tất cả sản phẩm</a></li>
+                            <% if (danhMucSanPham && danhMucSanPham.length > 0) { %>
+                                <% danhMucSanPham.forEach(function(dm) { %>
+                                    <li><a class="dropdown-item" href="/san-pham?maDanhMuc=<%= dm.MaDanhMuc %>"><i class="bi bi-tag"></i> <%= dm.TenDanhMuc %></a></li>
+                                <% }); %>
+                            <% } %>
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link fw-semibold" href="/stylist">STYLIST</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link fw-semibold" href="#lien-he">LIÊN HỆ</a>
+                    </li>
+                </ul>
+                <div class="d-flex align-items-center gap-3">
+                    <a href="#" class="text-dark"><i class="bi bi-search fs-5"></i></a>
+                    <% if (nguoiDung) { %>
+                        <div class="dropdown">
+                            <a href="#" class="text-dark position-relative dropdown-toggle" role="button" data-bs-toggle="dropdown" id="notificationDropdown" aria-expanded="false">
+                                <i class="bi bi-bell fs-5"></i>
+                                <% if (soLuongThongBaoChuaDoc > 0) { %>
+                                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="notification-badge"><%= soLuongThongBaoChuaDoc %></span>
+                                <% } else { %>
+                                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="notification-badge" style="display: none;">0</span>
+                                <% } %>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end notification-dropdown" style="width: 350px; max-height: 400px; overflow-y: auto;">
+                                <li>
+                                    <h6 class="dropdown-header d-flex justify-content-between align-items-center">
+                                        <span><i class="bi bi-bell"></i> Thông báo</span>
+                                        <a href="/thong-bao" class="text-primary small text-decoration-none">Xem tất cả</a>
+                                    </h6>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <div id="notification-list" class="px-2 py-2">
+                                        <div class="text-center py-3">
+                                            <div class="spinner-border spinner-border-sm text-primary" role="status">
+                                                <span class="visually-hidden">Loading...</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                    <% } %>
+                    <a href="<%= nguoiDung ? '/gio-hang' : '/dang-nhap' %>" class="text-dark position-relative">
+                        <i class="bi bi-cart3 fs-5"></i>
+                        <% if (nguoiDung) { %>
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="cart-badge">0</span>
+                        <% } %>
+                    </a>
+                    <% if (nguoiDung) { %>
+                        <div class="dropdown">
+                            <a class="text-dark text-decoration-none dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                <i class="bi bi-person-circle fs-4"></i> <%= nguoiDung.HoTen %>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <% if (nguoiDung.VaiTro === 'Admin') { %>
+                                    <li><a class="dropdown-item" href="/admin/dashboard">Dashboard Admin</a></li>
+                                <% } else if (nguoiDung.VaiTro === 'NhanVien') { %>
+                                    <li><a class="dropdown-item" href="/nhan-vien/dashboard">Dashboard Nhân viên</a></li>
+                                <% } else { %>
+                                    <li><a class="dropdown-item" href="/tai-khoan-cua-toi">Tài khoản của tôi</a></li>
+                                <% } %>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="/dang-xuat">Đăng xuất</a></li>
+                            </ul>
+                        </div>
+                    <% } else { %>
+                        <a href="/dang-nhap" class="btn btn-outline-primary">Đăng nhập</a>
+                        <a href="/dang-ky" class="btn btn-primary">Đăng ký</a>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    <% if (flash && flash.error && flash.error.length > 0) { %>
+        <% flash.error.forEach(function(error) { %>
+            <div class="alert alert-danger alert-dismissible fade show m-3" role="alert">
+                <i class="bi bi-exclamation-triangle"></i> <%= error %>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        <% }); %>
+    <% } %>
+    <% if (flash && flash.success && flash.success.length > 0) { %>
+        <% flash.success.forEach(function(success) { %>
+            <div class="alert alert-success alert-dismissible fade show m-3" role="alert">
+                <i class="bi bi-check-circle"></i> <%= success %>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        <% }); %>
+    <% } %>
+
+    <!-- Hero Section với Form Đặt Lịch -->
+    <section class="hero-booking-section py-5" id="dat-lich-tu-van">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-6 mb-4 mb-lg-0 hero-text-content">
+                    <h1 class="fw-bold text-white mb-3" style="color: white !important; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); font-size: 1.75rem;">KHẲNG ĐỊNH PHONG CÁCH</h1>
+                    <p class="lead text-white mb-2" style="color: white !important; text-shadow: 1px 1px 2px rgba(0,0,0,0.3); font-size: 1rem;">DỊCH VỤ CHĂM SÓC TÓC CHUYÊN NGHIỆP</p>
+                    <p class="text-white" style="color: white !important; text-shadow: 1px 1px 2px rgba(0,0,0,0.3); font-size: 0.9rem;">Chúng tôi nghiêm túc, chỉn chu cho từng dịch vụ vì nụ cười hạnh phúc của khách hàng.</p>
+                </div>
+                <div class="col-lg-6">
+                    <div class="booking-form-card bg-dark text-white p-4 rounded-3 shadow-lg">
+                        <h3 class="mb-4 text-center">ĐẶT LỊCH GIỮ CHỖ - CHÚNG TÔI SẼ LIÊN LẠC NGAY VỚI BẠN!</h3>
+                        <% if (nguoiDung) { %>
+                            <form action="/dat-lich-tu-van" method="POST">
+                                <div class="row g-3">
+                                    <div class="col-12">
+                                        <p class="text-white-50 mb-3">Bạn đã đăng nhập với tài khoản: <strong><%= nguoiDung.HoTen %></strong></p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="hoTen" class="form-label">Họ và tên <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control form-control-lg" id="hoTen" name="hoTen" required 
+                                               value="<%= nguoiDung.HoTen || '' %>" placeholder="Nhập họ và tên">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="soDienThoai" class="form-label">Số điện thoại <span class="text-danger">*</span></label>
+                                        <input type="tel" class="form-control form-control-lg" id="soDienThoai" name="soDienThoai" required 
+                                               value="<%= nguoiDung.SoDienThoai || '' %>" placeholder="Nhập số điện thoại">
+                                    </div>
+                                    <div class="col-12">
+                                        <label for="email" class="form-label">Email (tùy chọn)</label>
+                                        <input type="email" class="form-control form-control-lg" id="email" name="email" 
+                                               value="<%= nguoiDung.Email || '' %>" placeholder="Nhập email">
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label">Chọn dịch vụ quan tâm (tùy chọn)</label>
+                                        <div class="row g-2">
+                                            <% if (dichVuForm && dichVuForm.length > 0) { %>
+                                                <% dichVuForm.forEach(function(dv) { %>
+                                                    <div class="col-6">
+                                                        <div class="form-check">
+                                                            <input class="form-check-input" type="checkbox" name="dichVu[]" value="<%= dv.MaDichVu %>" id="dichVu<%= dv.MaDichVu %>">
+                                                            <label class="form-check-label text-white-50" for="dichVu<%= dv.MaDichVu %>" style="font-size: 0.9rem;">
+                                                                <%= dv.TenDichVu %>
+                                                            </label>
+                                                        </div>
+                                                    </div>
+                                                <% }); %>
+                                            <% } else { %>
+                                                <div class="col-12">
+                                                    <small class="text-white-50">Chưa có dịch vụ nào</small>
+                                                </div>
+                                            <% } %>
+                                        </div>
+                                    </div>
+                                    <div class="col-12">
+                                        <button type="submit" class="btn btn-light btn-lg w-100 fw-bold">
+                                            <i class="bi bi-calendar-check"></i> Đặt Lịch Tư Vấn
+                                        </button>
+                                    </div>
+                                    <div class="col-12 text-center">
+                                        <small class="text-white-50">Chúng tôi sẽ liên hệ với bạn trong thời gian sớm nhất</small>
+                                    </div>
+                                </div>
+                            </form>
+                        <% } else { %>
+                            <form action="/dat-lich-tu-van" method="POST">
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label for="hoTen" class="form-label">Họ và tên <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control form-control-lg" id="hoTen" name="hoTen" required 
+                                               placeholder="Nhập họ và tên">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="soDienThoai" class="form-label">Số điện thoại <span class="text-danger">*</span></label>
+                                        <input type="tel" class="form-control form-control-lg" id="soDienThoai" name="soDienThoai" required 
+                                               placeholder="Nhập số điện thoại">
+                                    </div>
+                                    <div class="col-12">
+                                        <label for="email" class="form-label">Email (tùy chọn)</label>
+                                        <input type="email" class="form-control form-control-lg" id="email" name="email" 
+                                               placeholder="Nhập email">
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label">Chọn dịch vụ quan tâm (tùy chọn)</label>
+                                        <div class="row g-2">
+                                            <% if (dichVuForm && dichVuForm.length > 0) { %>
+                                                <% dichVuForm.forEach(function(dv) { %>
+                                                    <div class="col-6">
+                                                        <div class="form-check">
+                                                            <input class="form-check-input" type="checkbox" name="dichVu[]" value="<%= dv.MaDichVu %>" id="dichVu<%= dv.MaDichVu %>">
+                                                            <label class="form-check-label text-white-50" for="dichVu<%= dv.MaDichVu %>" style="font-size: 0.9rem;">
+                                                                <%= dv.TenDichVu %>
+                                                            </label>
+                                                        </div>
+                                                    </div>
+                                                <% }); %>
+                                            <% } else { %>
+                                                <div class="col-12">
+                                                    <small class="text-white-50">Chưa có dịch vụ nào</small>
+                                                </div>
+                                            <% } %>
+                                        </div>
+                                    </div>
+                                    <div class="col-12">
+                                        <button type="submit" class="btn btn-light btn-lg w-100 fw-bold">
+                                            <i class="bi bi-calendar-check"></i> Đặt Lịch Tư Vấn
+                                        </button>
+                                    </div>
+                                    <div class="col-12 text-center">
+                                        <small class="text-white-50">Chúng tôi sẽ liên hệ với bạn trong thời gian sớm nhất</small><br>
+                                        <small class="text-white-50">Hoặc <a href="/dang-nhap" class="text-white">đăng nhập</a> nếu đã có tài khoản</small>
+                                    </div>
+                                </div>
+                            </form>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Danh mục Sản phẩm và Dịch vụ -->
+    <section class="py-5 bg-light">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2 class="display-5 fw-bold mb-3">Danh mục sản phẩm và dịch vụ</h2>
+                <p class="lead text-muted">Cùng bạn khẳng định sự tự tin với mái tóc đẹp mỗi ngày</p>
+            </div>
+            
+            <div class="row g-4">
+                <!-- Dịch vụ -->
+                <div class="col-md-6 col-lg-3">
+                    <div class="category-card bg-dark text-white p-4 rounded-3 h-100 text-center shadow-sm hover-lift">
+                        <div class="category-icon mb-3">
+                            <i class="bi bi-scissors fs-1"></i>
+                        </div>
+                        <h4 class="fw-bold">Dịch vụ</h4>
+                        <p class="text-white-50 small">Cắt, nhuộm, uốn tóc chuyên nghiệp</p>
+                        <a href="/dich-vu" class="btn btn-light btn-sm mt-3">Xem thêm</a>
+                    </div>
+                </div>
+                
+                <!-- Sản phẩm -->
+                <div class="col-md-6 col-lg-3">
+                    <div class="category-card bg-white border p-4 rounded-3 h-100 text-center shadow-sm hover-lift position-relative">
+                        <span class="badge bg-danger position-absolute top-0 end-0 m-2">New</span>
+                        <div class="category-icon mb-3 text-primary">
+                            <i class="bi bi-box-seam fs-1"></i>
+                        </div>
+                        <h4 class="fw-bold">Sản phẩm</h4>
+                        <p class="text-muted small">Dầu gội, sáp, thuốc nhuộm chất lượng</p>
+                        <a href="/san-pham" class="btn btn-dark btn-sm mt-3">Xem thêm</a>
+                    </div>
+                </div>
+                
+                <!-- Chăm sóc -->
+                <div class="col-md-6 col-lg-3">
+                    <div class="category-card bg-white border p-4 rounded-3 h-100 text-center shadow-sm hover-lift">
+                        <div class="category-icon mb-3 text-primary">
+                            <i class="bi bi-heart fs-1"></i>
+                        </div>
+                        <h4 class="fw-bold">Chăm sóc</h4>
+                        <p class="text-muted small">Dịch vụ chăm sóc và dưỡng tóc</p>
+                        <a href="/dich-vu" class="btn btn-dark btn-sm mt-3">Xem thêm</a>
+                    </div>
+                </div>
+                
+                <!-- Tư vấn -->
+                <div class="col-md-6 col-lg-3">
+                    <div class="category-card bg-white border p-4 rounded-3 h-100 text-center shadow-sm hover-lift">
+                        <div class="category-icon mb-3 text-primary">
+                            <i class="bi bi-chat-dots fs-1"></i>
+                        </div>
+                        <h4 class="fw-bold">Tư vấn</h4>
+                        <p class="text-muted small">Tư vấn miễn phí về kiểu tóc phù hợp</p>
+                        <a href="/#dat-lich-tu-van" class="btn btn-dark btn-sm mt-3">Đặt lịch tư vấn</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sản phẩm nổi bật -->
+    <section class="py-5">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2 class="display-5 fw-bold mb-3">Sản phẩm nổi bật</h2>
+            </div>
+            
+            <div class="row g-4">
+                <% if (sanPham && sanPham.length > 0) { %>
+                    <% sanPham.forEach(function(sp) { %>
+                        <div class="col-md-6 col-lg-3">
+                            <div class="product-card bg-white rounded shadow-sm h-100 overflow-hidden" style="border: 1px solid #e9ecef; transition: transform 0.3s, box-shadow 0.3s;">
+                                <div class="product-image bg-light d-flex align-items-center justify-content-center" style="height: 250px; overflow: hidden;">
+                                    <% if (sp.HinhAnh) { %>
+                                        <img src="<%= sp.HinhAnh %>" alt="<%= sp.TenSanPham %>" class="w-100 h-100" style="object-fit: cover;" data-error-handler>
+                                    <% } else { %>
+                                        <i class="bi bi-image fs-1 text-muted"></i>
+                                    <% } %>
+                                </div>
+                                <div class="product-info p-3">
+                                    <div class="product-rating mb-2">
+                                        <small class="text-muted">0.00 <i class="bi bi-star-fill text-warning"></i> | ĐÃ BÁN <%= sp.SoLuongTon || 0 %></small>
+                                    </div>
+                                    <h6 class="product-title fw-bold mb-2" style="font-size: 1rem;"><%= sp.TenSanPham %></h6>
+                                    <p class="text-muted small mb-3" style="min-height: 40px; font-size: 0.875rem;"><%= (sp.MoTa || 'Sản phẩm chất lượng cao').substring(0, 50) %><% if ((sp.MoTa || '').length > 50) { %>...<% } %></p>
+                                    <div class="product-price mb-3" style="font-size: 1.25rem; font-weight: bold; color: #dc3545;">
+                                        <%= new Intl.NumberFormat('vi-VN', {style: 'currency', currency: 'VND'}).format(sp.GiaBan) %>
+                                    </div>
+                                    <div class="product-actions d-flex flex-column gap-2">
+                                        <% if (nguoiDung) { %>
+                                            <button type="button" class="btn btn-dark btn-sm w-100 them-vao-gio-hang" 
+                                                    data-ma-san-pham="<%= sp.MaSanPham %>" 
+                                                    data-ten-san-pham="<%= sp.TenSanPham %>"
+                                                    data-gia-ban="<%= sp.GiaBan %>"
+                                                    data-hinh-anh="<%= sp.HinhAnh || '' %>"
+                                                    data-so-luong-ton="<%= sp.SoLuongTon || 0 %>"
+                                                    style="font-size: 0.875rem;">
+                                                <i class="bi bi-cart-plus"></i> Thêm vào giỏ hàng
+                                            </button>
+                                        <% } else { %>
+                                            <a href="/dang-nhap" class="btn btn-dark btn-sm w-100" style="font-size: 0.875rem;">
+                                                <i class="bi bi-cart-plus"></i> Thêm vào giỏ hàng
+                                            </a>
+                                        <% } %>
+                                        <a href="/san-pham/<%= sp.MaSanPham %>" class="btn btn-outline-dark btn-sm w-100" style="font-size: 0.875rem;">Xem Chi Tiết</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    <% }); %>
+                <% } else { %>
+                    <div class="col-12 text-center py-5">
+                        <i class="bi bi-box-seam fs-1 text-muted mb-3 d-block"></i>
+                        <p class="text-muted">Chưa có sản phẩm nào. Vui lòng thêm sản phẩm vào database.</p>
+                        <% if (nguoiDung && (nguoiDung.VaiTro === 'Admin' || nguoiDung.VaiTro === 'NhanVien')) { %>
+                            <a href="/san-pham/tao" class="btn btn-primary">Thêm sản phẩm</a>
+                        <% } %>
+                    </div>
+                <% } %>
+            </div>
+        </div>
+    </section>
+
+    <!-- Dịch vụ nổi bật -->
+    <section class="py-5 bg-light">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2 class="display-5 fw-bold mb-3">Dịch vụ nổi bật</h2>
+            </div>
+            
+            <div class="row g-4">
+                <% if (dichVu && dichVu.length > 0) { %>
+                    <% dichVu.forEach(function(dv) { %>
+                        <div class="col-md-6 col-lg-3">
+                            <div class="service-card bg-white rounded shadow-sm h-100 overflow-hidden" style="border: 1px solid #e9ecef; transition: transform 0.3s, box-shadow 0.3s;">
+                                <div class="service-image bg-light d-flex align-items-center justify-content-center" style="height: 250px; overflow: hidden;">
+                                    <% if (dv.HinhAnh) { %>
+                                        <img src="<%= dv.HinhAnh %>" alt="<%= dv.TenDichVu %>" class="w-100 h-100" style="object-fit: cover;" data-error-handler>
+                                    <% } else { %>
+                                        <i class="bi bi-scissors fs-1 text-muted"></i>
+                                    <% } %>
+                                </div>
+                                <div class="service-info" style="padding: 1rem;">
+                                    <div class="product-rating mb-2">
+                                        <small class="text-muted"><i class="bi bi-clock"></i> <%= dv.ThoiGianThucHien || 'N/A' %> phút</small>
+                                    </div>
+                                    <h6 class="service-title fw-bold mb-2" style="font-size: 1rem;"><%= dv.TenDichVu %></h6>
+                                    <p class="text-muted small mb-3" style="min-height: 40px; font-size: 0.875rem;"><%= (dv.MoTa || 'Dịch vụ chăm sóc tóc chuyên nghiệp').substring(0, 50) %><% if ((dv.MoTa || '').length > 50) { %>...<% } %></p>
+                                    <div class="product-price mb-3" style="font-size: 1.25rem; font-weight: bold; color: #dc3545;">
+                                        <%= new Intl.NumberFormat('vi-VN', {style: 'currency', currency: 'VND'}).format(dv.GiaTien) %>
+                                    </div>
+                                    <div class="product-actions d-flex flex-column gap-2">
+                                        <a href="/#dat-lich-tu-van" class="btn btn-dark btn-sm w-100" style="font-size: 0.875rem;">
+                                            <i class="bi bi-calendar-check"></i> Đặt Lịch Tư Vấn
+                                        </a>
+                                        <a href="/dich-vu/<%= dv.MaDichVu %>" class="btn btn-outline-dark btn-sm w-100" style="font-size: 0.875rem;">Xem Chi Tiết</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    <% }); %>
+                <% } else { %>
+                    <div class="col-12 text-center py-5">
+                        <i class="bi bi-scissors fs-1 text-muted mb-3 d-block"></i>
+                        <p class="text-muted">Chưa có dịch vụ nào.</p>
+                    </div>
+                <% } %>
+            </div>
+            <div class="text-center mt-4">
+                <a href="/dich-vu" class="btn btn-outline-primary btn-lg">Xem tất cả dịch vụ</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Floating Social Icons -->
+    <div class="floating-social-icons">
+        <a href="#" class="social-icon zalo" title="Zalo">
+            <i class="bi bi-chat-dots-fill"></i>
+        </a>
+        <a href="tel:0123456789" class="social-icon phone" title="Gọi điện">
+            <i class="bi bi-telephone-fill"></i>
+        </a>
+        <a href="#" class="social-icon messenger" title="Messenger">
+            <i class="bi bi-messenger"></i>
+        </a>
+        <a href="mailto:contact@salon.com" class="social-icon email" title="Email">
+            <i class="bi bi-envelope-fill"></i>
+        </a>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-light py-5 mt-5" id="lien-he">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <h5 class="fw-bold mb-3">SALON TÓC</h5>
+                    <p>Thương hiệu salon tóc hàng đầu tại Việt Nam. Chúng tôi cam kết mang đến dịch vụ tốt nhất cho khách hàng.</p>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <h5 class="fw-bold mb-3">Liên hệ</h5>
+                    <p><i class="bi bi-geo-alt"></i> 123 Đường ABC, Quận XYZ, TP.HCM</p>
+                    <p><i class="bi bi-telephone"></i> 0123 456 789</p>
+                    <p><i class="bi bi-envelope"></i> contact@salon.com</p>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <h5 class="fw-bold mb-3">Theo dõi chúng tôi</h5>
+                    <div class="d-flex gap-3">
+                        <a href="#" class="text-light fs-4"><i class="bi bi-facebook"></i></a>
+                        <a href="#" class="text-light fs-4"><i class="bi bi-instagram"></i></a>
+                        <a href="#" class="text-light fs-4"><i class="bi bi-youtube"></i></a>
+                    </div>
+                </div>
+            </div>
+            <hr class="my-4">
+            <div class="text-center">
+                <p class="mb-0">&copy; 2024 Salon Tóc. Tất cả quyền được bảo lưu.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/main.js"></script>
+    <script src="/js/gioHang.js"></script>
+    <% if (nguoiDung) { %>
+        <script src="/js/thongBao.js"></script>
+    <% } %>
+    <script>
+        // Scroll đến form đặt lịch khi có anchor #dat-lich-tu-van
+        if (window.location.hash === '#dat-lich-tu-van') {
+            window.addEventListener('load', function() {
+                setTimeout(function() {
+                    const form = document.getElementById('dat-lich-tu-van');
+                    if (form) {
+                        form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                }, 100);
+            });
+        }
+    </script>
+</body>
+</html>

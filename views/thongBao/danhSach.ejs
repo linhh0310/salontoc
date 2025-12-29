@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title || 'Thông báo' %> - Salon Tóc</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="/css/style.css?v=3.0">
+    <style>
+        .notification-item {
+            border: 1px solid #e9ecef;
+            border-radius: 10px;
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        .notification-item:hover {
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transform: translateY(-2px);
+        }
+        .notification-item.unread {
+            background: #f0f7ff;
+            border-left: 4px solid #667eea;
+        }
+        .notification-item.read {
+            background: #fff;
+            opacity: 0.8;
+        }
+        .notification-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-right: 1rem;
+        }
+        .notification-icon.lichhen {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+        .notification-icon.donhang {
+            background: #fff3e0;
+            color: #f57c00;
+        }
+        .notification-time {
+            font-size: 0.85rem;
+            color: #6c757d;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="/">
+                <i class="bi bi-scissors text-primary"></i> <span class="fs-3">SALON TÓC</span>
+                <small class="d-block text-muted small">SINCE 2024</small>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav mx-auto">
+                    <li class="nav-item">
+                        <a class="nav-link fw-semibold" href="/">TRANG CHỦ</a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link fw-semibold dropdown-toggle" href="#" id="dichVuDropdown" role="button" data-bs-toggle="dropdown">
+                            DỊCH VỤ <i class="bi bi-chevron-down small"></i>
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="/dich-vu">Tất cả dịch vụ</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link fw-semibold dropdown-toggle" href="#" id="sanPhamDropdown" role="button" data-bs-toggle="dropdown">
+                            SẢN PHẨM <i class="bi bi-chevron-down small"></i>
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="/san-pham">Tất cả sản phẩm</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link fw-semibold" href="/stylist">STYLIST</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link fw-semibold" href="#lien-he">LIÊN HỆ</a>
+                    </li>
+                </ul>
+                <div class="d-flex align-items-center gap-3">
+                    <a href="#" class="text-dark"><i class="bi bi-search fs-5"></i></a>
+                    <% if (nguoiDung) { %>
+                        <div class="dropdown">
+                            <a href="#" class="text-dark position-relative dropdown-toggle" role="button" data-bs-toggle="dropdown" id="notificationDropdown" aria-expanded="false">
+                                <i class="bi bi-bell fs-5"></i>
+                                <% if (soLuongThongBaoChuaDoc > 0) { %>
+                                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="notification-badge"><%= soLuongThongBaoChuaDoc %></span>
+                                <% } else { %>
+                                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="notification-badge" style="display: none;">0</span>
+                                <% } %>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end notification-dropdown" style="width: 350px; max-height: 400px; overflow-y: auto;">
+                                <li>
+                                    <h6 class="dropdown-header d-flex justify-content-between align-items-center">
+                                        <span><i class="bi bi-bell"></i> Thông báo</span>
+                                        <a href="/thong-bao" class="text-primary small text-decoration-none">Xem tất cả</a>
+                                    </h6>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <div id="notification-list" class="px-2 py-2">
+                                        <div class="text-center py-3">
+                                            <div class="spinner-border spinner-border-sm text-primary" role="status">
+                                                <span class="visually-hidden">Loading...</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                    <% } %>
+                    <a href="<%= nguoiDung ? '/gio-hang' : '/dang-nhap' %>" class="text-dark position-relative">
+                        <i class="bi bi-cart3 fs-5"></i>
+                        <% if (nguoiDung) { %>
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="cart-badge">0</span>
+                        <% } %>
+                    </a>
+                    <% if (nguoiDung) { %>
+                        <div class="dropdown">
+                            <a class="text-dark text-decoration-none dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                <i class="bi bi-person-circle fs-4"></i> <%= nguoiDung.HoTen %>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <% if (nguoiDung.VaiTro === 'Admin') { %>
+                                    <li><a class="dropdown-item" href="/admin/dashboard">Dashboard Admin</a></li>
+                                <% } else if (nguoiDung.VaiTro === 'NhanVien') { %>
+                                    <li><a class="dropdown-item" href="/nhan-vien/dashboard">Dashboard Nhân viên</a></li>
+                                <% } else { %>
+                                    <li><a class="dropdown-item" href="/tai-khoan-cua-toi">Tài khoản của tôi</a></li>
+                                <% } %>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="/dang-xuat">Đăng xuất</a></li>
+                            </ul>
+                        </div>
+                    <% } else { %>
+                        <a href="/dang-nhap" class="btn btn-outline-primary">Đăng nhập</a>
+                        <a href="/dang-ky" class="btn btn-primary">Đăng ký</a>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container my-5">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="bi bi-bell"></i> Thông báo</h2>
+            <div class="d-flex gap-2">
+                <% if (chuaDoc) { %>
+                    <a href="/thong-bao" class="btn btn-outline-secondary btn-sm">Tất cả thông báo</a>
+                <% } else { %>
+                    <a href="/thong-bao?chuaDoc=true" class="btn btn-outline-primary btn-sm">Chưa đọc (<%= soLuongChuaDoc %>)</a>
+                <% } %>
+                <button class="btn btn-outline-secondary btn-sm" onclick="danhDauTatCaDaDoc()">
+                    <i class="bi bi-check-all"></i> Đánh dấu tất cả đã đọc
+                </button>
+            </div>
+        </div>
+
+        <% if (thongBao && thongBao.length > 0) { %>
+            <div class="list-group">
+                <% thongBao.forEach(function(tb) { %>
+                    <div class="notification-item <%= tb.DaDoc ? 'read' : 'unread' %>" 
+                         onclick="window.location.href='<%= tb.LienKet || '#' %>'; danhDauDaDoc(<%= tb.MaThongBao %>)">
+                        <div class="d-flex align-items-start">
+                            <div class="notification-icon <%= tb.LoaiThongBao.startsWith('LichHen') ? 'lichhen' : 'donhang' %>">
+                                <i class="bi bi-<%= tb.LoaiThongBao.startsWith('LichHen') ? 'calendar-check' : 'bag-check' %>"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <h6 class="mb-1 <%= tb.DaDoc ? '' : 'fw-bold' %>"><%= tb.TieuDe %></h6>
+                                <p class="mb-1 text-muted"><%= tb.NoiDung %></p>
+                                <small class="notification-time">
+                                    <i class="bi bi-clock"></i> <%= new Date(tb.NgayTao).toLocaleString('vi-VN') %>
+                                </small>
+                            </div>
+                            <div class="ms-3">
+                                <button class="btn btn-sm btn-link text-danger" onclick="event.stopPropagation(); xoaThongBao(<%= tb.MaThongBao %>)">
+                                    <i class="bi bi-x"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                <% }); %>
+            </div>
+        <% } else { %>
+            <div class="text-center py-5">
+                <i class="bi bi-bell-slash fs-1 text-muted"></i>
+                <p class="text-muted mt-3">Chưa có thông báo nào</p>
+            </div>
+        <% } %>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function danhDauDaDoc(maThongBao) {
+            fetch(`/thong-bao/${maThongBao}/danh-dau-da-doc`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            });
+        }
+
+        function danhDauTatCaDaDoc() {
+            fetch('/thong-bao/danh-dau-tat-ca-da-doc', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            }).then(() => {
+                location.reload();
+            });
+        }
+
+        function xoaThongBao(maThongBao) {
+            if (confirm('Bạn có chắc muốn xóa thông báo này?')) {
+                fetch(`/thong-bao/${maThongBao}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                }).then(() => {
+                    location.reload();
+                });
+            }
+        }
+    </script>
+</body>
+</html>
+

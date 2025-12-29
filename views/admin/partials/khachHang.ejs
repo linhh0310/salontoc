@@ -1,0 +1,760 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="mb-0"><i class="bi bi-people"></i> Quản lý khách hàng</h1>
+</div>
+
+<!-- Dashboard Statistics -->
+<% if (typeof stats !== 'undefined' && stats) { %>
+<div class="row mb-4">
+    <div class="col-md-4 mb-3">
+        <div class="card border-0 shadow-sm h-100 admin-stat-card bg-primary">
+            <div class="card-body text-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-white-50 mb-2">Tổng khách hàng</h6>
+                        <h2 class="mb-0"><%= stats.tongKhachHang || 0 %></h2>
+                    </div>
+                    <i class="bi bi-people-fill" style="font-size: 3rem; opacity: 0.3;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card border-0 shadow-sm h-100 admin-stat-card bg-success">
+            <div class="card-body text-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-white-50 mb-2">Khách hàng mới (tháng này)</h6>
+                        <h2 class="mb-0"><%= stats.khachHangMoiThang || 0 %></h2>
+                    </div>
+                    <i class="bi bi-person-plus-fill" style="font-size: 3rem; opacity: 0.3;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card border-0 shadow-sm h-100 admin-stat-card bg-warning">
+            <div class="card-body text-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-white-50 mb-2">Tổng điểm tích lũy</h6>
+                        <h2 class="mb-0"><%= new Intl.NumberFormat('vi-VN').format(stats.tongDiemTichLuy || 0) %> điểm</h2>
+                    </div>
+                    <i class="bi bi-star-fill" style="font-size: 3rem; opacity: 0.3;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<% } %>
+
+<!-- Filter Form -->
+<form method="GET" onsubmit="event.preventDefault(); loadKhachHang(this);" class="mb-4">
+    <div class="row g-3">
+        <div class="col-md-8">
+            <input type="text" name="timKiem" class="form-control" placeholder="Tìm kiếm theo tên, SĐT, email..." value="<%= filters.timKiem || '' %>">
+        </div>
+        <div class="col-md-4">
+            <button type="submit" class="btn btn-primary w-100">Tìm kiếm</button>
+        </div>
+    </div>
+</form>
+
+<% if (khachHang && khachHang.length > 0) { %>
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead class="table-primary">
+                <tr>
+                    <th>Mã KH</th>
+                    <th>Họ tên</th>
+                    <th>SĐT</th>
+                    <th>Email</th>
+                    <th>Điểm tích lũy</th>
+                    <th>Số đơn hàng</th>
+                    <th>Số lịch hẹn</th>
+                    <th>Trạng thái</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% khachHang.forEach(function(kh) { %>
+                    <tr>
+                        <td>#<%= kh.MaKhachHang %></td>
+                        <td>
+                            <strong><%= kh.HoTen || 'N/A' %></strong>
+                            <% if (kh.GioiTinh) { %>
+                                <br><small class="text-muted"><%= kh.GioiTinh %></small>
+                            <% } %>
+                        </td>
+                        <td><%= kh.SoDienThoai || '-' %></td>
+                        <td><%= kh.Email || '-' %></td>
+                        <td>
+                            <span class="badge bg-warning"><%= kh.DiemTichLuy || 0 %> điểm</span>
+                        </td>
+                        <td><%= kh.SoDonHang || 0 %></td>
+                        <td><%= kh.SoLichHen || 0 %></td>
+                        <td>
+                            <% if (kh.TrangThai === 0) { %>
+                                <span class="badge bg-danger">Đã khóa</span>
+                            <% } else { %>
+                                <span class="badge bg-success">Hoạt động</span>
+                            <% } %>
+                        </td>
+                        <td>
+                            <div class="btn-group" role="group">
+                                <button class="btn btn-sm btn-primary" onclick="viewKhachHangDetail(<%= kh.MaKhachHang %>)" title="Xem chi tiết">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                                <button class="btn btn-sm btn-warning" onclick="openSuaKhachHangModal(<%= kh.MaKhachHang %>)" title="Sửa">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                                <button class="btn btn-sm btn-info" onclick="openQuanLyDiemModal(<%= kh.MaKhachHang %>)" title="Quản lý điểm">
+                                    <i class="bi bi-star"></i>
+                                </button>
+                                <button class="btn btn-sm <%= (kh.TrangThai === 0) ? 'btn-success' : 'btn-danger' %>" 
+                                        onclick="khoaTaiKhoanKhachHang(<%= kh.MaKhachHang %>)" 
+                                        title="<%= (kh.TrangThai === 0) ? 'Mở khóa tài khoản' : 'Khóa tài khoản' %>">
+                                    <i class="bi <%= (kh.TrangThai === 0) ? 'bi-unlock' : 'bi-lock' %>"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                <% }); %>
+            </tbody>
+        </table>
+    </div>
+<% } else { %>
+    <div class="alert alert-info">
+        <i class="bi bi-info-circle"></i> Chưa có khách hàng nào.
+    </div>
+<% } %>
+
+<script>
+// Load danh sách khách hàng
+function loadKhachHang(form) {
+    const formData = new FormData(form);
+    const params = new URLSearchParams(formData);
+    fetch('/admin/api/khach-hang?' + params)
+        .then(res => res.text())
+        .then(html => {
+            document.getElementById('main-content').innerHTML = html;
+            // Re-initialize scripts
+            if (typeof initializeSection === 'function') {
+                initializeSection('khach-hang');
+            }
+        })
+        .catch(err => {
+            showAlert('danger', 'Có lỗi xảy ra: ' + err.message);
+        });
+}
+
+// Xem chi tiết khách hàng
+async function viewKhachHangDetail(maKhachHang) {
+    try {
+        const response = await fetch('/admin/api/khach-hang/' + maKhachHang);
+        const data = await response.json();
+        
+        if (!data.success) {
+            showAlert('danger', data.message || 'Không thể tải chi tiết khách hàng');
+            return;
+        }
+        
+        const kh = data.khachHang;
+        const isLocked = kh.TrangThai === 0;
+        
+        let html = '<div class="modal-header">' +
+            '<h5 class="modal-title"><i class="bi bi-person"></i> Chi tiết khách hàng #' + kh.MaKhachHang + '</h5>' +
+            '<button type="button" class="btn-close" data-bs-dismiss="modal"></button>' +
+            '</div>' +
+            '<div class="modal-body">' +
+            (isLocked ? '<div class="alert alert-danger mb-3"><i class="bi bi-exclamation-triangle"></i> <strong>Tài khoản đã bị khóa</strong></div>' : '') +
+            '<div class="row mb-3">' +
+            '<div class="col-md-6">' +
+            '<strong>Họ tên:</strong> ' + (kh.HoTen || 'N/A') + '<br>' +
+            '<strong>SĐT:</strong> ' + (kh.SoDienThoai || '-') + '<br>' +
+            '<strong>Email:</strong> ' + (kh.Email || '-') +
+            '</div>' +
+            '<div class="col-md-6">' +
+            '<strong>Ngày sinh:</strong> ' + (kh.NgaySinh ? new Date(kh.NgaySinh).toLocaleDateString('vi-VN') : '-') + '<br>' +
+            '<strong>Giới tính:</strong> ' + (kh.GioiTinh || '-') + '<br>' +
+            '<strong>Điểm tích lũy:</strong> <span class="badge bg-warning">' + (kh.DiemTichLuy || 0) + ' điểm</span><br>' +
+            '<strong>Trạng thái:</strong> ' + (isLocked ? '<span class="badge bg-danger">Đã khóa</span>' : '<span class="badge bg-success">Hoạt động</span>') +
+            '</div>' +
+            '</div>' +
+            (kh.DiaChi ? '<div class="mb-3"><strong>Địa chỉ:</strong> ' + kh.DiaChi + '</div>' : '') +
+            (kh.GhiChu ? '<div class="mb-3"><strong>Ghi chú:</strong> ' + kh.GhiChu + '</div>' : '') +
+            '<ul class="nav nav-tabs mt-4" role="tablist">' +
+            '<li class="nav-item">' +
+            '<button class="nav-link active" data-bs-toggle="tab" data-bs-target="#donHangTab">Đơn hàng (' + (kh.DonHang ? kh.DonHang.length : 0) + ')</button>' +
+            '</li>' +
+            '<li class="nav-item">' +
+            '<button class="nav-link" data-bs-toggle="tab" data-bs-target="#lichHenTab">Lịch hẹn (' + (kh.LichHen ? kh.LichHen.length : 0) + ')</button>' +
+            '</li>' +
+            '<li class="nav-item">' +
+            '<button class="nav-link" data-bs-toggle="tab" data-bs-target="#hoaDonTab">Hóa đơn (' + (kh.HoaDonDichVu ? kh.HoaDonDichVu.length : 0) + ')</button>' +
+            '</li>' +
+            '</ul>' +
+            '<div class="tab-content mt-3">' +
+            '<div class="tab-pane fade show active" id="donHangTab">' +
+            '<div class="table-responsive">' +
+            '<table class="table table-sm">' +
+            '<thead><tr><th>Mã đơn</th><th>Ngày đặt</th><th>Thành tiền</th><th>Trạng thái</th></tr></thead>' +
+            '<tbody>';
+        
+        if (kh.DonHang && kh.DonHang.length > 0) {
+            for (let i = 0; i < kh.DonHang.length; i++) {
+                const dh = kh.DonHang[i];
+                const badgeClass = dh.TrangThai === 'Đã hoàn thành' ? 'success' : dh.TrangThai === 'Hủy' ? 'danger' : 'warning';
+                html += '<tr>' +
+                    '<td><a href="javascript:void(0)" onclick="viewDonHangFromKhachHang(' + dh.MaDonHang + ')">#' + dh.MaDonHang + '</a></td>' +
+                    '<td>' + new Date(dh.NgayDat).toLocaleDateString('vi-VN') + '</td>' +
+                    '<td>' + new Intl.NumberFormat('vi-VN', {style: 'currency', currency: 'VND'}).format(dh.ThanhTien || 0) + '</td>' +
+                    '<td><span class="badge bg-' + badgeClass + '">' + dh.TrangThai + '</span></td>' +
+                    '</tr>';
+            }
+        } else {
+            html += '<tr><td colspan="4" class="text-center">Chưa có đơn hàng</td></tr>';
+        }
+        
+        html += '</tbody></table></div></div>' +
+            '<div class="tab-pane fade" id="lichHenTab">' +
+            '<div class="table-responsive">' +
+            '<table class="table table-sm">' +
+            '<thead><tr><th>Mã lịch</th><th>Ngày hẹn</th><th>Giờ hẹn</th><th>Nhân viên</th><th>Trạng thái</th></tr></thead>' +
+            '<tbody>';
+        
+        if (kh.LichHen && kh.LichHen.length > 0) {
+            for (let i = 0; i < kh.LichHen.length; i++) {
+                const lh = kh.LichHen[i];
+                const badgeClass = lh.TrangThai === 'Hoàn thành' ? 'success' : lh.TrangThai === 'Hủy' ? 'danger' : 'warning';
+                html += '<tr>' +
+                    '<td><a href="javascript:void(0)" onclick="viewLichHenFromKhachHang(' + lh.MaLichHen + ')">#' + lh.MaLichHen + '</a></td>' +
+                    '<td>' + new Date(lh.NgayHen).toLocaleDateString('vi-VN') + '</td>' +
+                    '<td>' + (lh.GioHen || '-') + '</td>' +
+                    '<td>' + (lh.TenNhanVien || '-') + '</td>' +
+                    '<td><span class="badge bg-' + badgeClass + '">' + lh.TrangThai + '</span></td>' +
+                    '</tr>';
+            }
+        } else {
+            html += '<tr><td colspan="5" class="text-center">Chưa có lịch hẹn</td></tr>';
+        }
+        
+        html += '</tbody></table></div></div>' +
+            '<div class="tab-pane fade" id="hoaDonTab">' +
+            '<div class="table-responsive">' +
+            '<table class="table table-sm">' +
+            '<thead><tr><th>Mã hóa đơn</th><th>Ngày lập</th><th>Thành tiền</th><th>Trạng thái</th></tr></thead>' +
+            '<tbody>';
+        
+        if (kh.HoaDonDichVu && kh.HoaDonDichVu.length > 0) {
+            for (let i = 0; i < kh.HoaDonDichVu.length; i++) {
+                const hd = kh.HoaDonDichVu[i];
+                const badgeClass = hd.TrangThai === 'Đã thanh toán' ? 'success' : 'warning';
+                html += '<tr>' +
+                    '<td><a href="javascript:void(0)" onclick="viewHoaDonFromKhachHang(' + hd.MaHoaDon + ')">#' + hd.MaHoaDon + '</a></td>' +
+                    '<td>' + new Date(hd.NgayLap).toLocaleDateString('vi-VN') + '</td>' +
+                    '<td>' + new Intl.NumberFormat('vi-VN', {style: 'currency', currency: 'VND'}).format(hd.ThanhTien || 0) + '</td>' +
+                    '<td><span class="badge bg-' + badgeClass + '">' + hd.TrangThai + '</span></td>' +
+                    '</tr>';
+            }
+        } else {
+            html += '<tr><td colspan="4" class="text-center">Chưa có hóa đơn</td></tr>';
+        }
+        
+        html += '</tbody></table></div></div></div></div>' +
+            '<div class="modal-footer">' +
+            '<button type="button" class="btn btn-warning" onclick="openSuaKhachHangModal(' + maKhachHang + ')">' +
+            '<i class="bi bi-pencil"></i> Sửa thông tin' +
+            '</button>' +
+            '<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>' +
+            '</div>';
+        
+        // Tạo hoặc cập nhật modal
+        let modalElement = document.getElementById('khachHangDetailModal');
+        if (modalElement) {
+            // Xóa modal cũ nếu có
+            const oldModal = bootstrap.Modal.getInstance(modalElement);
+            if (oldModal) {
+                oldModal.hide();
+                oldModal.dispose();
+            }
+            modalElement.remove();
+        }
+        
+        // Tạo modal mới
+        modalElement = document.createElement('div');
+        modalElement.className = 'modal fade';
+        modalElement.id = 'khachHangDetailModal';
+        modalElement.setAttribute('tabindex', '-1');
+        modalElement.setAttribute('aria-hidden', 'true');
+        modalElement.innerHTML = '<div class="modal-dialog modal-xl"><div class="modal-content">' + html + '</div></div>';
+        document.body.appendChild(modalElement);
+        
+        // Khởi tạo và hiển thị modal
+        const modal = new bootstrap.Modal(modalElement);
+        modal.show();
+    } catch (error) {
+        console.error('Lỗi xem chi tiết khách hàng:', error);
+        showAlert('danger', 'Có lỗi xảy ra: ' + error.message);
+    }
+}
+
+// Mở modal sửa khách hàng
+async function openSuaKhachHangModal(maKhachHang) {
+    try {
+        const response = await fetch('/admin/api/khach-hang/' + maKhachHang);
+        const data = await response.json();
+        
+        if (!data.success) {
+            showAlert('danger', 'Không thể tải thông tin khách hàng');
+            return;
+        }
+        
+        const kh = data.khachHang;
+        const ngaySinhValue = kh.NgaySinh ? kh.NgaySinh.split('T')[0] : '';
+        
+        // Escape HTML để tránh XSS
+        const escapeHtml = function(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        };
+        
+        // Set values trực tiếp trong HTML string
+        const hoTenValue = escapeHtml(kh.HoTen || '');
+        const soDienThoaiValue = escapeHtml(kh.SoDienThoai || '');
+        const emailValue = escapeHtml(kh.Email || '');
+        const diaChiValue = escapeHtml(kh.DiaChi || '');
+        const ghiChuValue = escapeHtml(kh.GhiChu || '');
+        const gioiTinhSelected = {
+            'Nam': kh.GioiTinh === 'Nam' ? 'selected' : '',
+            'Nữ': kh.GioiTinh === 'Nữ' ? 'selected' : '',
+            'Khác': kh.GioiTinh === 'Khác' ? 'selected' : ''
+        };
+        
+        let html = '<div class="modal-header">' +
+            '<h5 class="modal-title"><i class="bi bi-pencil"></i> Sửa thông tin khách hàng #' + escapeHtml(String(kh.MaKhachHang)) + '</h5>' +
+            '<button type="button" class="btn-close" data-bs-dismiss="modal"></button>' +
+            '</div>' +
+            '<div class="modal-body">' +
+            '<div class="row mb-3">' +
+            '<div class="col-md-6">' +
+            '<label class="form-label">Họ tên <span class="text-danger">*</span></label>' +
+            '<input type="text" class="form-control" id="suaKhachHangHoTen" value="' + hoTenValue + '" required>' +
+            '</div>' +
+            '<div class="col-md-6">' +
+            '<label class="form-label">Số điện thoại <span class="text-danger">*</span></label>' +
+            '<input type="tel" class="form-control" id="suaKhachHangSoDienThoai" value="' + soDienThoaiValue + '" required>' +
+            '</div>' +
+            '</div>' +
+            '<div class="row mb-3">' +
+            '<div class="col-md-6">' +
+            '<label class="form-label">Email</label>' +
+            '<input type="email" class="form-control" id="suaKhachHangEmail" value="' + emailValue + '">' +
+            '</div>' +
+            '<div class="col-md-6">' +
+            '<label class="form-label">Ngày sinh</label>' +
+            '<input type="date" class="form-control" id="suaKhachHangNgaySinh" value="' + ngaySinhValue + '">' +
+            '</div>' +
+            '</div>' +
+            '<div class="row mb-3">' +
+            '<div class="col-md-6">' +
+            '<label class="form-label">Giới tính</label>' +
+            '<select class="form-select" id="suaKhachHangGioiTinh">' +
+            '<option value="">-- Chọn --</option>' +
+            '<option value="Nam" ' + gioiTinhSelected.Nam + '>Nam</option>' +
+            '<option value="Nữ" ' + gioiTinhSelected.Nữ + '>Nữ</option>' +
+            '<option value="Khác" ' + gioiTinhSelected.Khác + '>Khác</option>' +
+            '</select>' +
+            '</div>' +
+            '<div class="col-md-6">' +
+            '<label class="form-label">Điểm tích lũy</label>' +
+            '<input type="number" class="form-control" id="suaKhachHangDiemTichLuy" value="' + (kh.DiemTichLuy || 0) + '" min="0" readonly>' +
+            '<small class="text-muted">Sử dụng chức năng "Quản lý điểm" để thay đổi</small>' +
+            '</div>' +
+            '</div>' +
+            '<div class="mb-3">' +
+            '<label class="form-label">Địa chỉ</label>' +
+            '<textarea class="form-control" id="suaKhachHangDiaChi" rows="2">' + diaChiValue + '</textarea>' +
+            '</div>' +
+            '<div class="mb-3">' +
+            '<label class="form-label">Ghi chú</label>' +
+            '<textarea class="form-control" id="suaKhachHangGhiChu" rows="3">' + ghiChuValue + '</textarea>' +
+            '</div>' +
+            '</div>' +
+            '<div class="modal-footer">' +
+            '<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>' +
+            '<button type="button" class="btn btn-primary" onclick="submitSuaKhachHang(' + maKhachHang + ')">' +
+            '<i class="bi bi-save"></i> Lưu' +
+            '</button>' +
+            '</div>';
+        
+        // Tạo hoặc cập nhật modal
+        let modalElement = document.getElementById('suaKhachHangModal');
+        if (modalElement) {
+            // Xóa modal cũ nếu có
+            const oldModal = bootstrap.Modal.getInstance(modalElement);
+            if (oldModal) {
+                oldModal.hide();
+                oldModal.dispose();
+            }
+            modalElement.remove();
+        }
+        
+        // Tạo modal mới
+        modalElement = document.createElement('div');
+        modalElement.className = 'modal fade';
+        modalElement.id = 'suaKhachHangModal';
+        modalElement.setAttribute('tabindex', '-1');
+        modalElement.setAttribute('aria-hidden', 'true');
+        modalElement.innerHTML = '<div class="modal-dialog modal-lg"><div class="modal-content">' + html + '</div></div>';
+        document.body.appendChild(modalElement);
+        
+        // Khởi tạo và hiển thị modal
+        const modal = new bootstrap.Modal(modalElement);
+        modal.show();
+    } catch (error) {
+        console.error('Lỗi mở modal sửa khách hàng:', error);
+        showAlert('danger', 'Có lỗi xảy ra: ' + error.message);
+    }
+}
+
+// Submit sửa khách hàng
+async function submitSuaKhachHang(maKhachHang) {
+    try {
+        const hoTenEl = document.getElementById('suaKhachHangHoTen');
+        const soDienThoaiEl = document.getElementById('suaKhachHangSoDienThoai');
+        const emailEl = document.getElementById('suaKhachHangEmail');
+        const ngaySinhEl = document.getElementById('suaKhachHangNgaySinh');
+        const gioiTinhEl = document.getElementById('suaKhachHangGioiTinh');
+        const diaChiEl = document.getElementById('suaKhachHangDiaChi');
+        const ghiChuEl = document.getElementById('suaKhachHangGhiChu');
+        
+        if (!hoTenEl || !soDienThoaiEl) {
+            showAlert('danger', 'Không tìm thấy các trường form. Vui lòng thử lại.');
+            return;
+        }
+        
+        const hoTen = hoTenEl.value.trim();
+        const soDienThoai = soDienThoaiEl.value.trim();
+        const email = emailEl ? emailEl.value.trim() : '';
+        const ngaySinh = ngaySinhEl ? ngaySinhEl.value : '';
+        const gioiTinh = gioiTinhEl ? gioiTinhEl.value : '';
+        const diaChi = diaChiEl ? diaChiEl.value.trim() : '';
+        const ghiChu = ghiChuEl ? ghiChuEl.value.trim() : '';
+        
+        // Validation
+        if (!hoTen) {
+            showAlert('danger', 'Vui lòng nhập họ tên');
+            hoTenEl.focus();
+            return;
+        }
+        
+        if (!soDienThoai) {
+            showAlert('danger', 'Vui lòng nhập số điện thoại');
+            soDienThoaiEl.focus();
+            return;
+        }
+        
+        // Validate phone number format (basic)
+        if (!/^[0-9]{10,11}$/.test(soDienThoai.replace(/\s+/g, ''))) {
+            showAlert('danger', 'Số điện thoại không hợp lệ (10-11 chữ số)');
+            soDienThoaiEl.focus();
+            return;
+        }
+        
+        // Validate email if provided
+        if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            showAlert('danger', 'Email không hợp lệ');
+            emailEl.focus();
+            return;
+        }
+        
+        // Disable button để tránh double submit
+        const submitBtn = document.querySelector('#suaKhachHangModal button[onclick*="submitSuaKhachHang"]');
+        if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Đang lưu...';
+        }
+        
+        const response = await fetch('/admin/api/khach-hang/' + maKhachHang, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                HoTen: hoTen,
+                SoDienThoai: soDienThoai,
+                Email: email || null,
+                NgaySinh: ngaySinh || null,
+                GioiTinh: gioiTinh || null,
+                DiaChi: diaChi || null,
+                GhiChu: ghiChu || null
+            })
+        });
+        
+        if (!response.ok) {
+            throw new Error('HTTP error! status: ' + response.status);
+        }
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            showAlert('success', result.message || 'Cập nhật thông tin thành công!');
+            const modal = bootstrap.Modal.getInstance(document.getElementById('suaKhachHangModal'));
+            if (modal) {
+                modal.hide();
+            }
+            // Đóng modal chi tiết nếu đang mở
+            const detailModal = bootstrap.Modal.getInstance(document.getElementById('khachHangDetailModal'));
+            if (detailModal) {
+                detailModal.hide();
+            }
+            setTimeout(function() {
+                const form = document.querySelector('form[onsubmit*="loadKhachHang"]');
+                if (form) {
+                    loadKhachHang(form);
+                }
+            }, 500);
+        } else {
+            showAlert('danger', result.message || 'Có lỗi xảy ra');
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="bi bi-save"></i> Lưu';
+            }
+        }
+    } catch (error) {
+        console.error('Lỗi sửa khách hàng:', error);
+        showAlert('danger', 'Có lỗi xảy ra: ' + error.message);
+        const submitBtn = document.querySelector('#suaKhachHangModal button[onclick*="submitSuaKhachHang"]');
+        if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="bi bi-save"></i> Lưu';
+        }
+    }
+}
+
+// Mở modal quản lý điểm tích lũy
+async function openQuanLyDiemModal(maKhachHang) {
+    try {
+        const response = await fetch('/admin/api/khach-hang/' + maKhachHang);
+        const data = await response.json();
+        
+        if (!data.success) {
+            showAlert('danger', 'Không thể tải thông tin khách hàng');
+            return;
+        }
+        
+        const kh = data.khachHang;
+        const diemHienTai = kh.DiemTichLuy || 0;
+        
+        let html = '<div class="modal-header">' +
+            '<h5 class="modal-title"><i class="bi bi-star"></i> Quản lý điểm tích lũy - ' + kh.HoTen + '</h5>' +
+            '<button type="button" class="btn-close" data-bs-dismiss="modal"></button>' +
+            '</div>' +
+            '<div class="modal-body">' +
+            '<div class="alert alert-info">' +
+            '<strong>Điểm hiện tại:</strong> <span class="badge bg-warning fs-6">' + diemHienTai + ' điểm</span>' +
+            '</div>' +
+            '<div class="mb-3">' +
+            '<label class="form-label">Thay đổi điểm <span class="text-danger">*</span></label>' +
+            '<input type="number" class="form-control" id="quanLyDiemThayDoi" value="0" step="1">' +
+            '<small class="text-muted">Nhập số dương để cộng điểm, số âm để trừ điểm</small>' +
+            '</div>' +
+            '<div class="mb-3">' +
+            '<label class="form-label">Ghi chú</label>' +
+            '<textarea class="form-control" id="quanLyDiemGhiChu" rows="3" placeholder="Lý do thay đổi điểm..."></textarea>' +
+            '</div>' +
+            '<div class="alert alert-warning">' +
+            '<strong>Điểm sau khi thay đổi:</strong> <span id="quanLyDiemMoi" class="badge bg-warning fs-6">' + diemHienTai + '</span>' +
+            '</div>' +
+            '</div>' +
+            '<div class="modal-footer">' +
+            '<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>' +
+            '<button type="button" class="btn btn-primary" onclick="submitQuanLyDiem(' + maKhachHang + ')">' +
+            '<i class="bi bi-save"></i> Lưu' +
+            '</button>' +
+            '</div>';
+        
+        // Tạo hoặc cập nhật modal
+        let modalElement = document.getElementById('quanLyDiemModal');
+        if (modalElement) {
+            // Xóa modal cũ nếu có
+            const oldModal = bootstrap.Modal.getInstance(modalElement);
+            if (oldModal) {
+                oldModal.hide();
+                oldModal.dispose();
+            }
+            modalElement.remove();
+        }
+        
+        // Tạo modal mới
+        modalElement = document.createElement('div');
+        modalElement.className = 'modal fade';
+        modalElement.id = 'quanLyDiemModal';
+        modalElement.setAttribute('tabindex', '-1');
+        modalElement.setAttribute('aria-hidden', 'true');
+        modalElement.innerHTML = '<div class="modal-dialog"><div class="modal-content">' + html + '</div></div>';
+        document.body.appendChild(modalElement);
+        
+        // Khởi tạo và hiển thị modal
+        const modal = new bootstrap.Modal(modalElement);
+        modal.show();
+        
+        // Update điểm mới khi thay đổi
+        const thayDoiInput = document.getElementById('quanLyDiemThayDoi');
+        if (thayDoiInput) {
+            thayDoiInput.addEventListener('input', function() {
+                const thayDoi = parseInt(this.value) || 0;
+                const diemMoi = Math.max(0, diemHienTai + thayDoi);
+                const diemMoiEl = document.getElementById('quanLyDiemMoi');
+                if (diemMoiEl) {
+                    diemMoiEl.textContent = diemMoi;
+                }
+            });
+        }
+    } catch (error) {
+        console.error('Lỗi mở modal quản lý điểm:', error);
+        showAlert('danger', 'Có lỗi xảy ra: ' + error.message);
+    }
+}
+
+// Submit quản lý điểm
+async function submitQuanLyDiem(maKhachHang) {
+    const thayDoi = parseInt(document.getElementById('quanLyDiemThayDoi').value) || 0;
+    const ghiChu = document.getElementById('quanLyDiemGhiChu').value;
+    
+    if (thayDoi === 0) {
+        showAlert('warning', 'Vui lòng nhập số điểm thay đổi');
+        return;
+    }
+    
+    try {
+        const response = await fetch('/admin/api/khach-hang/' + maKhachHang + '/diem-tich-luy', {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                diem: thayDoi,
+                ghiChu: ghiChu || null
+            })
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            showAlert('success', result.message || 'Cập nhật điểm tích lũy thành công!');
+            bootstrap.Modal.getInstance(document.getElementById('quanLyDiemModal')).hide();
+            setTimeout(function() {
+                loadKhachHang(document.querySelector('form[onsubmit*="loadKhachHang"]'));
+            }, 500);
+        } else {
+            showAlert('danger', result.message || 'Có lỗi xảy ra');
+        }
+    } catch (error) {
+        console.error('Lỗi quản lý điểm:', error);
+        showAlert('danger', 'Có lỗi xảy ra: ' + error.message);
+    }
+}
+
+// Khóa/Mở khóa tài khoản khách hàng
+async function khoaTaiKhoanKhachHang(maKhachHang) {
+    try {
+        // Lấy thông tin khách hàng để biết trạng thái hiện tại
+        const infoResponse = await fetch('/admin/api/khach-hang/' + maKhachHang);
+        const infoData = await infoResponse.json();
+        
+        if (!infoData.success) {
+            showAlert('danger', 'Không thể tải thông tin khách hàng');
+            return;
+        }
+        
+        const kh = infoData.khachHang;
+        const isLocked = kh.TrangThai === 0;
+        const action = isLocked ? 'mở khóa' : 'khóa';
+        
+        if (!confirm('Bạn có chắc chắn muốn ' + action + ' tài khoản khách hàng "' + kh.HoTen + '"?')) {
+            return;
+        }
+        
+        const response = await fetch('/admin/api/khach-hang/' + maKhachHang + '/khoa', {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ biKhoa: !isLocked })
+        });
+        
+        if (!response.ok) {
+            throw new Error('HTTP error! status: ' + response.status);
+        }
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            const actionText = action.charAt(0).toUpperCase() + action.slice(1);
+            showAlert('success', result.message || actionText + ' tài khoản thành công!');
+            setTimeout(function() {
+                const form = document.querySelector('form[onsubmit*="loadKhachHang"]');
+                if (form) {
+                    loadKhachHang(form);
+                }
+            }, 500);
+        } else {
+            showAlert('danger', result.message || 'Có lỗi xảy ra');
+        }
+    } catch (error) {
+        console.error('Lỗi khóa/mở khóa tài khoản:', error);
+        showAlert('danger', 'Có lỗi xảy ra: ' + error.message);
+    }
+}
+
+// Xem đơn hàng từ khách hàng
+function viewDonHangFromKhachHang(maDonHang) {
+    if (typeof loadSection === 'function') {
+        loadSection('don-hang', false);
+        setTimeout(function() {
+            if (typeof viewDonHangDetail === 'function') {
+                viewDonHangDetail(maDonHang);
+            }
+        }, 500);
+    }
+}
+
+// Xem lịch hẹn từ khách hàng
+function viewLichHenFromKhachHang(maLichHen) {
+    if (typeof loadSection === 'function') {
+        loadSection('lich-hen', false);
+        setTimeout(function() {
+            if (typeof viewLichHenDetail === 'function') {
+                viewLichHenDetail(maLichHen);
+            }
+        }, 500);
+    }
+}
+
+// Xem hóa đơn từ khách hàng
+function viewHoaDonFromKhachHang(maHoaDon) {
+    if (typeof loadSection === 'function') {
+        loadSection('hoa-don-dich-vu', false);
+        setTimeout(function() {
+            if (typeof viewHoaDonDichVuDetail === 'function') {
+                viewHoaDonDichVuDetail(maHoaDon);
+            }
+        }, 500);
+    }
+}
+
+// Export functions to global scope
+window.loadKhachHang = loadKhachHang;
+window.viewKhachHangDetail = viewKhachHangDetail;
+window.openSuaKhachHangModal = openSuaKhachHangModal;
+window.submitSuaKhachHang = submitSuaKhachHang;
+window.openQuanLyDiemModal = openQuanLyDiemModal;
+window.submitQuanLyDiem = submitQuanLyDiem;
+window.khoaTaiKhoanKhachHang = khoaTaiKhoanKhachHang;
+window.viewDonHangFromKhachHang = viewDonHangFromKhachHang;
+window.viewLichHenFromKhachHang = viewLichHenFromKhachHang;
+window.viewHoaDonFromKhachHang = viewHoaDonFromKhachHang;
+</script>

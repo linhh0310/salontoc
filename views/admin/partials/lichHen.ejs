@@ -1,0 +1,1556 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="mb-0"><i class="bi bi-calendar-check"></i> Quản lý lịch hẹn</h1>
+    <div>
+        <button class="btn btn-outline-secondary me-2" onclick="switchLichHenView('list')">
+            <i class="bi bi-list"></i> Danh sách
+        </button>
+        <button class="btn btn-outline-secondary me-2" onclick="switchLichHenView('calendar')">
+            <i class="bi bi-calendar"></i> Lịch
+        </button>
+        <button class="btn btn-primary" onclick="openTaoLichHenModal()">
+            <i class="bi bi-plus-circle"></i> Tạo lịch hẹn mới
+        </button>
+    </div>
+</div>
+
+<!-- Dashboard Statistics -->
+<% if (typeof stats !== 'undefined' && stats) { %>
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="card border-0 shadow-sm h-100 admin-stat-card bg-primary">
+            <div class="card-body text-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-white-50 mb-2">Tổng lịch hẹn</h6>
+                        <h2 class="mb-0"><%= stats.tongLichHen || 0 %></h2>
+                    </div>
+                    <i class="bi bi-calendar-check" style="font-size: 3rem; opacity: 0.3;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card border-0 shadow-sm h-100 admin-stat-card bg-warning">
+            <div class="card-body text-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-white-50 mb-2">Chờ xác nhận</h6>
+                        <h2 class="mb-0"><%= stats.choXacNhan || 0 %></h2>
+                    </div>
+                    <i class="bi bi-clock-history" style="font-size: 3rem; opacity: 0.3;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card border-0 shadow-sm h-100 admin-stat-card bg-success">
+            <div class="card-body text-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-white-50 mb-2">Đã xác nhận</h6>
+                        <h2 class="mb-0"><%= stats.daXacNhan || 0 %></h2>
+                    </div>
+                    <i class="bi bi-check-circle-fill" style="font-size: 3rem; opacity: 0.3;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card border-0 shadow-sm h-100 admin-stat-card bg-info">
+            <div class="card-body text-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-white-50 mb-2">Hoàn thành hôm nay</h6>
+                        <h2 class="mb-0"><%= stats.hoanThanhHomNay || 0 %></h2>
+                    </div>
+                    <i class="bi bi-calendar-day" style="font-size: 3rem; opacity: 0.3;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<% } %>
+
+<!-- Filter Form (chỉ hiển thị ở view danh sách) -->
+<div id="lichHenFilterForm" class="mb-4">
+    <form method="GET" onsubmit="event.preventDefault(); loadLichHen(this);" class="mb-4">
+        <div class="row g-3">
+            <div class="col-md-2">
+                <input type="date" name="ngay" class="form-control" value="<%= filters.ngay || '' %>">
+            </div>
+            <div class="col-md-2">
+                <select name="trangThai" class="form-select">
+                    <option value="all" <%= filters.trangThai === 'all' ? 'selected' : '' %>>Tất cả trạng thái</option>
+                    <option value="Chờ xác nhận" <%= filters.trangThai === 'Chờ xác nhận' ? 'selected' : '' %>>Chờ xác nhận</option>
+                    <option value="Đã xác nhận" <%= filters.trangThai === 'Đã xác nhận' ? 'selected' : '' %>>Đã xác nhận</option>
+                    <option value="Đang thực hiện" <%= filters.trangThai === 'Đang thực hiện' ? 'selected' : '' %>>Đang thực hiện</option>
+                    <option value="Hoàn thành" <%= filters.trangThai === 'Hoàn thành' ? 'selected' : '' %>>Hoàn thành</option>
+                    <option value="Hủy" <%= filters.trangThai === 'Hủy' ? 'selected' : '' %>>Hủy</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <select name="maNhanVien" class="form-select" id="filterNhanVien">
+                    <option value="all" <%= filters.maNhanVien === 'all' ? 'selected' : '' %>>Tất cả nhân viên</option>
+                    <!-- Sẽ được load bằng JS -->
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary">Lọc</button>
+            </div>
+            <div class="col-md-2">
+                <button type="button" class="btn btn-secondary" onclick="resetLichHenFilter()">Reset</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- Danh sách lịch hẹn -->
+<div id="lichHenListView">
+    <% if (lichHen && lichHen.length > 0) { %>
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-primary">
+                    <tr>
+                        <th>Mã</th>
+                        <th>Khách hàng</th>
+                        <th>Ngày hẹn</th>
+                        <th>Giờ hẹn</th>
+                        <th>Nhân viên</th>
+                        <th>Dịch vụ</th>
+                        <th>Trạng thái</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% lichHen.forEach(function(lh) { %>
+                        <tr>
+                            <td>#<%= lh.MaLichHen %></td>
+                            <td>
+                                <strong><%= lh.TenKhachHang || 'N/A' %></strong><br>
+                                <small class="text-muted"><%= lh.SDTKhachHang || '' %></small>
+                            </td>
+                            <td><%= new Date(lh.NgayHen).toLocaleDateString('vi-VN') %></td>
+                            <td><%= lh.GioHen %></td>
+                            <td>
+                                <%= lh.TenNhanVien || '<span class="text-muted">Chưa phân công</span>' %>
+                                <% if (!lh.MaNhanVien) { %>
+                                    <button class="btn btn-sm btn-outline-primary ms-2" onclick="openPhanCongModal(<%= lh.MaLichHen %>)" title="Phân công">
+                                        <i class="bi bi-person-plus"></i>
+                                    </button>
+                                <% } %>
+                            </td>
+                            <td>
+                                <small>
+                                    <% if (lh.SoDichVu > 0) { %>
+                                        <%= lh.SoDichVu %> dịch vụ
+                                    <% } else { %>
+                                        Chưa có
+                                    <% } %>
+                                </small>
+                            </td>
+                            <td>
+                                <% if (lh.TrangThai === 'Chờ xác nhận') { %>
+                                    <span class="badge bg-warning"><%= lh.TrangThai %></span>
+                                <% } else if (lh.TrangThai === 'Đã xác nhận') { %>
+                                    <span class="badge bg-info"><%= lh.TrangThai %></span>
+                                <% } else if (lh.TrangThai === 'Đang thực hiện') { %>
+                                    <span class="badge bg-primary"><%= lh.TrangThai %></span>
+                                <% } else if (lh.TrangThai === 'Hoàn thành') { %>
+                                    <span class="badge bg-success"><%= lh.TrangThai %></span>
+                                <% } else { %>
+                                    <span class="badge bg-danger"><%= lh.TrangThai %></span>
+                                <% } %>
+                            </td>
+                            <td>
+                                <div class="btn-group" role="group">
+                                    <button class="btn btn-sm btn-primary" onclick="viewLichHenDetail(<%= lh.MaLichHen %>)" title="Xem chi tiết">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-warning" onclick="openSuaLichHenModal(<%= lh.MaLichHen %>)" title="Sửa">
+                                        <i class="bi bi-pencil"></i>
+                                    </button>
+                                    <% if (lh.TrangThai === 'Chờ xác nhận') { %>
+                                        <button class="btn btn-sm btn-success" onclick="updateLichHenTrangThai(<%= lh.MaLichHen %>, 'Đã xác nhận')" title="Xác nhận">
+                                            <i class="bi bi-check-circle"></i>
+                                        </button>
+                                    <% } %>
+                                    <% if (lh.TrangThai !== 'Hoàn thành' && lh.TrangThai !== 'Hủy') { %>
+                                        <button class="btn btn-sm btn-danger" onclick="updateLichHenTrangThai(<%= lh.MaLichHen %>, 'Hủy')" title="Hủy">
+                                            <i class="bi bi-x-circle"></i>
+                                        </button>
+                                    <% } %>
+                                    <% if (lh.TrangThai === 'Đã xác nhận' || lh.TrangThai === 'Đang thực hiện') { %>
+                                        <button class="btn btn-sm btn-info" onclick="updateLichHenTrangThai(<%= lh.MaLichHen %>, 'Hoàn thành')" title="Hoàn thành">
+                                            <i class="bi bi-check2-all"></i>
+                                        </button>
+                                    <% } %>
+                                    <% if (lh.TrangThai === 'Hoàn thành') { %>
+                                        <button class="btn btn-sm btn-success" onclick="openTaoHoaDonModal(<%= lh.MaLichHen %>)" title="Tạo hóa đơn">
+                                            <i class="bi bi-receipt"></i>
+                                        </button>
+                                    <% } %>
+                                    <button class="btn btn-sm btn-danger" onclick="xoaLichHen(<%= lh.MaLichHen %>)" title="Xóa">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    <% }); %>
+                </tbody>
+            </table>
+        </div>
+    <% } else { %>
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle"></i> Chưa có lịch hẹn nào.
+        </div>
+    <% } %>
+</div>
+
+<!-- Calendar View (ẩn mặc định) -->
+<div id="lichHenCalendarView" style="display: none;">
+    <div class="card shadow-sm">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+            <h5 class="mb-0">
+                <i class="bi bi-calendar3"></i> Lịch hẹn theo tháng
+            </h5>
+            <div class="d-flex align-items-center gap-2">
+                <button class="btn btn-sm btn-outline-primary" onclick="changeCalendarMonth(-1)" title="Tháng trước">
+                    <i class="bi bi-chevron-left"></i> Tháng trước
+                </button>
+                <span id="calendarMonthYear" class="mx-3 fw-bold text-primary" style="min-width: 200px; text-align: center;">
+                    tháng 11 năm 2025
+                </span>
+                <button class="btn btn-sm btn-outline-primary" onclick="changeCalendarMonth(1)" title="Tháng sau">
+                    Tháng sau <i class="bi bi-chevron-right"></i>
+                </button>
+            </div>
+        </div>
+        <div class="card-body p-3">
+            <div class="mb-3 d-flex align-items-center gap-3">
+                <small class="text-muted">
+                    <i class="bi bi-info-circle"></i> 
+                    Click vào ngày có lịch hẹn (được đánh dấu màu xanh) để xem chi tiết. 
+                    Ngày hôm nay được đánh dấu màu vàng.
+                </small>
+            </div>
+            <div id="calendarContainer" class="calendar-wrapper"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+let currentView = 'list';
+let currentCalendarDate = new Date();
+
+// Load danh sách nhân viên cho filter
+async function loadNhanVienFilter() {
+    try {
+        const response = await fetch('/admin/api/nhan-vien/list');
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        
+        const data = await response.json();
+        const select = document.getElementById('filterNhanVien');
+        if (select && data.success && data.nhanVien && Array.isArray(data.nhanVien)) {
+            const currentValue = select.value;
+            select.innerHTML = '<option value="all">Tất cả nhân viên</option>' +
+                data.nhanVien.map(nv => 
+                    `<option value="${nv.MaNhanVien}" ${currentValue == nv.MaNhanVien ? 'selected' : ''}>${nv.HoTen || 'N/A'}</option>`
+                ).join('');
+        } else {
+            console.warn('Không có dữ liệu nhân viên hoặc format không đúng:', data);
+            if (select) {
+                select.innerHTML = '<option value="all">Tất cả nhân viên</option>';
+            }
+        }
+    } catch (error) {
+        console.error('Lỗi load nhân viên:', error);
+        const select = document.getElementById('filterNhanVien');
+        if (select) {
+            select.innerHTML = '<option value="all">Tất cả nhân viên</option>';
+        }
+    }
+}
+
+// Load danh sách lịch hẹn
+function loadLichHen(form) {
+    const formData = new FormData(form);
+    const params = new URLSearchParams(formData);
+    fetch(`/admin/api/lich-hen?${params}`)
+        .then(res => res.text())
+        .then(html => {
+            document.getElementById('main-content').innerHTML = html;
+        })
+        .catch(err => {
+            showAlert('danger', 'Có lỗi xảy ra: ' + err.message);
+        });
+}
+
+function resetLichHenFilter() {
+    fetch('/admin/api/lich-hen')
+        .then(res => res.text())
+        .then(html => {
+            document.getElementById('main-content').innerHTML = html;
+        })
+        .catch(err => {
+            showAlert('danger', 'Có lỗi xảy ra: ' + err.message);
+        });
+}
+
+// Switch view
+function switchLichHenView(view) {
+    console.log('switchLichHenView được gọi với view:', view);
+    currentView = view;
+    
+    const listView = document.getElementById('lichHenListView');
+    const calendarView = document.getElementById('lichHenCalendarView');
+    const filterForm = document.getElementById('lichHenFilterForm');
+    
+    if (!listView || !calendarView) {
+        console.error('Không tìm thấy listView hoặc calendarView');
+        return;
+    }
+    
+    if (view === 'list') {
+        listView.style.display = 'block';
+        calendarView.style.display = 'none';
+        if (filterForm) filterForm.style.display = 'block';
+    } else {
+        listView.style.display = 'none';
+        calendarView.style.display = 'block';
+        if (filterForm) filterForm.style.display = 'none';
+        
+        // Đảm bảo calendar view được hiển thị trước khi load
+        setTimeout(() => {
+            loadCalendarView();
+        }, 100);
+    }
+}
+
+// Load calendar view
+async function loadCalendarView() {
+    try {
+        console.log('loadCalendarView được gọi');
+        const year = currentCalendarDate.getFullYear();
+        const month = currentCalendarDate.getMonth();
+        
+        const monthYearEl = document.getElementById('calendarMonthYear');
+        if (monthYearEl) {
+            monthYearEl.textContent = 
+                new Date(year, month).toLocaleDateString('vi-VN', { month: 'long', year: 'numeric' });
+        } else {
+            console.error('Không tìm thấy calendarMonthYear element');
+        }
+        
+        let calendarContainerEl = document.getElementById('calendarContainer');
+        if (!calendarContainerEl) {
+            console.error('Không tìm thấy calendarContainer element');
+            return;
+        }
+        
+        // Hiển thị loading
+        calendarContainerEl.innerHTML = '<div class="text-center p-4"><div class="spinner-border" role="status"><span class="visually-hidden">Loading...</span></div></div>';
+        
+        console.log(`Đang fetch calendar data: year=${year}, month=${month + 1}`);
+        const response = await fetch(`/admin/api/lich-hen/calendar?year=${year}&month=${month + 1}`);
+        
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        
+        const data = await response.json();
+        console.log('Calendar data received:', data);
+        
+        if (data.success) {
+            renderCalendar(data.lichHen || {});
+        } else {
+            console.error('API trả về success: false', data.message);
+            calendarContainerEl = document.getElementById('calendarContainer');
+            if (calendarContainerEl) {
+                calendarContainerEl.innerHTML = `<div class="alert alert-warning">${data.message || 'Không thể tải dữ liệu lịch'}</div>`;
+            }
+        }
+    } catch (error) {
+        console.error('Lỗi load calendar:', error);
+        const calendarContainerEl = document.getElementById('calendarContainer');
+        if (calendarContainerEl) {
+            calendarContainerEl.innerHTML = `<div class="alert alert-danger">Có lỗi xảy ra: ${error.message}</div>`;
+        }
+    }
+}
+
+function changeCalendarMonth(delta) {
+    currentCalendarDate.setMonth(currentCalendarDate.getMonth() + delta);
+    loadCalendarView();
+}
+
+function renderCalendar(lichHenData) {
+    try {
+        console.log('renderCalendar được gọi với data:', lichHenData);
+        const year = currentCalendarDate.getFullYear();
+        const month = currentCalendarDate.getMonth();
+        const firstDay = new Date(year, month, 1);
+        const lastDay = new Date(year, month + 1, 0);
+        const daysInMonth = lastDay.getDate();
+        const startingDayOfWeek = firstDay.getDay();
+        
+        let calendarContainerEl = document.getElementById('calendarContainer');
+        if (!calendarContainerEl) {
+            console.error('Không tìm thấy calendarContainer trong renderCalendar');
+            return;
+        }
+    
+    // Tạo bảng lịch với style đẹp hơn
+    let html = `
+        <style>
+            .calendar-table {
+                width: 100%;
+                border-collapse: collapse;
+            }
+            .calendar-table th {
+                background-color: #f8f9fa;
+                padding: 12px;
+                text-align: center;
+                font-weight: 600;
+                border: 1px solid #dee2e6;
+            }
+            .calendar-day {
+                min-height: 100px;
+                vertical-align: top;
+                padding: 8px;
+                border: 1px solid #dee2e6;
+                cursor: pointer;
+                transition: all 0.2s;
+                position: relative;
+            }
+            .calendar-day:hover {
+                background-color: #f0f0f0;
+                transform: scale(1.02);
+            }
+            .calendar-day.has-appointment {
+                background-color: #e7f3ff;
+                border-left: 4px solid #0d6efd;
+            }
+            .calendar-day.has-appointment:hover {
+                background-color: #d0e7ff;
+            }
+            .calendar-day.today {
+                background-color: #fff3cd;
+                border: 2px solid #ffc107;
+            }
+            .calendar-day-number {
+                font-weight: bold;
+                font-size: 16px;
+                margin-bottom: 4px;
+            }
+            .calendar-day.today .calendar-day-number {
+                color: #ffc107;
+            }
+            .appointment-badge {
+                display: inline-block;
+                padding: 2px 6px;
+                border-radius: 12px;
+                font-size: 11px;
+                font-weight: 600;
+                margin-top: 4px;
+            }
+            .appointment-count {
+                position: absolute;
+                top: 4px;
+                right: 4px;
+                width: 20px;
+                height: 20px;
+                background-color: #0d6efd;
+                color: white;
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 11px;
+                font-weight: bold;
+            }
+            .calendar-day.empty {
+                background-color: #f8f9fa;
+                cursor: default;
+            }
+            .calendar-day.empty:hover {
+                background-color: #f8f9fa;
+                transform: none;
+            }
+        </style>
+        <table class="calendar-table">
+            <thead>
+                <tr>
+    `;
+    
+    const weekDays = ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
+    weekDays.forEach(day => {
+        html += `<th>${day}</th>`;
+    });
+    html += '</tr></thead><tbody>';
+    
+    // Lấy ngày hôm nay để highlight
+    const today = new Date();
+    const isCurrentMonth = today.getFullYear() === year && today.getMonth() === month;
+    const todayDate = isCurrentMonth ? today.getDate() : null;
+    
+    let date = 1;
+    for (let i = 0; i < 6; i++) {
+        html += '<tr>';
+        for (let j = 0; j < 7; j++) {
+            if (i === 0 && j < startingDayOfWeek) {
+                html += '<td class="calendar-day empty"></td>';
+            } else if (date > daysInMonth) {
+                html += '<td class="calendar-day empty"></td>';
+            } else {
+                const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(date).padStart(2, '0')}`;
+                const soLuong = lichHenData[dateStr] || 0;
+                const isToday = date === todayDate;
+                const hasAppointment = soLuong > 0;
+                
+                let dayClass = 'calendar-day';
+                if (isToday) dayClass += ' today';
+                if (hasAppointment) dayClass += ' has-appointment';
+                
+                html += `<td class="${dayClass}" onclick="viewLichHenByDate('${dateStr}')">
+                    <div class="calendar-day-number">${date}</div>
+                    ${hasAppointment ? `<span class="appointment-count">${soLuong}</span>` : ''}
+                    ${hasAppointment ? `<div class="appointment-badge bg-primary text-white mt-2">${soLuong} lịch hẹn</div>` : ''}
+                </td>`;
+                date++;
+            }
+        }
+        html += '</tr>';
+        if (date > daysInMonth) break;
+    }
+    html += '</tbody></table>';
+    
+    calendarContainerEl = document.getElementById('calendarContainer');
+    if (calendarContainerEl) {
+        calendarContainerEl.innerHTML = html;
+        console.log('Calendar đã được render thành công');
+    } else {
+        console.error('Không tìm thấy calendarContainer để render');
+    }
+    } catch (error) {
+        console.error('Lỗi trong renderCalendar:', error);
+        const calendarContainerEl = document.getElementById('calendarContainer');
+        if (calendarContainerEl) {
+            calendarContainerEl.innerHTML = `<div class="alert alert-danger">Lỗi render lịch: ${error.message}</div>`;
+        }
+    }
+}
+
+function viewLichHenByDate(date) {
+    // Chuyển sang view danh sách và filter theo ngày
+    switchLichHenView('list');
+    
+    // Set filter ngày
+    const ngayInput = document.getElementById('filterNgay');
+    if (ngayInput) {
+        ngayInput.value = date;
+    }
+    
+    // Load lại danh sách với filter ngày
+    setTimeout(() => {
+        const form = document.getElementById('lichHenFilterForm');
+        if (form) {
+            loadLichHen(form);
+        }
+    }, 100);
+    
+    // Hiển thị thông báo
+    showAlert('info', `Đang hiển thị lịch hẹn ngày ${new Date(date).toLocaleDateString('vi-VN')}`);
+}
+
+// Xem chi tiết lịch hẹn
+async function viewLichHenDetail(maLichHen) {
+    try {
+        const response = await fetch(`/admin/api/lich-hen/${maLichHen}`);
+        const data = await response.json();
+        
+        if (!data.success) {
+            showAlert('danger', data.message || 'Không thể tải chi tiết lịch hẹn');
+            return;
+        }
+        
+        const lh = data.lichHen;
+        let html = `
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-calendar-check"></i> Chi tiết lịch hẹn #${lh.MaLichHen}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>Khách hàng:</strong> ${lh.TenKhachHang || 'N/A'}<br>
+                        <strong>SĐT:</strong> ${lh.SDTKhachHang || '-'}
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Ngày hẹn:</strong> ${new Date(lh.NgayHen).toLocaleDateString('vi-VN')}<br>
+                        <strong>Giờ hẹn:</strong> ${lh.GioHen}
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>Nhân viên:</strong> ${lh.TenNhanVien || '<span class="text-muted">Chưa phân công</span>'}
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Trạng thái:</strong> 
+                        ${lh.TrangThai === 'Chờ xác nhận' ? '<span class="badge bg-warning">Chờ xác nhận</span>' : 
+                          lh.TrangThai === 'Đã xác nhận' ? '<span class="badge bg-info">Đã xác nhận</span>' : 
+                          lh.TrangThai === 'Đang thực hiện' ? '<span class="badge bg-primary">Đang thực hiện</span>' : 
+                          lh.TrangThai === 'Hoàn thành' ? '<span class="badge bg-success">Hoàn thành</span>' : 
+                          '<span class="badge bg-danger">' + lh.TrangThai + '</span>'}
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Dịch vụ</th>
+                                <th>Giá</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+        `;
+        
+        if (lh.ChiTietDichVu && lh.ChiTietDichVu.length > 0) {
+            lh.ChiTietDichVu.forEach(dv => {
+                html += `
+                    <tr>
+                        <td>${dv.TenDichVu || 'N/A'}</td>
+                        <td>${new Intl.NumberFormat('vi-VN', {style: 'currency', currency: 'VND'}).format(dv.GiaTien || 0)}</td>
+                    </tr>
+                `;
+            });
+        } else {
+            html += '<tr><td colspan="2" class="text-center">Chưa có dịch vụ</td></tr>';
+        }
+        
+        html += `
+                        </tbody>
+                    </table>
+                </div>
+                ${lh.GhiChu ? `<div class="mt-3"><strong>Ghi chú:</strong> ${lh.GhiChu}</div>` : ''}
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+            </div>
+        `;
+        
+        let modalElement = document.getElementById('lichHenDetailModal');
+        if (!modalElement) {
+            modalElement = document.createElement('div');
+            modalElement.className = 'modal fade';
+            modalElement.id = 'lichHenDetailModal';
+            modalElement.setAttribute('tabindex', '-1');
+            document.body.appendChild(modalElement);
+        }
+        
+        modalElement.innerHTML = `<div class="modal-dialog modal-lg"><div class="modal-content">${html}</div></div>`;
+        const modal = new bootstrap.Modal(modalElement);
+        modal.show();
+    } catch (error) {
+        console.error('Lỗi xem chi tiết lịch hẹn:', error);
+        showAlert('danger', 'Có lỗi xảy ra: ' + error.message);
+    }
+}
+
+// Mở modal tạo lịch hẹn mới
+async function openTaoLichHenModal() {
+    try {
+        const [khachHangRes, dichVuRes, nhanVienRes] = await Promise.all([
+            fetch('/admin/api/khach-hang/list'),
+            fetch('/admin/api/dich-vu/list'),
+            fetch('/admin/api/nhan-vien/list')
+        ]);
+        
+        // Kiểm tra response status
+        if (!khachHangRes.ok) {
+            const text = await khachHangRes.text();
+            console.error('Lỗi load khách hàng - Status:', khachHangRes.status, 'Response:', text.substring(0, 200));
+            throw new Error(`Không thể tải khách hàng (${khachHangRes.status})`);
+        }
+        if (!dichVuRes.ok) {
+            const text = await dichVuRes.text();
+            console.error('Lỗi load dịch vụ - Status:', dichVuRes.status, 'Response:', text.substring(0, 200));
+            throw new Error(`Không thể tải dịch vụ (${dichVuRes.status})`);
+        }
+        if (!nhanVienRes.ok) {
+            const text = await nhanVienRes.text();
+            console.error('Lỗi load nhân viên - Status:', nhanVienRes.status, 'Response:', text.substring(0, 200));
+            throw new Error(`Không thể tải nhân viên (${nhanVienRes.status})`);
+        }
+        
+        // Parse JSON với error handling
+        let khachHangData, dichVuData, nhanVienData;
+        
+        try {
+            const khachHangText = await khachHangRes.text();
+            if (khachHangText.trim().startsWith('<')) {
+                console.error('API khách hàng trả về HTML thay vì JSON:', khachHangText.substring(0, 200));
+                throw new Error('API trả về HTML thay vì JSON');
+            }
+            khachHangData = JSON.parse(khachHangText);
+        } catch (e) {
+            console.error('Lỗi parse JSON khách hàng:', e);
+            khachHangData = { success: false, message: 'Lỗi parse JSON: ' + e.message, khachHang: [] };
+        }
+        
+        try {
+            const dichVuText = await dichVuRes.text();
+            if (dichVuText.trim().startsWith('<')) {
+                console.error('API dịch vụ trả về HTML thay vì JSON:', dichVuText.substring(0, 200));
+                throw new Error('API trả về HTML thay vì JSON');
+            }
+            dichVuData = JSON.parse(dichVuText);
+        } catch (e) {
+            console.error('Lỗi parse JSON dịch vụ:', e);
+            dichVuData = { success: false, message: 'Lỗi parse JSON: ' + e.message, dichVu: [] };
+        }
+        
+        try {
+            const nhanVienText = await nhanVienRes.text();
+            if (nhanVienText.trim().startsWith('<')) {
+                console.error('API nhân viên trả về HTML thay vì JSON:', nhanVienText.substring(0, 200));
+                throw new Error('API trả về HTML thay vì JSON');
+            }
+            nhanVienData = JSON.parse(nhanVienText);
+        } catch (e) {
+            console.error('Lỗi parse JSON nhân viên:', e);
+            nhanVienData = { success: false, message: 'Lỗi parse JSON: ' + e.message, nhanVien: [] };
+        }
+        
+        // Debug logging
+        console.log('Khách hàng data:', khachHangData);
+        console.log('Dịch vụ data:', dichVuData);
+        console.log('Nhân viên data:', nhanVienData);
+        
+        // Kiểm tra dữ liệu
+        if (!khachHangData.success) {
+            console.error('Lỗi load khách hàng:', khachHangData.message || 'Không tìm thấy khách hàng');
+        } else {
+            console.log('Số lượng khách hàng:', khachHangData.khachHang ? khachHangData.khachHang.length : 0);
+        }
+        
+        if (!dichVuData.success) {
+            console.error('Lỗi load dịch vụ:', dichVuData.message || 'Không tìm thấy dịch vụ');
+        } else {
+            console.log('Số lượng dịch vụ:', dichVuData.dichVu ? dichVuData.dichVu.length : 0);
+        }
+        
+        if (!nhanVienData.success) {
+            console.error('Lỗi load nhân viên:', nhanVienData.message || 'Không tìm thấy nhân viên');
+        } else {
+            console.log('Số lượng nhân viên:', nhanVienData.nhanVien ? nhanVienData.nhanVien.length : 0);
+        }
+        
+        let html = `
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-plus-circle"></i> Tạo lịch hẹn mới</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <!-- Toggle chọn khách hàng cũ/mới -->
+                <div class="mb-3">
+                    <div class="btn-group w-100" role="group">
+                        <input type="radio" class="btn-check" name="khachHangType" id="khachHangCu" value="old" checked 
+                               onchange="toggleKhachHangForm('old')">
+                        <label class="btn btn-outline-primary" for="khachHangCu">
+                            <i class="bi bi-person-check"></i> Khách hàng cũ
+                        </label>
+                        
+                        <input type="radio" class="btn-check" name="khachHangType" id="khachHangMoi" value="new"
+                               onchange="toggleKhachHangForm('new')">
+                        <label class="btn btn-outline-success" for="khachHangMoi">
+                            <i class="bi bi-person-plus"></i> Khách hàng mới
+                        </label>
+                    </div>
+                </div>
+                
+                <!-- Form chọn khách hàng cũ -->
+                <div id="khachHangCuForm">
+                    <div class="mb-3">
+                        <label class="form-label">Khách hàng <span class="text-danger">*</span></label>
+                        <select class="form-select" id="taoLichHenMaKhachHang">
+                            <option value="">-- Chọn khách hàng --</option>
+                            ${khachHangData.success && khachHangData.khachHang && Array.isArray(khachHangData.khachHang) && khachHangData.khachHang.length > 0 ? 
+                              khachHangData.khachHang.map(kh => 
+                                `<option value="${kh.MaKhachHang}">${kh.HoTen || 'N/A'} - ${kh.SoDienThoai || ''}</option>`
+                              ).join('') : '<option value="" disabled>Chưa có khách hàng nào</option>'}
+                        </select>
+                        ${!khachHangData.success || !khachHangData.khachHang || khachHangData.khachHang.length === 0 ? 
+                          '<small class="text-muted">Chưa có khách hàng nào. Vui lòng chọn "Khách hàng mới" để tạo.</small>' : ''}
+                    </div>
+                </div>
+                
+                <!-- Form tạo khách hàng mới -->
+                <div id="khachHangMoiForm" style="display: none;">
+                    <div class="mb-3">
+                        <label class="form-label">Họ tên <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="taoLichHenHoTenMoi" placeholder="Nhập họ tên khách hàng">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Số điện thoại <span class="text-danger">*</span></label>
+                        <input type="tel" class="form-control" id="taoLichHenSDTMoi" placeholder="Nhập số điện thoại">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-control" id="taoLichHenEmailMoi" placeholder="Nhập email (tùy chọn)">
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Nhân viên</label>
+                    <select class="form-select" id="taoLichHenMaNhanVien">
+                        <option value="">-- Chọn nhân viên --</option>
+                        ${nhanVienData.success && nhanVienData.nhanVien && Array.isArray(nhanVienData.nhanVien) && nhanVienData.nhanVien.length > 0 ? 
+                          nhanVienData.nhanVien.map(nv => 
+                            `<option value="${nv.MaNhanVien}">${nv.HoTen || 'N/A'}</option>`
+                          ).join('') : '<option value="" disabled>Không có nhân viên nào</option>'}
+                    </select>
+                    ${!nhanVienData.success || !nhanVienData.nhanVien || nhanVienData.nhanVien.length === 0 ? 
+                      '<small class="text-muted">Chưa có nhân viên nào. Vui lòng thêm nhân viên trước.</small>' : ''}
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Ngày hẹn <span class="text-danger">*</span></label>
+                        <input type="date" class="form-control" id="taoLichHenNgayHen" required 
+                               min="${new Date().toISOString().split('T')[0]}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Giờ hẹn <span class="text-danger">*</span></label>
+                        <input type="time" class="form-control" id="taoLichHenGioHen" required>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Dịch vụ <span class="text-danger">*</span></label>
+                    <select class="form-select" id="taoLichHenMaDichVu" multiple required size="5">
+                        ${dichVuData.success && dichVuData.dichVu && Array.isArray(dichVuData.dichVu) && dichVuData.dichVu.length > 0 ? 
+                          dichVuData.dichVu.map(dv => 
+                            `<option value="${dv.MaDichVu}">${dv.TenDichVu} - ${new Intl.NumberFormat('vi-VN', {style: 'currency', currency: 'VND'}).format(dv.GiaTien || 0)}</option>`
+                          ).join('') : '<option value="" disabled>Chưa có dịch vụ nào. Vui lòng thêm dịch vụ trước.</option>'}
+                    </select>
+                    <small class="text-muted">Giữ Ctrl/Cmd để chọn nhiều dịch vụ</small>
+                    ${!dichVuData.success || !dichVuData.dichVu || dichVuData.dichVu.length === 0 ? 
+                      '<div class="alert alert-warning mt-2"><small>Chưa có dịch vụ nào. Vui lòng thêm dịch vụ trước khi tạo lịch hẹn.</small></div>' : ''}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Ghi chú</label>
+                    <textarea class="form-control" id="taoLichHenGhiChu" rows="3"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-primary" onclick="submitTaoLichHen()">
+                    <i class="bi bi-check-circle"></i> Tạo lịch hẹn
+                </button>
+            </div>
+        `;
+        
+        let modalElement = document.getElementById('taoLichHenModal');
+        if (!modalElement) {
+            modalElement = document.createElement('div');
+            modalElement.className = 'modal fade';
+            modalElement.id = 'taoLichHenModal';
+            modalElement.setAttribute('tabindex', '-1');
+            document.body.appendChild(modalElement);
+        }
+        
+        modalElement.innerHTML = `<div class="modal-dialog modal-lg"><div class="modal-content">${html}</div></div>`;
+        const modal = new bootstrap.Modal(modalElement);
+        modal.show();
+        
+        // Re-export toggle function sau khi modal được tạo
+        window.toggleKhachHangForm = toggleKhachHangForm;
+    } catch (error) {
+        console.error('Lỗi mở modal tạo lịch hẹn:', error);
+        showAlert('danger', 'Có lỗi xảy ra khi tải form: ' + error.message);
+        
+        // Hiển thị chi tiết lỗi trong console
+        if (error.stack) {
+            console.error('Stack trace:', error.stack);
+        }
+    }
+}
+
+// Toggle form khách hàng cũ/mới
+function toggleKhachHangForm(type) {
+    const cuForm = document.getElementById('khachHangCuForm');
+    const moiForm = document.getElementById('khachHangMoiForm');
+    
+    if (type === 'old') {
+        cuForm.style.display = 'block';
+        moiForm.style.display = 'none';
+        // Clear form mới
+        document.getElementById('taoLichHenHoTenMoi').value = '';
+        document.getElementById('taoLichHenSDTMoi').value = '';
+        document.getElementById('taoLichHenEmailMoi').value = '';
+    } else {
+        cuForm.style.display = 'none';
+        moiForm.style.display = 'block';
+        // Clear form cũ
+        document.getElementById('taoLichHenMaKhachHang').value = '';
+    }
+}
+
+// Submit tạo lịch hẹn
+async function submitTaoLichHen() {
+    const khachHangType = document.querySelector('input[name="khachHangType"]:checked')?.value || 'old';
+    const maNhanVien = document.getElementById('taoLichHenMaNhanVien').value;
+    const ngayHen = document.getElementById('taoLichHenNgayHen').value;
+    const gioHen = document.getElementById('taoLichHenGioHen').value;
+    const maDichVuSelect = document.getElementById('taoLichHenMaDichVu');
+    const ghiChu = document.getElementById('taoLichHenGhiChu').value;
+    
+    let maDichVu = [];
+    if (maDichVuSelect && maDichVuSelect.selectedOptions) {
+        maDichVu = Array.from(maDichVuSelect.selectedOptions)
+            .map(opt => parseInt(opt.value))
+            .filter(id => !isNaN(id) && id > 0);
+    }
+    
+    // Validation
+    if (!ngayHen || !gioHen || maDichVu.length === 0) {
+        showAlert('danger', 'Vui lòng nhập đầy đủ thông tin (ngày, giờ, dịch vụ)');
+        return;
+    }
+    
+    let maKhachHang = null;
+    let khachHangMoi = null;
+    
+    if (khachHangType === 'old') {
+        maKhachHang = document.getElementById('taoLichHenMaKhachHang').value;
+        if (!maKhachHang) {
+            showAlert('danger', 'Vui lòng chọn khách hàng');
+            return;
+        }
+    } else {
+        const hoTen = document.getElementById('taoLichHenHoTenMoi').value.trim();
+        const soDienThoai = document.getElementById('taoLichHenSDTMoi').value.trim();
+        const email = document.getElementById('taoLichHenEmailMoi').value.trim();
+        
+        if (!hoTen || !soDienThoai) {
+            showAlert('danger', 'Vui lòng nhập đầy đủ thông tin khách hàng (Họ tên, Số điện thoại)');
+            return;
+        }
+        
+        khachHangMoi = {
+            hoTen,
+            soDienThoai,
+            email: email || null
+        };
+    }
+    
+    try {
+        const submitBtn = document.querySelector('#taoLichHenModal button[onclick*="submitTaoLichHen"]');
+        if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Đang xử lý...';
+        }
+        
+        const response = await fetch('/admin/api/lich-hen', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                maKhachHang: maKhachHang ? parseInt(maKhachHang) : null,
+                khachHangMoi: khachHangMoi,
+                maNhanVien: maNhanVien ? parseInt(maNhanVien) : null,
+                ngayHen,
+                gioHen,
+                maDichVu,
+                ghiChu
+            })
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            showAlert('success', result.message || 'Tạo lịch hẹn thành công!');
+            const modalElement = document.getElementById('taoLichHenModal');
+            if (modalElement) {
+                const modal = bootstrap.Modal.getInstance(modalElement);
+                if (modal) modal.hide();
+            }
+            // Reload section
+            if (typeof loadSection === 'function') {
+                const currentSection = window.history.state?.section || 'lich-hen';
+                loadSection(currentSection);
+            } else {
+                // Fallback: reload page
+                window.location.reload();
+            }
+        } else {
+            showAlert('danger', result.message || 'Có lỗi xảy ra');
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="bi bi-check-circle"></i> Tạo lịch hẹn';
+            }
+        }
+    } catch (error) {
+        console.error('Lỗi tạo lịch hẹn:', error);
+        showAlert('danger', 'Có lỗi xảy ra: ' + error.message);
+        const submitBtn = document.querySelector('#taoLichHenModal button[onclick*="submitTaoLichHen"]');
+        if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="bi bi-check-circle"></i> Tạo lịch hẹn';
+        }
+    }
+}
+
+// Mở modal sửa lịch hẹn
+async function openSuaLichHenModal(maLichHen) {
+    try {
+        const response = await fetch(`/admin/api/lich-hen/${maLichHen}`);
+        const data = await response.json();
+        
+        if (!data.success) {
+            showAlert('danger', data.message || 'Không thể tải thông tin lịch hẹn');
+            return;
+        }
+        
+        const lh = data.lichHen;
+        
+        const [khachHangRes, dichVuRes, nhanVienRes] = await Promise.all([
+            fetch('/admin/api/khach-hang/list'),
+            fetch('/admin/api/dich-vu/list'),
+            fetch('/admin/api/nhan-vien/list')
+        ]);
+        
+        const khachHangData = await khachHangRes.json();
+        const dichVuData = await dichVuRes.json();
+        const nhanVienData = await nhanVienRes.json();
+        
+        const selectedDichVu = lh.ChiTietDichVu ? lh.ChiTietDichVu.map(dv => dv.MaDichVu) : [];
+        
+        let html = `
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-pencil"></i> Sửa lịch hẹn #${lh.MaLichHen}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">Khách hàng <span class="text-danger">*</span></label>
+                    <select class="form-select" id="suaLichHenMaKhachHang" required>
+                        ${khachHangData.success && khachHangData.khachHang ? 
+                          khachHangData.khachHang.map(kh => 
+                            `<option value="${kh.MaKhachHang}" ${kh.MaKhachHang == lh.MaKhachHang ? 'selected' : ''}>${kh.HoTen} - ${kh.SoDienThoai || ''}</option>`
+                          ).join('') : ''}
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Nhân viên</label>
+                    <select class="form-select" id="suaLichHenMaNhanVien">
+                        <option value="">-- Chọn nhân viên --</option>
+                        ${nhanVienData.success && nhanVienData.nhanVien ? 
+                          nhanVienData.nhanVien.map(nv => 
+                            `<option value="${nv.MaNhanVien}" ${nv.MaNhanVien == lh.MaNhanVien ? 'selected' : ''}>${nv.HoTen}</option>`
+                          ).join('') : ''}
+                    </select>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Ngày hẹn <span class="text-danger">*</span></label>
+                        <input type="date" class="form-control" id="suaLichHenNgayHen" required 
+                               value="${lh.NgayHen}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Giờ hẹn <span class="text-danger">*</span></label>
+                        <input type="time" class="form-control" id="suaLichHenGioHen" required 
+                               value="${lh.GioHen}">
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Dịch vụ <span class="text-danger">*</span></label>
+                    <select class="form-select" id="suaLichHenMaDichVu" multiple required size="5">
+                        ${dichVuData.success && dichVuData.dichVu ? 
+                          dichVuData.dichVu.map(dv => 
+                            `<option value="${dv.MaDichVu}" ${selectedDichVu.includes(dv.MaDichVu) ? 'selected' : ''}>${dv.TenDichVu} - ${new Intl.NumberFormat('vi-VN', {style: 'currency', currency: 'VND'}).format(dv.GiaTien || 0)}</option>`
+                          ).join('') : ''}
+                    </select>
+                    <small class="text-muted">Giữ Ctrl/Cmd để chọn nhiều dịch vụ</small>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Ghi chú</label>
+                    <textarea class="form-control" id="suaLichHenGhiChu" rows="3">${lh.GhiChu || ''}</textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-primary" onclick="submitSuaLichHen(${maLichHen})">
+                    <i class="bi bi-save"></i> Lưu
+                </button>
+            </div>
+        `;
+        
+        let modalElement = document.getElementById('suaLichHenModal');
+        if (!modalElement) {
+            modalElement = document.createElement('div');
+            modalElement.className = 'modal fade';
+            modalElement.id = 'suaLichHenModal';
+            modalElement.setAttribute('tabindex', '-1');
+            document.body.appendChild(modalElement);
+        }
+        
+        modalElement.innerHTML = `<div class="modal-dialog modal-lg"><div class="modal-content">${html}</div></div>`;
+        const modal = new bootstrap.Modal(modalElement);
+        modal.show();
+    } catch (error) {
+        console.error('Lỗi mở modal sửa lịch hẹn:', error);
+        showAlert('danger', 'Có lỗi xảy ra: ' + error.message);
+    }
+}
+
+// Submit sửa lịch hẹn
+async function submitSuaLichHen(maLichHen) {
+    const maKhachHang = document.getElementById('suaLichHenMaKhachHang').value;
+    const maNhanVien = document.getElementById('suaLichHenMaNhanVien').value;
+    const ngayHen = document.getElementById('suaLichHenNgayHen').value;
+    const gioHen = document.getElementById('suaLichHenGioHen').value;
+    const maDichVuSelect = document.getElementById('suaLichHenMaDichVu');
+    const ghiChu = document.getElementById('suaLichHenGhiChu').value;
+    
+    let maDichVu = [];
+    if (maDichVuSelect && maDichVuSelect.selectedOptions) {
+        maDichVu = Array.from(maDichVuSelect.selectedOptions)
+            .map(opt => parseInt(opt.value))
+            .filter(id => !isNaN(id) && id > 0);
+    }
+    
+    if (!maKhachHang || !ngayHen || !gioHen || maDichVu.length === 0) {
+        showAlert('danger', 'Vui lòng nhập đầy đủ thông tin');
+        return;
+    }
+    
+    try {
+        const submitBtn = document.querySelector('#suaLichHenModal button[onclick*="submitSuaLichHen"]');
+        if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Đang xử lý...';
+        }
+        
+        const response = await fetch(`/admin/api/lich-hen/${maLichHen}`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                maKhachHang: parseInt(maKhachHang),
+                maNhanVien: maNhanVien ? parseInt(maNhanVien) : null,
+                ngayHen,
+                gioHen,
+                maDichVu,
+                ghiChu
+            })
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            showAlert('success', result.message || 'Cập nhật lịch hẹn thành công!');
+            const modalElement = document.getElementById('suaLichHenModal');
+            if (modalElement) {
+                const modal = bootstrap.Modal.getInstance(modalElement);
+                if (modal) modal.hide();
+            }
+            // Reload section
+            if (typeof loadSection === 'function') {
+                const currentSection = window.history.state?.section || 'lich-hen';
+                loadSection(currentSection);
+            } else {
+                // Fallback: reload page
+                window.location.reload();
+            }
+        } else {
+            showAlert('danger', result.message || 'Có lỗi xảy ra');
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="bi bi-save"></i> Lưu';
+            }
+        }
+    } catch (error) {
+        console.error('Lỗi sửa lịch hẹn:', error);
+        showAlert('danger', 'Có lỗi xảy ra: ' + error.message);
+        const submitBtn = document.querySelector('#suaLichHenModal button[onclick*="submitSuaLichHen"]');
+        if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="bi bi-save"></i> Lưu';
+        }
+    }
+}
+
+// Cập nhật trạng thái lịch hẹn
+async function updateLichHenTrangThai(maLichHen, trangThai) {
+    if (trangThai === 'Hủy' && !confirm('Bạn có chắc chắn muốn hủy lịch hẹn này?')) {
+        return;
+    }
+    
+    try {
+        const response = await fetch(`/admin/api/lich-hen/${maLichHen}/trang-thai`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ trangThai })
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            showAlert('success', result.message || 'Cập nhật trạng thái thành công!');
+            // Reload section
+            if (typeof loadSection === 'function') {
+                const currentSection = window.history.state?.section || 'lich-hen';
+                loadSection(currentSection);
+            } else {
+                // Fallback: reload page
+                window.location.reload();
+            }
+        } else {
+            showAlert('danger', result.message || 'Có lỗi xảy ra');
+        }
+    } catch (error) {
+        console.error('Lỗi cập nhật trạng thái:', error);
+        showAlert('danger', 'Có lỗi xảy ra: ' + error.message);
+    }
+}
+
+// Mở modal phân công nhân viên
+async function openPhanCongModal(maLichHen) {
+    try {
+        const [lichHenRes, nhanVienRes] = await Promise.all([
+            fetch(`/admin/api/lich-hen/${maLichHen}`),
+            fetch('/admin/api/nhan-vien/list')
+        ]);
+        
+        const lichHenData = await lichHenRes.json();
+        const nhanVienData = await nhanVienRes.json();
+        
+        if (!lichHenData.success) {
+            showAlert('danger', 'Không thể tải thông tin lịch hẹn');
+            return;
+        }
+        
+        const lh = lichHenData.lichHen;
+        
+        let html = `
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-person-plus"></i> Phân công nhân viên cho lịch hẹn #${lh.MaLichHen}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">Nhân viên <span class="text-danger">*</span></label>
+                    <select class="form-select" id="phanCongMaNhanVien" required>
+                        <option value="">-- Chọn nhân viên --</option>
+                        ${nhanVienData.success && nhanVienData.nhanVien ? 
+                          nhanVienData.nhanVien.map(nv => 
+                            `<option value="${nv.MaNhanVien}" ${nv.MaNhanVien == lh.MaNhanVien ? 'selected' : ''}>${nv.HoTen}</option>`
+                          ).join('') : ''}
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-primary" onclick="submitPhanCong(${maLichHen})">
+                    <i class="bi bi-check-circle"></i> Phân công
+                </button>
+            </div>
+        `;
+        
+        let modalElement = document.getElementById('phanCongModal');
+        if (!modalElement) {
+            modalElement = document.createElement('div');
+            modalElement.className = 'modal fade';
+            modalElement.id = 'phanCongModal';
+            modalElement.setAttribute('tabindex', '-1');
+            document.body.appendChild(modalElement);
+        }
+        
+        modalElement.innerHTML = `<div class="modal-dialog"><div class="modal-content">${html}</div></div>`;
+        const modal = new bootstrap.Modal(modalElement);
+        modal.show();
+    } catch (error) {
+        console.error('Lỗi mở modal phân công:', error);
+        showAlert('danger', 'Có lỗi xảy ra: ' + error.message);
+    }
+}
+
+// Submit phân công nhân viên
+async function submitPhanCong(maLichHen) {
+    const maNhanVien = document.getElementById('phanCongMaNhanVien').value;
+    
+    if (!maNhanVien) {
+        showAlert('danger', 'Vui lòng chọn nhân viên');
+        return;
+    }
+    
+    try {
+        const response = await fetch(`/admin/api/lich-hen/${maLichHen}`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                maNhanVien: parseInt(maNhanVien)
+            })
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            showAlert('success', result.message || 'Phân công nhân viên thành công!');
+            bootstrap.Modal.getInstance(document.getElementById('phanCongModal')).hide();
+            // Reload section
+            if (typeof loadSection === 'function') {
+                const currentSection = window.history.state?.section || 'lich-hen';
+                loadSection(currentSection);
+            } else {
+                // Fallback: reload page
+                window.location.reload();
+            }
+        } else {
+            showAlert('danger', result.message || 'Có lỗi xảy ra');
+        }
+    } catch (error) {
+        console.error('Lỗi phân công nhân viên:', error);
+        showAlert('danger', 'Có lỗi xảy ra: ' + error.message);
+    }
+}
+
+// Mở modal tạo hóa đơn từ lịch hẹn
+async function openTaoHoaDonModal(maLichHen) {
+    try {
+        const response = await fetch(`/admin/api/lich-hen/${maLichHen}`);
+        const data = await response.json();
+        
+        if (!data.success) {
+            showAlert('danger', 'Không thể tải thông tin lịch hẹn');
+            return;
+        }
+        
+        const lh = data.lichHen;
+        
+        // Tính tổng tiền
+        let tongTien = 0;
+        if (lh.ChiTietDichVu && lh.ChiTietDichVu.length > 0) {
+            tongTien = lh.ChiTietDichVu.reduce((sum, dv) => sum + (parseFloat(dv.GiaTien) || 0), 0);
+        }
+        
+        let html = `
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-receipt"></i> Tạo hóa đơn từ lịch hẹn #${lh.MaLichHen}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-info">
+                    <strong>Khách hàng:</strong> ${lh.TenKhachHang || 'N/A'}<br>
+                    <strong>Ngày hẹn:</strong> ${new Date(lh.NgayHen).toLocaleDateString('vi-VN')} ${lh.GioHen || ''}
+                </div>
+                
+                <div class="table-responsive mb-3">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Dịch vụ</th>
+                                <th>Giá</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+        `;
+        
+        if (lh.ChiTietDichVu && lh.ChiTietDichVu.length > 0) {
+            lh.ChiTietDichVu.forEach(dv => {
+                html += `
+                    <tr>
+                        <td>${dv.TenDichVu || 'N/A'}</td>
+                        <td>${new Intl.NumberFormat('vi-VN', {style: 'currency', currency: 'VND'}).format(dv.GiaTien || 0)}</td>
+                    </tr>
+                `;
+            });
+        }
+        
+        html += `
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <th>Tổng tiền:</th>
+                                <th>${new Intl.NumberFormat('vi-VN', {style: 'currency', currency: 'VND'}).format(tongTien)}</th>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">Giảm giá</label>
+                    <input type="number" class="form-control" id="taoHoaDonGiamGia" value="0" min="0" 
+                           onchange="updateHoaDonThanhTien()" max="${tongTien}">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Phương thức thanh toán</label>
+                    <select class="form-select" id="taoHoaDonPhuongThucThanhToan">
+                        <option value="">-- Chọn phương thức --</option>
+                        <option value="Tiền mặt">Tiền mặt</option>
+                        <option value="Chuyển khoản">Chuyển khoản</option>
+                        <option value="Thẻ">Thẻ</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Ghi chú</label>
+                    <textarea class="form-control" id="taoHoaDonGhiChu" rows="3"></textarea>
+                </div>
+                <div class="alert alert-success">
+                    <strong>Thành tiền:</strong> <span id="taoHoaDonThanhTien">${new Intl.NumberFormat('vi-VN', {style: 'currency', currency: 'VND'}).format(tongTien)}</span>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-primary" onclick="submitTaoHoaDon(${maLichHen})">
+                    <i class="bi bi-check-circle"></i> Tạo hóa đơn
+                </button>
+            </div>
+        `;
+        
+        let modalElement = document.getElementById('taoHoaDonModal');
+        if (!modalElement) {
+            modalElement = document.createElement('div');
+            modalElement.className = 'modal fade';
+            modalElement.id = 'taoHoaDonModal';
+            modalElement.setAttribute('tabindex', '-1');
+            document.body.appendChild(modalElement);
+        }
+        
+        modalElement.innerHTML = `<div class="modal-dialog modal-lg"><div class="modal-content">${html}</div></div>`;
+        const modal = new bootstrap.Modal(modalElement);
+        modal.show();
+        
+        // Initialize function
+        window.updateHoaDonThanhTien = function() {
+            const giamGia = parseFloat(document.getElementById('taoHoaDonGiamGia').value || 0);
+            const thanhTien = Math.max(0, tongTien - giamGia);
+            document.getElementById('taoHoaDonThanhTien').textContent = 
+                new Intl.NumberFormat('vi-VN', {style: 'currency', currency: 'VND'}).format(thanhTien);
+        };
+    } catch (error) {
+        console.error('Lỗi mở modal tạo hóa đơn:', error);
+        showAlert('danger', 'Có lỗi xảy ra: ' + error.message);
+    }
+}
+
+// Submit tạo hóa đơn
+async function submitTaoHoaDon(maLichHen) {
+    const giamGia = parseFloat(document.getElementById('taoHoaDonGiamGia').value || 0);
+    const phuongThucThanhToan = document.getElementById('taoHoaDonPhuongThucThanhToan').value;
+    const ghiChu = document.getElementById('taoHoaDonGhiChu').value;
+    
+    try {
+        const submitBtn = document.querySelector('#taoHoaDonModal button[onclick*="submitTaoHoaDon"]');
+        if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Đang xử lý...';
+        }
+        
+        const response = await fetch(`/admin/api/hoa-don-dich-vu/tao-tu-lich-hen/${maLichHen}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                giamGia,
+                phuongThucThanhToan,
+                ghiChu
+            })
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            showAlert('success', result.message || 'Tạo hóa đơn thành công!');
+            bootstrap.Modal.getInstance(document.getElementById('taoHoaDonModal')).hide();
+            // Reload cả lịch hẹn và hóa đơn
+            // Reload section
+            if (typeof loadSection === 'function') {
+                const currentSection = window.history.state?.section || 'lich-hen';
+                loadSection(currentSection);
+            } else {
+                // Fallback: reload page
+                window.location.reload();
+            }
+        } else {
+            showAlert('danger', result.message || 'Có lỗi xảy ra');
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="bi bi-check-circle"></i> Tạo hóa đơn';
+            }
+        }
+    } catch (error) {
+        console.error('Lỗi tạo hóa đơn:', error);
+        showAlert('danger', 'Có lỗi xảy ra: ' + error.message);
+        const submitBtn = document.querySelector('#taoHoaDonModal button[onclick*="submitTaoHoaDon"]');
+        if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="bi bi-check-circle"></i> Tạo hóa đơn';
+        }
+    }
+}
+
+// Xóa lịch hẹn
+async function xoaLichHen(maLichHen) {
+    if (!confirm('Bạn có chắc chắn muốn xóa lịch hẹn này? Hành động này không thể hoàn tác!')) {
+        return;
+    }
+    
+    try {
+        const response = await fetch(`/admin/api/lich-hen/${maLichHen}`, {
+            method: 'DELETE'
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            showAlert('success', result.message || 'Xóa lịch hẹn thành công!');
+            // Reload section
+            if (typeof loadSection === 'function') {
+                const currentSection = window.history.state?.section || 'lich-hen';
+                loadSection(currentSection);
+            } else {
+                // Fallback: reload page
+                window.location.reload();
+            }
+        } else {
+            showAlert('danger', result.message || 'Có lỗi xảy ra khi xóa lịch hẹn');
+        }
+    } catch (error) {
+        console.error('Lỗi xóa lịch hẹn:', error);
+        showAlert('danger', 'Có lỗi xảy ra: ' + error.message);
+    }
+}
+
+// Export functions to global scope
+window.loadLichHen = loadLichHen;
+window.resetLichHenFilter = resetLichHenFilter;
+window.switchLichHenView = switchLichHenView;
+window.loadCalendarView = loadCalendarView;
+window.renderCalendar = renderCalendar;
+window.changeCalendarMonth = changeCalendarMonth;
+window.viewLichHenByDate = viewLichHenByDate;
+window.viewLichHenDetail = viewLichHenDetail;
+window.openTaoLichHenModal = openTaoLichHenModal;
+window.toggleKhachHangForm = toggleKhachHangForm;
+window.submitTaoLichHen = submitTaoLichHen;
+window.openSuaLichHenModal = openSuaLichHenModal;
+window.submitSuaLichHen = submitSuaLichHen;
+window.updateLichHenTrangThai = updateLichHenTrangThai;
+window.openPhanCongModal = openPhanCongModal;
+window.submitPhanCong = submitPhanCong;
+window.openTaoHoaDonModal = openTaoHoaDonModal;
+window.submitTaoHoaDon = submitTaoHoaDon;
+window.xoaLichHen = xoaLichHen;
+
+// Load nhân viên filter khi trang load
+loadNhanVienFilter();
+</script>
+

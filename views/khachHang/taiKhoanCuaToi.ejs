@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title || 'Tài khoản của tôi' %> - Salon Tóc</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="/css/style.css?v=3.0">
+    <style>
+        .account-sidebar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            padding: 2rem;
+            color: white;
+            margin-bottom: 2rem;
+        }
+        .account-sidebar .user-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            margin: 0 auto 1rem;
+            border: 3px solid white;
+        }
+        .account-nav {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+        .account-nav .nav-link {
+            color: #495057;
+            padding: 0.75rem 1.25rem;
+            border-radius: 10px;
+            margin-bottom: 0.5rem;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .account-nav .nav-link:hover {
+            background: #f8f9fa;
+            color: #667eea;
+            transform: translateX(5px);
+        }
+        .account-nav .nav-link.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: 600;
+        }
+        .account-nav .nav-link i {
+            font-size: 1.2rem;
+            width: 24px;
+        }
+        .account-content {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            min-height: 500px;
+        }
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+        .stat-card .stat-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+        .stat-card .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        .info-card {
+            border: 1px solid #e9ecef;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            transition: all 0.3s;
+        }
+        .info-card:hover {
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transform: translateY(-2px);
+        }
+        .badge-status {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        .table-responsive {
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #6c757d;
+        }
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Banner -->
+    <div class="top-banner bg-light py-2">
+        <div class="container text-center">
+            <small class="text-muted">THƯƠNG HIỆU SALON TÓC HÀNG ĐẦU TẠI VIỆT NAM</small>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="/">
+                <i class="bi bi-scissors text-primary"></i> <span class="fs-3">SALON TÓC</span>
+                <small class="d-block text-muted small">SINCE 2024</small>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav mx-auto">
+                    <li class="nav-item">
+                        <a class="nav-link fw-semibold" href="/">TRANG CHỦ</a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link fw-semibold dropdown-toggle" href="#" id="dichVuDropdown" role="button" data-bs-toggle="dropdown">
+                            DỊCH VỤ <i class="bi bi-chevron-down small"></i>
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><h6 class="dropdown-header fw-bold text-uppercase">DỊCH VỤ & SẢN PHẨM</h6></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="/dich-vu"><i class="bi bi-grid"></i> Tất cả dịch vụ</a></li>
+                            <% if (danhMucDichVu && danhMucDichVu.length > 0) { %>
+                                <% danhMucDichVu.forEach(function(dm) { %>
+                                    <li><a class="dropdown-item" href="/dich-vu?maDanhMuc=<%= dm.MaDanhMuc %>"><i class="bi bi-tag"></i> <%= dm.TenDanhMuc %></a></li>
+                                <% }); %>
+                            <% } %>
+                        </ul>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link fw-semibold dropdown-toggle" href="#" id="sanPhamDropdown" role="button" data-bs-toggle="dropdown">
+                            SẢN PHẨM <i class="bi bi-chevron-down small"></i>
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><h6 class="dropdown-header fw-bold text-uppercase">DỊCH VỤ & SẢN PHẨM</h6></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="/san-pham"><i class="bi bi-grid"></i> Tất cả sản phẩm</a></li>
+                            <% if (danhMucSanPham && danhMucSanPham.length > 0) { %>
+                                <% danhMucSanPham.forEach(function(dm) { %>
+                                    <li><a class="dropdown-item" href="/san-pham?maDanhMuc=<%= dm.MaDanhMuc %>"><i class="bi bi-tag"></i> <%= dm.TenDanhMuc %></a></li>
+                                <% }); %>
+                            <% } %>
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link fw-semibold" href="/stylist">STYLIST</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link fw-semibold" href="#lien-he">LIÊN HỆ</a>
+                    </li>
+                </ul>
+                <div class="d-flex align-items-center gap-3">
+                    <a href="#" class="text-dark"><i class="bi bi-search fs-5"></i></a>
+                    <a href="<%= nguoiDung ? '/gio-hang' : '/dang-nhap' %>" class="text-dark position-relative">
+                        <i class="bi bi-cart3 fs-5"></i>
+                        <% if (nguoiDung) { %>
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="cart-badge">0</span>
+                        <% } %>
+                    </a>
+                    <% if (nguoiDung) { %>
+                        <div class="dropdown">
+                            <a class="text-dark text-decoration-none dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                <i class="bi bi-person-circle fs-4"></i> <%= nguoiDung.HoTen %>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <% if (nguoiDung.VaiTro === 'Admin') { %>
+                                    <li><a class="dropdown-item" href="/admin/dashboard">Dashboard Admin</a></li>
+                                <% } else if (nguoiDung.VaiTro === 'NhanVien') { %>
+                                    <li><a class="dropdown-item" href="/nhan-vien/dashboard">Dashboard Nhân viên</a></li>
+                                <% } else { %>
+                                    <li><a class="dropdown-item" href="/tai-khoan-cua-toi">Tài khoản của tôi</a></li>
+                                <% } %>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="/dang-xuat">Đăng xuất</a></li>
+                            </ul>
+                        </div>
+                    <% } else { %>
+                        <a href="/dang-nhap" class="btn btn-outline-primary">Đăng nhập</a>
+                        <a href="/dang-ky" class="btn btn-primary">Đăng ký</a>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    <% if (flash && flash.error && flash.error.length > 0) { %>
+        <% flash.error.forEach(function(error) { %>
+            <div class="alert alert-danger alert-dismissible fade show m-3" role="alert">
+                <i class="bi bi-exclamation-triangle"></i> <%= error %>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        <% }); %>
+    <% } %>
+    <% if (flash && flash.success && flash.success.length > 0) { %>
+        <% flash.success.forEach(function(success) { %>
+            <div class="alert alert-success alert-dismissible fade show m-3" role="alert">
+                <i class="bi bi-check-circle"></i> <%= success %>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        <% }); %>
+    <% } %>
+
+    <!-- Main Content -->
+    <main class="py-5">
+        <div class="container">
+            <div class="row">
+                <!-- Sidebar -->
+                <div class="col-lg-3 mb-4">
+                    <div class="account-sidebar">
+                        <div class="user-avatar">
+                            <i class="bi bi-person-circle"></i>
+                        </div>
+                        <h4 class="text-center mb-1"><%= nguoiDung.HoTen %></h4>
+                        <p class="text-center mb-0 opacity-75"><%= nguoiDung.Email || 'Chưa cập nhật email' %></p>
+                    </div>
+
+                    <div class="account-nav">
+                        <nav class="nav flex-column">
+                            <a class="nav-link <%= tab === 'tong-quan' ? 'active' : '' %>" href="/tai-khoan-cua-toi?tab=tong-quan">
+                                <i class="bi bi-speedometer2"></i>
+                                <span>Tổng quan</span>
+                            </a>
+                            <a class="nav-link <%= tab === 'lich-hen' ? 'active' : '' %>" href="/tai-khoan-cua-toi?tab=lich-hen">
+                                <i class="bi bi-calendar-check"></i>
+                                <span>Lịch hẹn sắp tới</span>
+                            </a>
+                            <a class="nav-link <%= tab === 'lich-su' ? 'active' : '' %>" href="/tai-khoan-cua-toi?tab=lich-su">
+                                <i class="bi bi-clock-history"></i>
+                                <span>Lịch sử dịch vụ</span>
+                            </a>
+                            <a class="nav-link <%= tab === 'don-hang' ? 'active' : '' %>" href="/tai-khoan-cua-toi?tab=don-hang">
+                                <i class="bi bi-bag"></i>
+                                <span>Đơn hàng của tôi</span>
+                            </a>
+                            <a class="nav-link <%= tab === 'diem-tich-luy' ? 'active' : '' %>" href="/tai-khoan-cua-toi?tab=diem-tich-luy">
+                                <i class="bi bi-star-fill"></i>
+                                <span>Điểm tích lũy</span>
+                            </a>
+                            <a class="nav-link <%= tab === 'danh-gia' ? 'active' : '' %>" href="/tai-khoan-cua-toi?tab=danh-gia">
+                                <i class="bi bi-star"></i>
+                                <span>Đánh giá của tôi</span>
+                            </a>
+                            <a class="nav-link <%= tab === 'cap-nhat' ? 'active' : '' %>" href="/tai-khoan-cua-toi?tab=cap-nhat">
+                                <i class="bi bi-person-gear"></i>
+                                <span>Cập nhật thông tin</span>
+                            </a>
+                        </nav>
+                    </div>
+                </div>
+
+                <!-- Content Area -->
+                <div class="col-lg-9">
+                    <div class="account-content">
+                        <% if (tab === 'tong-quan') { %>
+                            <!-- Tổng quan -->
+                            <h2 class="mb-4"><i class="bi bi-speedometer2 text-primary"></i> Tổng quan</h2>
+                            
+                            <div class="row mb-4">
+                                <div class="col-md-4">
+                                    <div class="stat-card">
+                                        <div class="stat-value"><%= (lichHenSapToi && lichHenSapToi.length) || 0 %></div>
+                                        <div class="stat-label">Lịch hẹn sắp tới</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="stat-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                                        <div class="stat-value"><%= (donHangCuaToi && donHangCuaToi.length) || 0 %></div>
+                                        <div class="stat-label">Đơn hàng</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="stat-card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                                        <div class="stat-value"><%= diemTichLuy || 0 %></div>
+                                        <div class="stat-label">Điểm tích lũy</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Lịch hẹn sắp tới -->
+                            <h5 class="mb-3"><i class="bi bi-calendar-check text-primary"></i> Lịch hẹn sắp tới</h5>
+                            <% if (lichHenSapToi && lichHenSapToi.length > 0) { %>
+                                <div class="table-responsive mb-4">
+                                    <table class="table table-hover">
+                                        <thead class="table-primary">
+                                            <tr>
+                                                <th>Ngày giờ</th>
+                                                <th>Dịch vụ</th>
+                                                <th>Nhân viên</th>
+                                                <th>Trạng thái</th>
+                                                <th>Thao tác</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <% lichHenSapToi.slice(0, 5).forEach(function(lh) { %>
+                                                <tr>
+                                                    <td>
+                                                        <strong><%= new Date(lh.NgayHen).toLocaleDateString('vi-VN') %></strong><br>
+                                                        <small class="text-muted"><%= lh.GioHen %></small>
+                                                    </td>
+                                                    <td><%= lh.DanhSachDichVu || 'Chưa chọn dịch vụ' %></td>
+                                                    <td><%= lh.TenNhanVien || 'Chưa phân công' %></td>
+                                                    <td>
+                                                        <span class="badge bg-<%= lh.TrangThai === 'Đã xác nhận' ? 'success' : 'warning' %>">
+                                                            <%= lh.TrangThai %>
+                                                        </span>
+                                                    </td>
+                                                    <td>
+                                                        <a href="/lich-hen/<%= lh.MaLichHen %>" class="btn btn-sm btn-outline-primary">
+                                                            <i class="bi bi-eye"></i> Xem
+                                                        </a>
+                                                    </td>
+                                                </tr>
+                                            <% }); %>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="text-end">
+                                    <a href="/tai-khoan-cua-toi?tab=lich-hen" class="btn btn-primary">Xem tất cả</a>
+                                </div>
+                            <% } else { %>
+                                <div class="empty-state">
+                                    <i class="bi bi-calendar-x"></i>
+                                    <p>Chưa có lịch hẹn nào sắp tới</p>
+                                    <a href="/#dat-lich-tu-van" class="btn btn-primary">Đặt lịch tư vấn</a>
+                                </div>
+                            <% } %>
+
+                        <% } else if (tab === 'lich-hen') { %>
+                            <!-- Lịch hẹn sắp tới -->
+                            <h2 class="mb-4"><i class="bi bi-calendar-check text-primary"></i> Lịch hẹn sắp tới</h2>
+                            <% if (lichHenSapToi && lichHenSapToi.length > 0) { %>
+                                <div class="table-responsive">
+                                    <table class="table table-hover">
+                                        <thead class="table-primary">
+                                            <tr>
+                                                <th>Ngày giờ</th>
+                                                <th>Dịch vụ</th>
+                                                <th>Nhân viên</th>
+                                                <th>Trạng thái</th>
+                                                <th>Ghi chú</th>
+                                                <th>Thao tác</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <% lichHenSapToi.forEach(function(lh) { %>
+                                                <tr>
+                                                    <td>
+                                                        <strong><%= new Date(lh.NgayHen).toLocaleDateString('vi-VN') %></strong><br>
+                                                        <small class="text-muted"><%= lh.GioHen %></small>
+                                                    </td>
+                                                    <td><%= lh.DanhSachDichVu || 'Chưa chọn dịch vụ' %></td>
+                                                    <td><%= lh.TenNhanVien || 'Chưa phân công' %></td>
+                                                    <td>
+                                                        <span class="badge bg-<%= lh.TrangThai === 'Đã xác nhận' ? 'success' : lh.TrangThai === 'Chờ xác nhận' ? 'warning' : 'secondary' %>">
+                                                            <%= lh.TrangThai %>
+                                                        </span>
+                                                    </td>
+                                                    <td><%= (lh.GhiChu || '').substring(0, 50) %><% if ((lh.GhiChu || '').length > 50) { %>...<% } %></td>
+                                                    <td>
+                                                        <a href="/lich-hen/<%= lh.MaLichHen %>" class="btn btn-sm btn-outline-primary">
+                                                            <i class="bi bi-eye"></i>
+                                                        </a>
+                                                    </td>
+                                                </tr>
+                                            <% }); %>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            <% } else { %>
+                                <div class="empty-state">
+                                    <i class="bi bi-calendar-x"></i>
+                                    <p>Chưa có lịch hẹn nào sắp tới</p>
+                                    <a href="/#dat-lich-tu-van" class="btn btn-primary">Đặt lịch tư vấn</a>
+                                </div>
+                            <% } %>
+
+                        <% } else if (tab === 'lich-su') { %>
+                            <!-- Lịch sử dịch vụ -->
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <h2 class="mb-0"><i class="bi bi-clock-history text-primary"></i> Lịch sử dịch vụ</h2>
+                                <a href="/hoa-don" class="btn btn-outline-primary">
+                                    <i class="bi bi-receipt"></i> Xem hóa đơn
+                                </a>
+                            </div>
+                            <% if (lichSuDichVu && lichSuDichVu.length > 0) { %>
+                                <div class="table-responsive">
+                                    <table class="table table-hover">
+                                        <thead class="table-primary">
+                                            <tr>
+                                                <th>Ngày giờ</th>
+                                                <th>Dịch vụ</th>
+                                                <th>Nhân viên</th>
+                                                <th>Tổng tiền</th>
+                                                <th>Trạng thái</th>
+                                                <th>Thao tác</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <% lichSuDichVu.forEach(function(lh) { %>
+                                                <tr>
+                                                    <td>
+                                                        <strong><%= new Date(lh.NgayHen).toLocaleDateString('vi-VN') %></strong><br>
+                                                        <small class="text-muted"><%= lh.GioHen %></small>
+                                                    </td>
+                                                    <td><%= lh.DanhSachDichVu || 'N/A' %></td>
+                                                    <td><%= lh.TenNhanVien || 'N/A' %></td>
+                                                    <td>
+                                                        <% if (lh.TongTienHoaDon) { %>
+                                                            <strong class="text-danger"><%= new Intl.NumberFormat('vi-VN', {style: 'currency', currency: 'VND'}).format(lh.TongTienHoaDon) %></strong>
+                                                        <% } else { %>
+                                                            <span class="text-muted">Chưa có hóa đơn</span>
+                                                        <% } %>
+                                                    </td>
+                                                    <td>
+                                                        <span class="badge bg-success">Hoàn thành</span>
+                                                    </td>
+                                                    <td>
+                                                        <div class="d-flex gap-1">
+                                                            <a href="/lich-hen/<%= lh.MaLichHen %>" class="btn btn-sm btn-outline-primary" title="Xem chi tiết">
+                                                                <i class="bi bi-eye"></i>
+                                                            </a>
+                                                            <% if (lh.MaHoaDon) { %>
+                                                                <a href="/hoa-don/<%= lh.MaHoaDon %>" class="btn btn-sm btn-outline-success" title="Xem hóa đơn">
+                                                                    <i class="bi bi-receipt"></i>
+                                                                </a>
+                                                            <% } %>
+                                                            <% if (lh.MaLichHen && lh.DanhSachDichVu) { %>
+                                                                <% const maDichVu = lh.DanhSachDichVu.split(',')[0]; %>
+                                                                <a href="/danh-gia/tao-dich-vu?maLichHen=<%= lh.MaLichHen %>&maDichVu=<%= maDichVu %>" 
+                                                                   class="btn btn-sm btn-outline-warning" title="Đánh giá">
+                                                                    <i class="bi bi-star"></i>
+                                                                </a>
+                                                            <% } %>
+                                                            <% if (lh.MaNhanVien) { %>
+                                                                <a href="/danh-gia/tao-stylist?maLichHen=<%= lh.MaLichHen %>&maNhanVien=<%= lh.MaNhanVien %>" 
+                                                                   class="btn btn-sm btn-outline-info" title="Đánh giá stylist">
+                                                                    <i class="bi bi-person-check"></i>
+                                                                </a>
+                                                            <% } %>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            <% }); %>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            <% } else { %>
+                                <div class="empty-state">
+                                    <i class="bi bi-clock-history"></i>
+                                    <p>Chưa có lịch sử dịch vụ nào</p>
+                                </div>
+                            <% } %>
+
+                        <% } else if (tab === 'don-hang') { %>
+                            <!-- Đơn hàng của tôi -->
+                            <h2 class="mb-4"><i class="bi bi-bag text-primary"></i> Đơn hàng của tôi</h2>
+                            <% if (donHangCuaToi && donHangCuaToi.length > 0) { %>
+                                <div class="table-responsive">
+                                    <table class="table table-hover">
+                                        <thead class="table-primary">
+                                            <tr>
+                                                <th>Mã đơn</th>
+                                                <th>Ngày đặt</th>
+                                                <th>Tổng tiền</th>
+                                                <th>Trạng thái</th>
+                                                <th>Thao tác</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <% donHangCuaToi.forEach(function(dh) { %>
+                                                <tr>
+                                                    <td><strong>#<%= dh.MaDonHang %></strong></td>
+                                                    <td><%= new Date(dh.NgayDat).toLocaleDateString('vi-VN') %></td>
+                                                    <td><strong class="text-danger"><%= new Intl.NumberFormat('vi-VN', {style: 'currency', currency: 'VND'}).format(dh.ThanhTien) %></strong></td>
+                                                    <td>
+                                                        <span class="badge bg-<%= dh.TrangThai === 'Đã hoàn thành' ? 'success' : dh.TrangThai === 'Đang xử lý' ? 'warning' : 'secondary' %>">
+                                                            <%= dh.TrangThai %>
+                                                        </span>
+                                                    </td>
+                                                    <td>
+                                                        <a href="/don-hang/<%= dh.MaDonHang %>" class="btn btn-sm btn-outline-primary">
+                                                            <i class="bi bi-eye"></i> Xem
+                                                        </a>
+                                                    </td>
+                                                </tr>
+                                            <% }); %>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            <% } else { %>
+                                <div class="empty-state">
+                                    <i class="bi bi-bag-x"></i>
+                                    <p>Chưa có đơn hàng nào</p>
+                                </div>
+                            <% } %>
+
+                        <% } else if (tab === 'diem-tich-luy') { %>
+                            <!-- Điểm tích lũy -->
+                            <h2 class="mb-4"><i class="bi bi-star-fill text-primary"></i> Điểm tích lũy</h2>
+                            
+                            <div class="stat-card mb-4" style="max-width: 400px; margin: 0 auto;">
+                                <div class="stat-value"><%= diemTichLuy || 0 %></div>
+                                <div class="stat-label">Điểm hiện tại</div>
+                            </div>
+                            
+                            <div class="text-center mb-4">
+                                <a href="/voucher" class="btn btn-primary btn-lg">
+                                    <i class="bi bi-ticket-perforated"></i> Đổi điểm thành voucher
+                                </a>
+                            </div>
+
+                            <h5 class="mb-3">Lịch sử tích lũy điểm</h5>
+                            <% if (lichSuTichLuy && lichSuTichLuy.length > 0) { %>
+                                <div class="table-responsive">
+                                    <table class="table table-hover">
+                                        <thead class="table-primary">
+                                            <tr>
+                                                <th>Ngày</th>
+                                                <th>Loại</th>
+                                                <th>Giá trị</th>
+                                                <th>Điểm tích lũy</th>
+                                                <th>Mã giao dịch</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <% lichSuTichLuy.forEach(function(ls) { %>
+                                                <tr>
+                                                    <td><%= new Date(ls.NgayGiaoDich).toLocaleDateString('vi-VN') %></td>
+                                                    <td>
+                                                        <span class="badge bg-<%= ls.Loai === 'Đơn hàng' ? 'primary' : 'info' %>">
+                                                            <%= ls.Loai %>
+                                                        </span>
+                                                    </td>
+                                                    <td><%= new Intl.NumberFormat('vi-VN', {style: 'currency', currency: 'VND'}).format(ls.GiaTri) %></td>
+                                                    <td><strong class="text-success">+<%= ls.DiemTichLuy || 0 %></strong></td>
+                                                    <td>#<%= ls.MaGiaoDich %></td>
+                                                </tr>
+                                            <% }); %>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            <% } else { %>
+                                <div class="empty-state">
+                                    <i class="bi bi-star"></i>
+                                    <p>Chưa có lịch sử tích lũy điểm</p>
+                                </div>
+                            <% } %>
+
+                        <% } else if (tab === 'danh-gia') { %>
+                            <!-- Đánh giá của tôi -->
+                            <h2 class="mb-4"><i class="bi bi-star text-primary"></i> Đánh giá của tôi</h2>
+                            <% if (danhGiaCuaToi && danhGiaCuaToi.length > 0) { %>
+                                <div class="row">
+                                    <% danhGiaCuaToi.forEach(function(dg) { %>
+                                        <div class="col-md-6 mb-3">
+                                            <div class="info-card">
+                                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                                    <div>
+                                                        <h6 class="mb-1"><%= dg.TenDichVu || (dg.MaNhanVien ? 'Stylist' : 'Dịch vụ') %></h6>
+                                                        <small class="text-muted"><%= new Date(dg.NgayDanhGia).toLocaleDateString('vi-VN') %></small>
+                                                    </div>
+                                                    <div>
+                                                        <% for (let i = 1; i <= 5; i++) { %>
+                                                            <i class="bi bi-star<%= i <= dg.SoSao ? '-fill' : '' %> text-warning"></i>
+                                                        <% } %>
+                                                    </div>
+                                                </div>
+                                                <p class="mb-3"><%= dg.NoiDung || 'Không có nội dung' %></p>
+                                                <div class="d-flex gap-2">
+                                                    <a href="/danh-gia/sua/<%= dg.MaDanhGia %>" class="btn btn-sm btn-outline-primary">
+                                                        <i class="bi bi-pencil"></i> Sửa
+                                                    </a>
+                                                    <form action="/danh-gia/xoa/<%= dg.MaDanhGia %>" method="POST" 
+                                                          onsubmit="return confirm('Bạn có chắc muốn xóa đánh giá này?');">
+                                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                            <i class="bi bi-trash"></i> Xóa
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    <% }); %>
+                                </div>
+                            <% } else { %>
+                                <div class="empty-state">
+                                    <i class="bi bi-star"></i>
+                                    <p>Chưa có đánh giá nào</p>
+                                    <a href="/tai-khoan-cua-toi?tab=lich-su" class="btn btn-primary mt-3">
+                                        <i class="bi bi-star"></i> Đánh giá dịch vụ đã sử dụng
+                                    </a>
+                                </div>
+                            <% } %>
+
+                        <% } else if (tab === 'cap-nhat') { %>
+                            <!-- Cập nhật thông tin -->
+                            <h2 class="mb-4"><i class="bi bi-person-gear text-primary"></i> Cập nhật thông tin cá nhân</h2>
+                            
+                            <form action="/tai-khoan-cua-toi/cap-nhat" method="POST">
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Họ và tên <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" name="hoTen" value="<%= thongTinKhachHang ? thongTinKhachHang.HoTen : nguoiDung.HoTen %>" required>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Email</label>
+                                        <input type="email" class="form-control" name="email" value="<%= thongTinKhachHang ? thongTinKhachHang.Email : nguoiDung.Email || '' %>">
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Số điện thoại</label>
+                                        <input type="tel" class="form-control" name="soDienThoai" value="<%= thongTinKhachHang ? thongTinKhachHang.SoDienThoai : nguoiDung.SoDienThoai || '' %>">
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Ngày sinh</label>
+                                        <input type="date" class="form-control" name="ngaySinh" value="<%= thongTinKhachHang && thongTinKhachHang.NgaySinh ? new Date(thongTinKhachHang.NgaySinh).toISOString().split('T')[0] : '' %>">
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Giới tính</label>
+                                        <select class="form-select" name="gioiTinh">
+                                            <option value="">Chọn giới tính</option>
+                                            <option value="Nam" <%= thongTinKhachHang && thongTinKhachHang.GioiTinh === 'Nam' ? 'selected' : '' %>>Nam</option>
+                                            <option value="Nữ" <%= thongTinKhachHang && thongTinKhachHang.GioiTinh === 'Nữ' ? 'selected' : '' %>>Nữ</option>
+                                            <option value="Khác" <%= thongTinKhachHang && thongTinKhachHang.GioiTinh === 'Khác' ? 'selected' : '' %>>Khác</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-12 mb-3">
+                                        <label class="form-label">Địa chỉ</label>
+                                        <textarea class="form-control" name="diaChi" rows="3"><%= thongTinKhachHang ? (thongTinKhachHang.DiaChi || '') : '' %></textarea>
+                                    </div>
+                                </div>
+                                <div class="d-flex gap-2">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="bi bi-check-circle"></i> Cập nhật thông tin
+                                    </button>
+                                    <a href="/tai-khoan-cua-toi" class="btn btn-outline-secondary">Hủy</a>
+                                </div>
+                            </form>
+
+                            <hr class="my-4">
+
+                            <h5 class="mb-3">Đổi mật khẩu</h5>
+                            <form action="/tai-khoan-cua-toi/doi-mat-khau" method="POST">
+                                <div class="row">
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label">Mật khẩu cũ <span class="text-danger">*</span></label>
+                                        <input type="password" class="form-control" name="matKhauCu" required>
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label">Mật khẩu mới <span class="text-danger">*</span></label>
+                                        <input type="password" class="form-control" name="matKhauMoi" required minlength="6">
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label">Xác nhận mật khẩu <span class="text-danger">*</span></label>
+                                        <input type="password" class="form-control" name="xacNhanMatKhau" required minlength="6">
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-warning">
+                                    <i class="bi bi-key"></i> Đổi mật khẩu
+                                </button>
+                            </form>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-light py-5 mt-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <h5 class="fw-bold mb-3">SALON TÓC</h5>
+                    <p>Thương hiệu salon tóc hàng đầu tại Việt Nam.</p>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <h5 class="fw-bold mb-3">Liên hệ</h5>
+                    <p><i class="bi bi-geo-alt"></i> 123 Đường ABC, Quận XYZ, TP.HCM</p>
+                    <p><i class="bi bi-telephone"></i> 0123 456 789</p>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <h5 class="fw-bold mb-3">Theo dõi chúng tôi</h5>
+                    <div class="d-flex gap-3">
+                        <a href="#" class="text-light fs-4"><i class="bi bi-facebook"></i></a>
+                        <a href="#" class="text-light fs-4"><i class="bi bi-instagram"></i></a>
+                    </div>
+                </div>
+            </div>
+            <hr class="my-4">
+            <div class="text-center">
+                <p class="mb-0">&copy; 2024 Salon Tóc. Tất cả quyền được bảo lưu.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,1 @@
+SELECT * FROM quan_ly_salon_toc.nguoidung;

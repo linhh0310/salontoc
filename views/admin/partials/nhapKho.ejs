@@ -1,0 +1,465 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="mb-0"><i class="bi bi-arrow-down-circle"></i> Quản lý nhập kho</h1>
+    <button class="btn btn-primary" onclick="openNhapKhoModal()">
+        <i class="bi bi-plus-circle"></i> Tạo phiếu nhập kho
+    </button>
+</div>
+
+<!-- Filter Form -->
+<form method="GET" action="/admin/api/nhap-kho" onsubmit="event.preventDefault(); loadNhapKhoFilter(this);" class="mb-4">
+    <div class="row g-3">
+        <div class="col-md-4">
+            <input type="date" name="ngayBatDau" class="form-control" value="<%= filters.ngayBatDau %>" placeholder="Từ ngày">
+        </div>
+        <div class="col-md-4">
+            <input type="date" name="ngayKetThuc" class="form-control" value="<%= filters.ngayKetThuc %>" placeholder="Đến ngày">
+        </div>
+        <div class="col-md-4">
+            <button type="submit" class="btn btn-primary">Lọc</button>
+            <button type="button" class="btn btn-secondary" onclick="resetNhapKhoFilter()">Reset</button>
+        </div>
+    </div>
+</form>
+
+<% if (phieuNhap && phieuNhap.length > 0) { %>
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead class="table-primary">
+                <tr>
+                    <th>Mã phiếu</th>
+                    <th>Ngày nhập</th>
+                    <th>Nhân viên</th>
+                    <th>Số sản phẩm</th>
+                    <th>Tổng tiền</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% phieuNhap.forEach(function(pn) { %>
+                    <tr>
+                        <td>#<%= pn.MaPhieuNhap %></td>
+                        <td><%= new Date(pn.NgayNhap).toLocaleString('vi-VN') %></td>
+                        <td><%= pn.TenNhanVien || '-' %></td>
+                        <td><span class="badge bg-info"><%= pn.SoSanPham || 0 %></span></td>
+                        <td><strong><%= new Intl.NumberFormat('vi-VN', {style: 'currency', currency: 'VND'}).format(pn.TongTienThucTe || pn.TongTien) %></strong></td>
+                        <td>
+                            <button class="btn btn-sm btn-info" onclick="viewNhapKhoDetail(<%= pn.MaPhieuNhap %>)" title="Xem chi tiết">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                            <button class="btn btn-sm btn-danger" onclick="deleteNhapKho(<%= pn.MaPhieuNhap %>)" title="Xóa">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                <% }); %>
+            </tbody>
+        </table>
+    </div>
+<% } else { %>
+    <div class="alert alert-info">
+        <i class="bi bi-info-circle"></i> Chưa có phiếu nhập kho nào.
+    </div>
+<% } %>
+
+<!-- Modal Tạo Phiếu Nhập Kho -->
+<div class="modal fade" id="nhapKhoModal" tabindex="-1" aria-labelledby="nhapKhoModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="nhapKhoModalLabel">
+                    <i class="bi bi-arrow-down-circle"></i> Tạo phiếu nhập kho
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="nhapKhoForm" onsubmit="event.preventDefault(); submitNhapKhoForm();">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Ghi chú</label>
+                        <textarea class="form-control" id="nhapKhoGhiChu" name="GhiChu" rows="2"></textarea>
+                    </div>
+                    
+                    <hr>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h6 class="mb-0">Chi tiết sản phẩm</h6>
+                        <button type="button" class="btn btn-sm btn-success" onclick="addNhapKhoChiTietRow()">
+                            <i class="bi bi-plus-circle"></i> Thêm sản phẩm
+                        </button>
+                    </div>
+                    
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Sản phẩm</th>
+                                    <th>Số lượng</th>
+                                    <th>Đơn giá</th>
+                                    <th>Thành tiền</th>
+                                    <th>Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody id="nhapKhoChiTietContainer">
+                                <!-- Sẽ được thêm động -->
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <th colspan="3" class="text-end">Tổng tiền:</th>
+                                    <th id="nhapKhoTongTien">0 ₫</th>
+                                    <th></th>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-circle"></i> Tạo phiếu nhập
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+// Load danh sách nhập kho
+async function loadNhapKhoFilter(form) {
+    const formData = new FormData(form);
+    const params = new URLSearchParams(formData);
+    fetch(`/admin/api/nhap-kho?${params}`)
+        .then(res => res.text())
+        .then(html => {
+            // Update chỉ phần nhập kho trong tab
+            const nhapKhoPane = document.getElementById('nhapKho-pane');
+            if (nhapKhoPane) {
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(html, 'text/html');
+                nhapKhoPane.innerHTML = doc.body.innerHTML;
+            }
+        })
+        .catch(err => {
+            showAlert('danger', 'Có lỗi xảy ra: ' + err.message);
+        });
+}
+
+function resetNhapKhoFilter() {
+    fetch('/admin/api/nhap-kho')
+        .then(res => res.text())
+        .then(html => {
+            const nhapKhoPane = document.getElementById('nhapKho-pane');
+            if (nhapKhoPane) {
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(html, 'text/html');
+                nhapKhoPane.innerHTML = doc.body.innerHTML;
+            }
+        })
+        .catch(err => {
+            showAlert('danger', 'Có lỗi xảy ra: ' + err.message);
+        });
+}
+
+// Mở modal tạo phiếu nhập kho
+async function openNhapKhoModal() {
+    const modal = new bootstrap.Modal(document.getElementById('nhapKhoModal'));
+    
+    // Reset form
+    document.getElementById('nhapKhoForm').reset();
+    document.getElementById('nhapKhoChiTietContainer').innerHTML = '';
+    document.getElementById('nhapKhoTongTien').textContent = '0 ₫';
+    
+    // Thêm dòng đầu tiên
+    addNhapKhoChiTietRow();
+    
+    modal.show();
+}
+
+// Thêm dòng chi tiết nhập kho
+function addNhapKhoChiTietRow() {
+    const container = document.getElementById('nhapKhoChiTietContainer');
+    const rowIndex = container.children.length;
+    
+    const row = document.createElement('tr');
+    row.className = 'nhap-kho-chi-tiet-row';
+    row.innerHTML = `
+        <td>
+            <select class="form-select form-select-sm san-pham-select" required>
+                <option value="">-- Chọn sản phẩm --</option>
+            </select>
+        </td>
+        <td>
+            <input type="number" class="form-control form-control-sm so-luong" placeholder="Số lượng" min="1" required>
+        </td>
+        <td>
+            <input type="number" class="form-control form-control-sm don-gia" placeholder="Đơn giá" min="0" step="1000" required>
+        </td>
+        <td>
+            <input type="text" class="form-control form-control-sm thanh-tien" placeholder="0" readonly>
+        </td>
+        <td>
+            <button type="button" class="btn btn-danger btn-sm" onclick="removeNhapKhoChiTietRow(this)">
+                <i class="bi bi-trash"></i>
+            </button>
+        </td>
+    `;
+    
+    container.appendChild(row);
+    
+    // Load danh sách sản phẩm vào select
+    loadSanPhamToSelectNhapKho(row.querySelector('.san-pham-select'));
+    
+    // Tính thành tiền tự động
+    row.querySelector('.so-luong').addEventListener('input', calculateNhapKhoThanhTien);
+    row.querySelector('.don-gia').addEventListener('input', calculateNhapKhoThanhTien);
+}
+
+// Load sản phẩm vào select (cho nhập kho)
+async function loadSanPhamToSelectNhapKho(selectElement) {
+    try {
+        console.log('Đang load danh sách sản phẩm...');
+        // Lấy danh sách sản phẩm từ API JSON
+        const response = await fetch('/admin/api/san-pham/list');
+        
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        
+        const data = await response.json();
+        console.log('Dữ liệu sản phẩm nhận được:', data);
+        
+        if (data.success && data.sanPham && Array.isArray(data.sanPham)) {
+            // Xóa option mặc định nếu đã có dữ liệu
+            if (data.sanPham.length > 0) {
+                selectElement.innerHTML = '<option value="">-- Chọn sản phẩm --</option>';
+            }
+            
+            data.sanPham.forEach(sp => {
+                const option = document.createElement('option');
+                option.value = sp.MaSanPham;
+                option.textContent = `${sp.TenSanPham} - ${new Intl.NumberFormat('vi-VN', {style: 'currency', currency: 'VND'}).format(sp.GiaBan || 0)}`;
+                option.setAttribute('data-gia-nhap', sp.GiaNhap || (sp.GiaBan * 0.7));
+                selectElement.appendChild(option);
+            });
+            
+            console.log(`Đã load ${data.sanPham.length} sản phẩm vào select`);
+            
+            // Tự động điền đơn giá khi chọn sản phẩm
+            selectElement.addEventListener('change', function() {
+                const selectedOption = this.options[this.selectedIndex];
+                if (selectedOption && selectedOption.value) {
+                    const giaNhap = parseFloat(selectedOption.getAttribute('data-gia-nhap') || 0);
+                    const row = this.closest('tr');
+                    const donGiaInput = row.querySelector('.don-gia');
+                    if (donGiaInput && !donGiaInput.value) {
+                        donGiaInput.value = Math.round(giaNhap / 1000) * 1000; // Làm tròn đến nghìn
+                        calculateNhapKhoThanhTien({ target: donGiaInput });
+                    }
+                }
+            });
+        } else {
+            console.error('Không thể load danh sách sản phẩm:', data.message || 'Dữ liệu không hợp lệ');
+            selectElement.innerHTML = '<option value="">-- Không có sản phẩm --</option>';
+        }
+    } catch (error) {
+        console.error('Lỗi load sản phẩm vào select:', error);
+        selectElement.innerHTML = '<option value="">-- Lỗi load sản phẩm --</option>';
+        showAlert('danger', 'Không thể load danh sách sản phẩm: ' + error.message);
+    }
+}
+
+// Xóa dòng chi tiết
+function removeNhapKhoChiTietRow(btn) {
+    btn.closest('.nhap-kho-chi-tiet-row').remove();
+    calculateNhapKhoTongTien();
+}
+
+// Tính thành tiền cho từng dòng
+function calculateNhapKhoThanhTien(event) {
+    const row = event.target.closest('tr');
+    const soLuong = parseFloat(row.querySelector('.so-luong').value) || 0;
+    const donGia = parseFloat(row.querySelector('.don-gia').value) || 0;
+    const thanhTien = soLuong * donGia;
+    row.querySelector('.thanh-tien').value = thanhTien.toLocaleString('vi-VN');
+    calculateNhapKhoTongTien();
+}
+
+// Tính tổng tiền
+function calculateNhapKhoTongTien() {
+    let tongTien = 0;
+    document.querySelectorAll('#nhapKhoChiTietContainer .thanh-tien').forEach(input => {
+        const value = input.value.replace(/\./g, '').replace(' ₫', '');
+        tongTien += parseFloat(value) || 0;
+    });
+    const tongTienEl = document.getElementById('nhapKhoTongTien');
+    if (tongTienEl) {
+        tongTienEl.textContent = tongTien.toLocaleString('vi-VN') + ' ₫';
+    }
+}
+
+// Submit form nhập kho
+async function submitNhapKhoForm() {
+    const chiTiet = [];
+    let isValid = true;
+    
+    document.querySelectorAll('#nhapKhoChiTietContainer .nhap-kho-chi-tiet-row').forEach(row => {
+        const maSanPham = row.querySelector('.san-pham-select').value;
+        const soLuong = row.querySelector('.so-luong').value;
+        const donGia = row.querySelector('.don-gia').value;
+        
+        if (maSanPham && soLuong && donGia) {
+            chiTiet.push({
+                MaSanPham: parseInt(maSanPham),
+                SoLuong: parseInt(soLuong),
+                DonGia: parseFloat(donGia),
+                ThanhTien: parseFloat(soLuong) * parseFloat(donGia)
+            });
+        } else {
+            isValid = false;
+        }
+    });
+    
+    if (!isValid || chiTiet.length === 0) {
+        showAlert('danger', 'Vui lòng nhập đầy đủ thông tin cho tất cả sản phẩm');
+        return;
+    }
+    
+    const data = {
+        MaNhanVien: null, // Có thể lấy từ session sau
+        GhiChu: document.getElementById('nhapKhoGhiChu').value,
+        ChiTiet: chiTiet
+    };
+    
+    try {
+        const response = await fetch('/admin/api/nhap-kho', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(data)
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            showAlert('success', result.message || 'Tạo phiếu nhập kho thành công!');
+            bootstrap.Modal.getInstance(document.getElementById('nhapKhoModal')).hide();
+            
+            // Reload danh sách nhập kho
+            if (document.getElementById('nhapKho-pane')) {
+                await loadNhapKhoFilter(document.querySelector('#nhapKho-pane form'));
+            }
+            
+            // Reload section để cập nhật số lượng tồn kho
+            const currentSection = window.history.state?.section || 'san-pham';
+            loadSection(currentSection);
+        } else {
+            showAlert('danger', result.message || 'Có lỗi xảy ra');
+        }
+    } catch (error) {
+        showAlert('danger', 'Có lỗi xảy ra: ' + error.message);
+    }
+}
+
+// Xem chi tiết phiếu nhập kho
+async function viewNhapKhoDetail(maPhieuNhap) {
+    try {
+        const response = await fetch(`/admin/api/nhap-kho/${maPhieuNhap}`);
+        const data = await response.json();
+        
+        if (data.success) {
+            const phieu = data.phieuNhap;
+            let html = `
+                <div class="modal-header">
+                    <h5 class="modal-title">Chi tiết phiếu nhập #${phieu.MaPhieuNhap}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p><strong>Ngày nhập:</strong> ${new Date(phieu.NgayNhap).toLocaleString('vi-VN')}</p>
+                    <p><strong>Nhân viên:</strong> ${phieu.TenNhanVien || '-'}</p>
+                    <p><strong>Tổng tiền:</strong> ${new Intl.NumberFormat('vi-VN', {style: 'currency', currency: 'VND'}).format(phieu.TongTien)}</p>
+                    ${phieu.GhiChu ? `<p><strong>Ghi chú:</strong> ${phieu.GhiChu}</p>` : ''}
+                    <hr>
+                    <h6>Chi tiết sản phẩm:</h6>
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Sản phẩm</th>
+                                <th>Số lượng</th>
+                                <th>Đơn giá</th>
+                                <th>Thành tiền</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+            
+            phieu.ChiTiet.forEach(ct => {
+                html += `
+                    <tr>
+                        <td>${ct.TenSanPham}</td>
+                        <td>${ct.SoLuong} ${ct.DonViTinh || ''}</td>
+                        <td>${new Intl.NumberFormat('vi-VN', {style: 'currency', currency: 'VND'}).format(ct.DonGia)}</td>
+                        <td>${new Intl.NumberFormat('vi-VN', {style: 'currency', currency: 'VND'}).format(ct.ThanhTien)}</td>
+                    </tr>
+                `;
+            });
+            
+            html += `
+                        </tbody>
+                    </table>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                </div>
+            `;
+            
+            // Tạo modal động
+            const modalDiv = document.createElement('div');
+            modalDiv.className = 'modal fade';
+            modalDiv.id = 'nhapKhoDetailModal';
+            modalDiv.innerHTML = `<div class="modal-dialog modal-lg"><div class="modal-content">${html}</div></div>`;
+            document.body.appendChild(modalDiv);
+            
+            const modal = new bootstrap.Modal(modalDiv);
+            modal.show();
+            
+            modalDiv.addEventListener('hidden.bs.modal', () => {
+                modalDiv.remove();
+            });
+        } else {
+            showAlert('danger', data.message || 'Không thể tải chi tiết');
+        }
+    } catch (error) {
+        showAlert('danger', 'Có lỗi xảy ra: ' + error.message);
+    }
+}
+
+// Xóa phiếu nhập kho
+async function deleteNhapKho(maPhieuNhap) {
+    if (!confirm('Bạn có chắc chắn muốn xóa phiếu nhập này? Số lượng tồn kho sẽ bị trừ lại.')) return;
+    
+    try {
+        const response = await fetch(`/admin/api/nhap-kho/${maPhieuNhap}`, {
+            method: 'DELETE'
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            showAlert('success', 'Xóa phiếu nhập kho thành công!');
+            
+            // Reload danh sách nhập kho
+            if (document.getElementById('nhapKho-pane')) {
+                await loadNhapKhoFilter(document.querySelector('#nhapKho-pane form'));
+            }
+            
+            // Reload section để cập nhật số lượng tồn kho
+            const currentSection = window.history.state?.section || 'san-pham';
+            loadSection(currentSection);
+        } else {
+            showAlert('danger', result.message || 'Có lỗi xảy ra');
+        }
+    } catch (error) {
+        showAlert('danger', 'Có lỗi xảy ra: ' + error.message);
+    }
+}
+</script>
+

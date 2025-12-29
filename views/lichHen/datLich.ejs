@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="/css/style.css?v=2.0">
+    <style>
+        .floating-social-icons {
+            position: fixed !important;
+            right: 20px !important;
+            top: 50% !important;
+            transform: translateY(-50%) !important;
+            z-index: 1000 !important;
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 15px !important;
+        }
+        .floating-social-icons .social-icon {
+            width: 50px !important;
+            height: 50px !important;
+            border-radius: 50% !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            color: white !important;
+            font-size: 20px !important;
+            text-decoration: none !important;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2) !important;
+            transition: transform 0.3s !important;
+        }
+        .floating-social-icons .social-icon:hover {
+            transform: scale(1.1) !important;
+        }
+        .floating-social-icons .social-icon.zalo {
+            background-color: #0068FF !important;
+        }
+        .floating-social-icons .social-icon.phone {
+            background-color: #34C759 !important;
+        }
+        .floating-social-icons .social-icon.messenger {
+            background-color: #0084FF !important;
+        }
+        .floating-social-icons .social-icon.email {
+            background-color: #6C757D !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Banner -->
+    <div class="top-banner bg-light py-2">
+        <div class="container text-center">
+            <small class="text-muted">THƯƠNG HIỆU SALON TÓC HÀNG ĐẦU TẠI VIỆT NAM</small>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="/">
+                <i class="bi bi-scissors text-primary"></i> <span class="fs-3">SALON TÓC</span>
+                <small class="d-block text-muted small">SINCE 2024</small>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav mx-auto">
+                    <li class="nav-item">
+                        <a class="nav-link fw-semibold" href="/">TRANG CHỦ</a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link fw-semibold dropdown-toggle" href="#" id="dichVuDropdown" role="button" data-bs-toggle="dropdown">
+                            DỊCH VỤ <i class="bi bi-chevron-down small"></i>
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="/dich-vu">Tất cả dịch vụ</a></li>
+                            <% if (danhMucDichVu && danhMucDichVu.length > 0) { %>
+                                <% danhMucDichVu.forEach(function(dm) { %>
+                                    <li><a class="dropdown-item" href="/dich-vu?maDanhMuc=<%= dm.MaDanhMuc %>"><%= dm.TenDanhMuc %></a></li>
+                                <% }); %>
+                            <% } %>
+                        </ul>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link fw-semibold dropdown-toggle" href="#" id="sanPhamDropdown" role="button" data-bs-toggle="dropdown">
+                            SẢN PHẨM <i class="bi bi-chevron-down small"></i>
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="/san-pham">Tất cả sản phẩm</a></li>
+                            <% if (danhMucSanPham && danhMucSanPham.length > 0) { %>
+                                <% danhMucSanPham.forEach(function(dm) { %>
+                                    <li><a class="dropdown-item" href="/san-pham?maDanhMuc=<%= dm.MaDanhMuc %>"><%= dm.TenDanhMuc %></a></li>
+                                <% }); %>
+                            <% } %>
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link fw-semibold" href="/stylist">STYLIST</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link fw-semibold" href="#lien-he">LIÊN HỆ</a>
+                    </li>
+                </ul>
+                <div class="d-flex align-items-center gap-3">
+                    <a href="#" class="text-dark"><i class="bi bi-search fs-5"></i></a>
+                    <% if (nguoiDung) { %>
+                        <div class="dropdown">
+                            <a href="#" class="text-dark position-relative dropdown-toggle" role="button" data-bs-toggle="dropdown" id="notificationDropdown" aria-expanded="false">
+                                <i class="bi bi-bell fs-5"></i>
+                                <% if (soLuongThongBaoChuaDoc > 0) { %>
+                                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="notification-badge"><%= soLuongThongBaoChuaDoc %></span>
+                                <% } else { %>
+                                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="notification-badge" style="display: none;">0</span>
+                                <% } %>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end notification-dropdown" style="width: 350px; max-height: 400px; overflow-y: auto;">
+                                <li>
+                                    <h6 class="dropdown-header d-flex justify-content-between align-items-center">
+                                        <span><i class="bi bi-bell"></i> Thông báo</span>
+                                        <a href="/thong-bao" class="text-primary small text-decoration-none">Xem tất cả</a>
+                                    </h6>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <div id="notification-list" class="px-2 py-2">
+                                        <div class="text-center py-3">
+                                            <div class="spinner-border spinner-border-sm text-primary" role="status">
+                                                <span class="visually-hidden">Loading...</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                    <% } %>
+                    <a href="<%= nguoiDung ? '/gio-hang' : '/dang-nhap' %>" class="text-dark position-relative">
+                        <i class="bi bi-cart3 fs-5"></i>
+                        <% if (nguoiDung) { %>
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="cart-badge">0</span>
+                        <% } %>
+                    </a>
+                    <% if (nguoiDung) { %>
+                        <div class="dropdown">
+                            <a class="text-dark text-decoration-none dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                <i class="bi bi-person-circle fs-4"></i> <%= nguoiDung.HoTen %>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <% if (nguoiDung.VaiTro === 'Admin') { %>
+                                    <li><a class="dropdown-item" href="/admin/dashboard">Dashboard Admin</a></li>
+                                <% } else if (nguoiDung.VaiTro === 'NhanVien') { %>
+                                    <li><a class="dropdown-item" href="/nhan-vien/dashboard">Dashboard Nhân viên</a></li>
+                                <% } else { %>
+                                    <li><a class="dropdown-item" href="/tai-khoan-cua-toi">Tài khoản của tôi</a></li>
+                                <% } %>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="/dang-xuat">Đăng xuất</a></li>
+                            </ul>
+                        </div>
+                    <% } else { %>
+                        <a href="/dang-nhap" class="btn btn-outline-primary">Đăng nhập</a>
+                        <a href="/dang-ky" class="btn btn-primary">Đăng ký</a>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    <% if (flash && flash.error && flash.error.length > 0) { %>
+        <% flash.error.forEach(function(error) { %>
+            <div class="alert alert-danger alert-dismissible fade show m-3" role="alert">
+                <i class="bi bi-exclamation-triangle"></i> <%= error %>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        <% }); %>
+    <% } %>
+    <% if (flash && flash.success && flash.success.length > 0) { %>
+        <% flash.success.forEach(function(success) { %>
+            <div class="alert alert-success alert-dismissible fade show m-3" role="alert">
+                <i class="bi bi-check-circle"></i> <%= success %>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        <% }); %>
+    <% } %>
+
+    <!-- Breadcrumb -->
+    <div class="container mt-3">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/">Trang chủ</a></li>
+                <li class="breadcrumb-item"><a href="/">Trang chủ</a></li>
+                <li class="breadcrumb-item active">Đặt lịch hẹn</li>
+            </ol>
+        </nav>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-primary text-white">
+                        <h4 class="mb-0"><i class="bi bi-calendar-check"></i> Đặt lịch hẹn</h4>
+                    </div>
+                    <div class="card-body p-4">
+                        <form action="/lich-hen/dat-lich" method="POST">
+                            <!-- Chọn dịch vụ -->
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">Chọn dịch vụ <span class="text-danger">*</span></label>
+                                <% if (dichVu && dichVu.length > 0) { %>
+                                    <div class="row g-3">
+                                        <% dichVu.forEach(function(dv) { %>
+                                            <div class="col-md-6">
+                                                <div class="form-check border rounded p-3">
+                                                    <input class="form-check-input" type="checkbox" name="MaDichVu" value="<%= dv.MaDichVu %>" id="dv<%= dv.MaDichVu %>">
+                                                    <label class="form-check-label w-100" for="dv<%= dv.MaDichVu %>">
+                                                        <strong><%= dv.TenDichVu %></strong>
+                                                        <div class="text-muted small">
+                                                            <span class="text-danger fw-bold"><%= new Intl.NumberFormat('vi-VN', {style: 'currency', currency: 'VND'}).format(dv.GiaTien) %></span>
+                                                            <% if (dv.ThoiGianThucHien) { %>
+                                                                <span class="ms-2"><i class="bi bi-clock"></i> <%= dv.ThoiGianThucHien %> phút</span>
+                                                            <% } %>
+                                                        </div>
+                                                        <% if (dv.MoTa) { %>
+                                                            <p class="small mb-0 mt-1"><%= dv.MoTa.substring(0, 100) %><% if (dv.MoTa.length > 100) { %>...<% } %></p>
+                                                        <% } %>
+                                                    </label>
+                                                </div>
+                                            </div>
+                                        <% }); %>
+                                    </div>
+                                <% } else { %>
+                                    <p class="text-muted">Chưa có dịch vụ nào</p>
+                                <% } %>
+                            </div>
+
+                            <!-- Chọn stylist -->
+                            <div class="mb-4">
+                                <label for="MaNhanVien" class="form-label fw-bold">Chọn stylist (tùy chọn)</label>
+                                <select class="form-select" id="MaNhanVien" name="MaNhanVien">
+                                    <option value="">-- Không chọn --</option>
+                                    <% if (nhanVien && nhanVien.length > 0) { %>
+                                        <% nhanVien.forEach(function(nv) { %>
+                                            <option value="<%= nv.MaNhanVien %>"><%= nv.HoTen %> - <%= nv.SoDienThoai %></option>
+                                        <% }); %>
+                                    <% } %>
+                                </select>
+                            </div>
+
+                            <!-- Ngày hẹn -->
+                            <div class="mb-4">
+                                <label for="NgayHen" class="form-label fw-bold">Ngày hẹn <span class="text-danger">*</span></label>
+                                <input type="date" class="form-control" id="NgayHen" name="NgayHen" required min="<%= new Date().toISOString().split('T')[0] %>">
+                            </div>
+
+                            <!-- Giờ hẹn -->
+                            <div class="mb-4">
+                                <label for="GioHen" class="form-label fw-bold">Giờ hẹn <span class="text-danger">*</span></label>
+                                <input type="time" class="form-control" id="GioHen" name="GioHen" required>
+                            </div>
+
+                            <!-- Ghi chú -->
+                            <div class="mb-4">
+                                <label for="GhiChu" class="form-label fw-bold">Ghi chú</label>
+                                <textarea class="form-control" id="GhiChu" name="GhiChu" rows="3" placeholder="Nhập ghi chú nếu có..."></textarea>
+                            </div>
+
+                            <!-- Submit -->
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    <i class="bi bi-check-circle"></i> Đặt lịch ngay
+                                </button>
+                                <a href="/" class="btn btn-outline-secondary">Hủy</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Social Icons -->
+    <div class="floating-social-icons">
+        <a href="#" class="social-icon zalo" title="Zalo">
+            <i class="bi bi-chat-dots-fill"></i>
+        </a>
+        <a href="tel:0123456789" class="social-icon phone" title="Gọi điện">
+            <i class="bi bi-telephone-fill"></i>
+        </a>
+        <a href="#" class="social-icon messenger" title="Messenger">
+            <i class="bi bi-messenger"></i>
+        </a>
+        <a href="mailto:contact@salon.com" class="social-icon email" title="Email">
+            <i class="bi bi-envelope-fill"></i>
+        </a>
+    </div>
+
+    <!-- Floating Social Icons -->
+    <div class="floating-social-icons">
+        <a href="#" class="social-icon zalo" title="Zalo">
+            <i class="bi bi-chat-dots-fill"></i>
+        </a>
+        <a href="tel:0123456789" class="social-icon phone" title="Gọi điện">
+            <i class="bi bi-telephone-fill"></i>
+        </a>
+        <a href="#" class="social-icon messenger" title="Messenger">
+            <i class="bi bi-messenger"></i>
+        </a>
+        <a href="mailto:contact@salon.com" class="social-icon email" title="Email">
+            <i class="bi bi-envelope-fill"></i>
+        </a>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-light py-5 mt-5" id="lien-he">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <h5 class="fw-bold mb-3">SALON TÓC</h5>
+                    <p>Thương hiệu salon tóc hàng đầu tại Việt Nam.</p>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <h5 class="fw-bold mb-3">Liên hệ</h5>
+                    <p><i class="bi bi-telephone"></i> 0123 456 789</p>
+                    <p><i class="bi bi-envelope"></i> contact@salon.com</p>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <h5 class="fw-bold mb-3">Theo dõi chúng tôi</h5>
+                    <div class="d-flex gap-3">
+                        <a href="#" class="text-light fs-4"><i class="bi bi-facebook"></i></a>
+                        <a href="#" class="text-light fs-4"><i class="bi bi-instagram"></i></a>
+                        <a href="#" class="text-light fs-4"><i class="bi bi-youtube"></i></a>
+                    </div>
+                </div>
+            </div>
+            <hr class="my-4">
+            <div class="text-center">
+                <p class="mb-0">&copy; 2024 Salon Tóc. Tất cả quyền được bảo lưu.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/main.js"></script>
+</body>
+</html>
+

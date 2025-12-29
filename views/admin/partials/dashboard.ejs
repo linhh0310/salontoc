@@ -1,0 +1,500 @@
+<h1 class="mb-4"><i class="bi bi-speedometer2"></i> Dashboard Admin</h1>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="card border-0 shadow-sm h-100 admin-stat-card bg-primary">
+            <div class="card-body text-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-white-50 mb-2">Tổng khách hàng</h6>
+                        <h2 class="mb-0"><%= thongKe.tongKhachHang || 0 %></h2>
+                        <small class="text-white-50">+<%= thongKe.khachHangMoiThang || 0 %> tháng này</small>
+                    </div>
+                    <i class="bi bi-people-fill" style="font-size: 3rem; opacity: 0.3;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card border-0 shadow-sm h-100 admin-stat-card bg-success">
+            <div class="card-body text-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-white-50 mb-2">Tổng nhân viên</h6>
+                        <h2 class="mb-0"><%= thongKe.tongNhanVien || 0 %></h2>
+                        <small class="text-white-50">Đang làm việc</small>
+                    </div>
+                    <i class="bi bi-person-badge" style="font-size: 3rem; opacity: 0.3;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card border-0 shadow-sm h-100 admin-stat-card bg-warning">
+            <div class="card-body text-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-white-50 mb-2">Tổng đơn hàng</h6>
+                        <h2 class="mb-0"><%= thongKe.tongDonHang || 0 %></h2>
+                        <small class="text-white-50"><%= thongKe.donHangChoXuLy || 0 %> chờ xử lý</small>
+                    </div>
+                    <i class="bi bi-receipt" style="font-size: 3rem; opacity: 0.3;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card border-0 shadow-sm h-100 admin-stat-card bg-info">
+            <div class="card-body text-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-white-50 mb-2">Doanh thu ngày hôm nay</h6>
+                        <h4 class="mb-0"><%= new Intl.NumberFormat('vi-VN', {style: 'currency', currency: 'VND', maximumFractionDigits: 0}).format(thongKe.doanhThuHomNay || 0) %></h4>
+                    </div>
+                    <i class="bi bi-currency-exchange" style="font-size: 3rem; opacity: 0.3;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts and Statistics Row -->
+<div class="row mb-4">
+    <!-- Doanh thu 1 tháng -->
+    <div class="col-md-8 mb-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-graph-up"></i> Doanh thu 1 tháng</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="doanhThuChart" height="100"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Top sản phẩm bán chạy -->
+    <div class="col-md-4 mb-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-trophy"></i> Top sản phẩm bán chạy</h5>
+            </div>
+            <div class="card-body">
+                <% if (topSanPham && topSanPham.length > 0) { %>
+                    <div class="list-group list-group-flush">
+                        <% topSanPham.forEach(function(sp, index) { %>
+                            <div class="list-group-item px-0 border-0">
+                                <div class="d-flex align-items-center">
+                                    <span class="badge bg-primary me-2"><%= index + 1 %></span>
+                                    <% if (sp.HinhAnh) { %>
+                                        <img src="<%= sp.HinhAnh %>" alt="<%= sp.TenSanPham %>" class="rounded me-2" style="width: 40px; height: 40px; object-fit: cover;">
+                                    <% } %>
+                                    <div class="flex-grow-1">
+                                        <div class="fw-bold"><%= sp.TenSanPham %></div>
+                                        <small class="text-muted">
+                                            <%= sp.tongSoLuong || 0 %> sản phẩm - 
+                                            <%= new Intl.NumberFormat('vi-VN', {style: 'currency', currency: 'VND', maximumFractionDigits: 0}).format(sp.tongDoanhThu || 0) %>
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                        <% }); %>
+                    </div>
+                <% } else { %>
+                    <p class="text-muted text-center">Chưa có dữ liệu</p>
+                <% } %>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Second Row: Top dịch vụ và Đơn hàng gần đây -->
+<div class="row mb-4">
+    <!-- Top dịch vụ bán chạy -->
+    <div class="col-md-4 mb-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-star-fill text-warning"></i> Top dịch vụ bán chạy</h5>
+            </div>
+            <div class="card-body">
+                <% if (topDichVu && topDichVu.length > 0) { %>
+                    <div class="list-group list-group-flush">
+                        <% topDichVu.forEach(function(dv, index) { %>
+                            <div class="list-group-item px-0 border-0 mb-2 pb-2" style="<%= index < topDichVu.length - 1 ? 'border-bottom: 1px solid #e9ecef !important;' : '' %>">
+                                <div class="d-flex align-items-center">
+                                    <div class="me-3">
+                                        <% if (index === 0) { %>
+                                            <span class="badge bg-warning text-dark" style="font-size: 1rem; padding: 0.5rem 0.75rem;">
+                                                <i class="bi bi-trophy-fill"></i> <%= index + 1 %>
+                                            </span>
+                                        <% } else if (index === 1) { %>
+                                            <span class="badge bg-secondary" style="font-size: 1rem; padding: 0.5rem 0.75rem;">
+                                                <i class="bi bi-award-fill"></i> <%= index + 1 %>
+                                            </span>
+                                        <% } else if (index === 2) { %>
+                                            <span class="badge bg-danger" style="font-size: 1rem; padding: 0.5rem 0.75rem;">
+                                                <i class="bi bi-award"></i> <%= index + 1 %>
+                                            </span>
+                                        <% } else { %>
+                                            <span class="badge bg-success" style="font-size: 0.9rem; padding: 0.4rem 0.6rem;">
+                                                <%= index + 1 %>
+                                            </span>
+                                        <% } %>
+                                    </div>
+                                    <% if (dv.HinhAnh) { %>
+                                        <img src="<%= dv.HinhAnh %>" alt="<%= dv.TenDichVu %>" class="rounded me-3" style="width: 50px; height: 50px; object-fit: cover; border: 2px solid #e9ecef;">
+                                    <% } else { %>
+                                        <div class="rounded me-3 d-flex align-items-center justify-content-center bg-light" style="width: 50px; height: 50px; border: 2px solid #e9ecef;">
+                                            <i class="bi bi-scissors text-muted" style="font-size: 1.5rem;"></i>
+                                        </div>
+                                    <% } %>
+                                    <div class="flex-grow-1">
+                                        <div class="fw-bold mb-1" style="font-size: 0.95rem;"><%= dv.TenDichVu %></div>
+                                        <div class="d-flex align-items-center flex-wrap gap-2">
+                                            <small class="text-muted">
+                                                <i class="bi bi-check-circle-fill text-success"></i> 
+                                                <strong><%= dv.soLanSuDung || 0 %></strong> lần sử dụng
+                                            </small>
+                                        </div>
+                                        <small class="text-primary fw-bold">
+                                            <i class="bi bi-currency-exchange"></i> 
+                                            <%= new Intl.NumberFormat('vi-VN', {style: 'currency', currency: 'VND', maximumFractionDigits: 0}).format(dv.tongDoanhThu || 0) %>
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                        <% }); %>
+                    </div>
+                <% } else { %>
+                    <div class="text-center py-4">
+                        <i class="bi bi-inbox" style="font-size: 3rem; color: #dee2e6;"></i>
+                        <p class="text-muted mt-3 mb-0">Chưa có dữ liệu dịch vụ</p>
+                    </div>
+                <% } %>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Đơn hàng gần đây -->
+    <div class="col-md-8 mb-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-clock-history"></i> Đơn hàng gần đây</h5>
+                <a href="javascript:void(0)" onclick="loadSection('quan-ly-hoa-don')" class="btn btn-sm btn-outline-primary">Xem tất cả</a>
+            </div>
+            <div class="card-body">
+                <% if (donHangGanDay && donHangGanDay.length > 0) { %>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Mã đơn</th>
+                                    <th>Khách hàng</th>
+                                    <th>Ngày đặt</th>
+                                    <th>Tổng tiền</th>
+                                    <th>Trạng thái</th>
+                                    <th>Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% donHangGanDay.forEach(function(dh) { %>
+                                    <tr>
+                                        <td>#<%= dh.MaDonHang %></td>
+                                        <td><%= dh.TenKhachHang || 'N/A' %></td>
+                                        <td><%= new Date(dh.NgayDat).toLocaleDateString('vi-VN') %></td>
+                                        <td><%= new Intl.NumberFormat('vi-VN', {style: 'currency', currency: 'VND'}).format(dh.ThanhTien) %></td>
+                                        <td>
+                                            <% if (dh.TrangThai === 'Chờ xử lý') { %>
+                                                <span class="badge bg-warning"><%= dh.TrangThai %></span>
+                                            <% } else if (dh.TrangThai === 'Hoàn thành') { %>
+                                                <span class="badge bg-success"><%= dh.TrangThai %></span>
+                                            <% } else { %>
+                                                <span class="badge bg-secondary"><%= dh.TrangThai %></span>
+                                            <% } %>
+                                        </td>
+                                        <td>
+                                            <button class="btn btn-sm btn-primary" onclick="loadSection('quan-ly-hoa-don'); setTimeout(() => { if(typeof viewDonHangDetail === 'function') viewDonHangDetail(<%= dh.MaDonHang %>); }, 500);">
+                                                <i class="bi bi-eye"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                <% }); %>
+                            </tbody>
+                        </table>
+                    </div>
+                <% } else { %>
+                    <p class="text-muted text-center">Chưa có đơn hàng nào</p>
+                <% } %>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Lịch hẹn -->
+<div class="row mb-4">
+    <!-- Lịch hẹn hôm nay -->
+    <div class="col-md-6 mb-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-calendar-day"></i> Lịch hẹn hôm nay</h5>
+                <span class="badge bg-primary"><%= lichHenHomNay && lichHenHomNay.length ? lichHenHomNay.length : 0 %></span>
+            </div>
+            <div class="card-body">
+                <% if (lichHenHomNay && lichHenHomNay.length > 0) { %>
+                    <div class="list-group list-group-flush">
+                        <% lichHenHomNay.forEach(function(lh) { %>
+                            <div class="list-group-item px-0 border-0 border-bottom">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div class="flex-grow-1">
+                                        <div class="fw-bold"><%= lh.TenKhachHang || 'N/A' %></div>
+                                        <small class="text-muted">
+                                            <i class="bi bi-clock"></i> <%= lh.GioHen || '' %><br>
+                                            <i class="bi bi-person"></i> <%= lh.TenNhanVien || 'Chưa phân công' %>
+                                        </small>
+                                    </div>
+                                    <div class="text-end">
+                                        <span class="badge bg-warning mb-2"><%= lh.TrangThai %></span><br>
+                                        <button class="btn btn-sm btn-primary" onclick="viewLichHenFromDashboard(<%= lh.MaLichHen %>)">
+                                            <i class="bi bi-eye"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        <% }); %>
+                    </div>
+                <% } else { %>
+                    <p class="text-muted text-center">Không có lịch hẹn nào hôm nay</p>
+                <% } %>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Lịch hẹn sắp tới -->
+    <div class="col-md-6 mb-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-calendar-week"></i> Lịch hẹn sắp tới (7 ngày)</h5>
+                <a href="javascript:void(0)" onclick="loadSection('lich-hen')" class="btn btn-sm btn-outline-primary">Xem tất cả</a>
+            </div>
+            <div class="card-body">
+                <% if (lichHenSapToi && lichHenSapToi.length > 0) { %>
+                    <div class="list-group list-group-flush">
+                        <% lichHenSapToi.slice(0, 5).forEach(function(lh) { %>
+                            <div class="list-group-item px-0 border-0 border-bottom">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div class="flex-grow-1">
+                                        <div class="fw-bold"><%= lh.TenKhachHang || 'N/A' %></div>
+                                        <small class="text-muted">
+                                            <i class="bi bi-calendar"></i> <%= new Date(lh.NgayHen).toLocaleDateString('vi-VN') %><br>
+                                            <i class="bi bi-clock"></i> <%= lh.GioHen || '' %> - 
+                                            <i class="bi bi-person"></i> <%= lh.TenNhanVien || 'Chưa phân công' %>
+                                        </small>
+                                    </div>
+                                    <div class="text-end">
+                                        <span class="badge bg-info mb-2"><%= lh.TrangThai %></span><br>
+                                        <button class="btn btn-sm btn-primary" onclick="viewLichHenFromDashboard(<%= lh.MaLichHen %>)">
+                                            <i class="bi bi-eye"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        <% }); %>
+                    </div>
+                <% } else { %>
+                    <p class="text-muted text-center">Không có lịch hẹn sắp tới</p>
+                <% } %>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+// Vẽ biểu đồ doanh thu 1 tháng
+(function() {
+    // Hàm vẽ biểu đồ
+    function veBieuDoDoanhThu() {
+        const ctx = document.getElementById('doanhThuChart');
+        if (!ctx) {
+            console.warn('Không tìm thấy canvas doanhThuChart');
+            return;
+        }
+        
+        // Kiểm tra Chart.js đã load chưa
+        if (typeof Chart === 'undefined') {
+            console.warn('Chart.js chưa được load, đợi thêm...');
+            setTimeout(veBieuDoDoanhThu, 100);
+            return;
+        }
+        
+        // Xóa biểu đồ cũ nếu có
+        if (window.doanhThuChartInstance) {
+            window.doanhThuChartInstance.destroy();
+        }
+        
+        const doanhThuData = <%- JSON.stringify(doanhThu1Thang || []) %>;
+        
+        if (!doanhThuData || doanhThuData.length === 0) {
+            console.warn('Không có dữ liệu doanh thu');
+            ctx.parentElement.innerHTML = '<p class="text-muted text-center py-4">Chưa có dữ liệu doanh thu</p>';
+            return;
+        }
+        
+        // Đảm bảo có đủ 30 ngày
+        if (doanhThuData.length !== 30) {
+            console.warn('Dữ liệu không đủ 30 ngày, số lượng:', doanhThuData.length);
+        }
+        
+        // Sắp xếp dữ liệu theo ngày để đảm bảo thứ tự đúng
+        const sortedData = [...doanhThuData].sort((a, b) => {
+            const dateA = new Date(a.ngay);
+            const dateB = new Date(b.ngay);
+            return dateA - dateB;
+        });
+        
+        // Đảm bảo có đủ 30 phần tử
+        while (sortedData.length < 30) {
+            const lastDate = sortedData.length > 0 ? new Date(sortedData[sortedData.length - 1].ngay) : new Date();
+            const nextDate = new Date(lastDate);
+            nextDate.setDate(nextDate.getDate() + 1);
+            sortedData.push({
+                ngay: nextDate.toISOString().split('T')[0],
+                tongDoanhThu: 0
+            });
+        }
+        
+        // Lấy 30 ngày
+        const finalData = sortedData.slice(0, 30);
+        
+        const labels = finalData.map(item => {
+            try {
+                const date = new Date(item.ngay);
+                if (isNaN(date.getTime())) {
+                    console.warn('Ngày không hợp lệ:', item.ngay);
+                    return 'N/A';
+                }
+                return date.toLocaleDateString('vi-VN', { day: 'numeric', month: 'short' });
+            } catch (e) {
+                console.error('Lỗi format ngày:', e, item.ngay);
+                return 'N/A';
+            }
+        });
+        
+        const data = finalData.map(item => {
+            const value = parseFloat(item.tongDoanhThu) || 0;
+            return value;
+        });
+        
+        console.log('Dữ liệu doanh thu 1 tháng (đã sắp xếp):', finalData);
+        console.log('Labels (30 ngày):', labels);
+        console.log('Data (30 giá trị):', data);
+        console.log('Số lượng labels:', labels.length, 'Số lượng data:', data.length);
+        
+        window.doanhThuChartInstance = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Doanh thu (VNĐ)',
+                    data: data,
+                    backgroundColor: 'rgba(54, 162, 235, 0.8)',
+                    borderColor: 'rgba(54, 162, 235, 1)',
+                    borderWidth: 2,
+                    borderRadius: 6,
+                    borderSkipped: false
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                        padding: 12,
+                        titleFont: {
+                            size: 14,
+                            weight: 'bold'
+                        },
+                        bodyFont: {
+                            size: 13
+                        },
+                        callbacks: {
+                            label: function(context) {
+                                return 'Doanh thu: ' + new Intl.NumberFormat('vi-VN', {
+                                    style: 'currency',
+                                    currency: 'VND',
+                                    maximumFractionDigits: 0
+                                }).format(context.parsed.y);
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.05)'
+                        },
+                        ticks: {
+                            callback: function(value) {
+                                // Format với đơn vị VNĐ
+                                return new Intl.NumberFormat('vi-VN', {
+                                    style: 'currency',
+                                    currency: 'VND',
+                                    maximumFractionDigits: 0,
+                                    notation: 'compact',
+                                    compactDisplay: 'short'
+                                }).format(value);
+                            },
+                            font: {
+                                size: 10
+                            }
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        },
+                        ticks: {
+                            font: {
+                                size: 9
+                            },
+                            maxRotation: 45,
+                            minRotation: 45
+                        }
+                    }
+                }
+            }
+        });
+    }
+    
+    // Chạy ngay khi script được load (cho AJAX)
+    // Đợi một chút để đảm bảo DOM đã render
+    setTimeout(veBieuDoDoanhThu, 50);
+    
+    // Cũng thử chạy ngay (cho trường hợp DOM đã sẵn sàng)
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', veBieuDoDoanhThu);
+    } else {
+        veBieuDoDoanhThu();
+    }
+})();
+
+// Xem lịch hẹn từ dashboard
+function viewLichHenFromDashboard(maLichHen) {
+    if (typeof loadSection === 'function') {
+        loadSection('lich-hen', false);
+        setTimeout(() => {
+            if (typeof viewLichHenDetail === 'function') {
+                viewLichHenDetail(maLichHen);
+            }
+        }, 500);
+    }
+}
+
+// Export functions to global scope
+window.viewLichHenFromDashboard = viewLichHenFromDashboard;
+</script>

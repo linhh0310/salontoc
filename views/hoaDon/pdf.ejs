@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hóa đơn #<%= hoaDon.MaHoaDon %> - Salon Tóc</title>
+    <style>
+        @media print {
+            body { margin: 0; }
+            .no-print { display: none; }
+        }
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+        }
+        .invoice-header {
+            text-align: center;
+            border-bottom: 2px solid #333;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+        .invoice-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+        }
+        .invoice-info div {
+            flex: 1;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        table th, table td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+        table th {
+            background-color: #f5f5f5;
+        }
+        .text-right {
+            text-align: right;
+        }
+        .total-row {
+            font-weight: bold;
+            background-color: #f9f9f9;
+        }
+    </style>
+</head>
+<body>
+    <div class="no-print" style="margin-bottom: 20px;">
+        <button onclick="window.print()" style="padding: 10px 20px; background: #007bff; color: white; border: none; cursor: pointer;">
+            In hóa đơn
+        </button>
+    </div>
+
+    <div class="invoice-header">
+        <h1>SALON TÓC</h1>
+        <p>Thương hiệu salon tóc hàng đầu tại Việt Nam</p>
+        <p>Địa chỉ: 123 Đường ABC, Quận XYZ, TP.HCM</p>
+        <p>Điện thoại: 0123 456 789 | Email: contact@salon.com</p>
+    </div>
+
+    <div class="invoice-info">
+        <div>
+            <h3>HÓA ĐƠN DỊCH VỤ</h3>
+            <p><strong>Mã hóa đơn:</strong> #<%= hoaDon.MaHoaDon %></p>
+            <p><strong>Ngày lập:</strong> <%= new Date(hoaDon.NgayLap).toLocaleString('vi-VN') %></p>
+            <% if (hoaDon.NgayHen) { %>
+                <p><strong>Ngày dịch vụ:</strong> <%= new Date(hoaDon.NgayHen).toLocaleDateString('vi-VN') %> <%= hoaDon.GioHen %></p>
+            <% } %>
+        </div>
+        <div>
+            <h3>KHÁCH HÀNG</h3>
+            <p><strong>Họ tên:</strong> <%= hoaDon.TenKhachHang %></p>
+            <p><strong>Số điện thoại:</strong> <%= hoaDon.SDTKhachHang || '-' %></p>
+            <% if (hoaDon.EmailKhachHang) { %>
+                <p><strong>Email:</strong> <%= hoaDon.EmailKhachHang %></p>
+            <% } %>
+        </div>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>STT</th>
+                <th>Dịch vụ</th>
+                <th class="text-right">Giá tiền</th>
+            </tr>
+        </thead>
+        <tbody>
+            <% chiTietHoaDon.forEach(function(ct, index) { %>
+                <tr>
+                    <td><%= index + 1 %></td>
+                    <td><%= ct.TenDichVu %></td>
+                    <td class="text-right"><%= new Intl.NumberFormat('vi-VN', {style: 'currency', currency: 'VND'}).format(ct.GiaTien) %></td>
+                </tr>
+            <% }); %>
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="2" class="text-right total-row">Tổng tiền:</td>
+                <td class="text-right total-row"><%= new Intl.NumberFormat('vi-VN', {style: 'currency', currency: 'VND'}).format(hoaDon.TongTien) %></td>
+            </tr>
+            <% if (hoaDon.GiamGia > 0) { %>
+                <tr>
+                    <td colspan="2" class="text-right">Giảm giá:</td>
+                    <td class="text-right">-<%= new Intl.NumberFormat('vi-VN', {style: 'currency', currency: 'VND'}).format(hoaDon.GiamGia) %></td>
+                </tr>
+            <% } %>
+            <tr class="total-row">
+                <td colspan="2" class="text-right"><strong>Thành tiền:</strong></td>
+                <td class="text-right"><strong><%= new Intl.NumberFormat('vi-VN', {style: 'currency', currency: 'VND'}).format(hoaDon.ThanhTien) %></strong></td>
+            </tr>
+        </tfoot>
+    </table>
+
+    <div style="margin-top: 30px; text-align: center;">
+        <p><strong>Trạng thái:</strong> <%= hoaDon.TrangThai %></p>
+        <p><strong>Phương thức thanh toán:</strong> <%= hoaDon.PhuongThucThanhToan || 'Chưa thanh toán' %></p>
+    </div>
+
+    <div style="margin-top: 50px; text-align: center; border-top: 1px solid #ddd; padding-top: 20px;">
+        <p>Cảm ơn quý khách đã sử dụng dịch vụ của chúng tôi!</p>
+        <p><em>Hóa đơn này có giá trị pháp lý</em></p>
+    </div>
+</body>
+</html>
+

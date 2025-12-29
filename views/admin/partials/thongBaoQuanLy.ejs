@@ -1,0 +1,358 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="mb-0"><i class="bi bi-bell"></i> Quản lý thông báo</h1>
+    <button class="btn btn-primary" onclick="openGuiThongBaoModal()">
+        <i class="bi bi-plus-circle"></i> Gửi thông báo
+    </button>
+</div>
+
+<!-- Filter Form -->
+<form method="GET" onsubmit="event.preventDefault(); loadThongBaoQuanLy(this);" class="mb-4">
+    <div class="row g-3">
+        <div class="col-md-3">
+            <select name="loaiThongBao" class="form-select">
+                <option value="all" <%= filters.loaiThongBao === 'all' ? 'selected' : '' %>>Tất cả loại</option>
+                <option value="LichHen_Moi" <%= filters.loaiThongBao === 'LichHen_Moi' ? 'selected' : '' %>>Lịch hẹn mới</option>
+                <option value="LichHen_XacNhan" <%= filters.loaiThongBao === 'LichHen_XacNhan' ? 'selected' : '' %>>Lịch hẹn xác nhận</option>
+                <option value="LichHen_Huy" <%= filters.loaiThongBao === 'LichHen_Huy' ? 'selected' : '' %>>Lịch hẹn hủy</option>
+                <option value="DonHang_Moi" <%= filters.loaiThongBao === 'DonHang_Moi' ? 'selected' : '' %>>Đơn hàng mới</option>
+                <option value="HoaDon_Moi" <%= filters.loaiThongBao === 'HoaDon_Moi' ? 'selected' : '' %>>Hóa đơn mới</option>
+                <option value="Khac" <%= filters.loaiThongBao === 'Khac' ? 'selected' : '' %>>Khác</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <select name="daDoc" class="form-select">
+                <option value="all" <%= filters.daDoc === 'all' ? 'selected' : '' %>>Tất cả</option>
+                <option value="0" <%= filters.daDoc === '0' ? 'selected' : '' %>>Chưa đọc</option>
+                <option value="1" <%= filters.daDoc === '1' ? 'selected' : '' %>>Đã đọc</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <input type="text" name="timKiem" class="form-control" placeholder="Tìm kiếm theo tiêu đề, nội dung, người nhận..." value="<%= filters.timKiem || '' %>">
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary w-100">Lọc</button>
+        </div>
+    </div>
+</form>
+
+<% if (thongBao && thongBao.length > 0) { %>
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead class="table-primary">
+                <tr>
+                    <th>Mã</th>
+                    <th>Người nhận</th>
+                    <th>Loại</th>
+                    <th>Tiêu đề</th>
+                    <th>Nội dung</th>
+                    <th>Ngày gửi</th>
+                    <th>Trạng thái</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% thongBao.forEach(function(tb) { %>
+                    <tr>
+                        <td>#<%= tb.MaThongBao %></td>
+                        <td><strong><%= tb.TenNguoiNhan || 'N/A' %></strong></td>
+                        <td>
+                            <span class="badge bg-<%= tb.LoaiThongBao === 'LichHen_Moi' || tb.LoaiThongBao === 'LichHen_XacNhan' ? 'info' : tb.LoaiThongBao === 'LichHen_Huy' ? 'danger' : tb.LoaiThongBao === 'DonHang_Moi' || tb.LoaiThongBao === 'HoaDon_Moi' ? 'success' : 'secondary' %>">
+                                <%= tb.LoaiThongBao || 'Khác' %>
+                            </span>
+                        </td>
+                        <td><%= tb.TieuDe || '-' %></td>
+                        <td>
+                            <div style="max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                                <%= tb.NoiDung || '-' %>
+                            </div>
+                        </td>
+                        <td><%= new Date(tb.NgayTao).toLocaleString('vi-VN') %></td>
+                        <td>
+                            <% if (tb.DaDoc === 0) { %>
+                                <span class="badge bg-warning">Chưa đọc</span>
+                            <% } else { %>
+                                <span class="badge bg-success">Đã đọc</span>
+                            <% } %>
+                        </td>
+                        <td>
+                            <div class="btn-group" role="group">
+                                <button class="btn btn-sm btn-primary" onclick="viewThongBaoDetail(<%= tb.MaThongBao %>)" title="Xem chi tiết">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                                <button class="btn btn-sm btn-danger" onclick="xoaThongBao(<%= tb.MaThongBao %>)" title="Xóa">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                <% }); %>
+            </tbody>
+        </table>
+    </div>
+<% } else { %>
+    <div class="alert alert-info">
+        <i class="bi bi-info-circle"></i> Chưa có thông báo nào.
+    </div>
+<% } %>
+
+<script>
+// Load danh sách thông báo
+function loadThongBaoQuanLy(form) {
+    const formData = new FormData(form);
+    const params = new URLSearchParams(formData);
+    fetch(`/admin/api/thong-bao-quan-ly?${params}`)
+        .then(res => res.text())
+        .then(html => {
+            document.getElementById('main-content').innerHTML = html;
+        })
+        .catch(err => {
+            showAlert('danger', 'Có lỗi xảy ra: ' + err.message);
+        });
+}
+
+// Xem chi tiết thông báo
+async function viewThongBaoDetail(maThongBao) {
+    try {
+        const response = await fetch(`/admin/api/thong-bao-quan-ly/${maThongBao}`);
+        const data = await response.json();
+        
+        if (!data.success) {
+            showAlert('danger', data.message || 'Không thể tải chi tiết thông báo');
+            return;
+        }
+        
+        const tb = data.thongBao;
+        let html = `
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-bell"></i> Chi tiết thông báo #${tb.MaThongBao}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>Người nhận:</strong> ${tb.TenNguoiNhan || 'N/A'}<br>
+                        <strong>Loại:</strong> <span class="badge bg-${tb.LoaiThongBao === 'LichHen_Moi' || tb.LoaiThongBao === 'LichHen_XacNhan' ? 'info' : tb.LoaiThongBao === 'LichHen_Huy' ? 'danger' : 'success'}">${tb.LoaiThongBao || 'Khác'}</span>
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Ngày gửi:</strong> ${new Date(tb.NgayTao).toLocaleString('vi-VN')}<br>
+                        <strong>Trạng thái:</strong> ${tb.DaDoc === 0 ? '<span class="badge bg-warning">Chưa đọc</span>' : '<span class="badge bg-success">Đã đọc</span>'}
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <strong>Tiêu đề:</strong>
+                    <div class="border p-2 rounded mt-1">${tb.TieuDe || '-'}</div>
+                </div>
+                <div class="mb-3">
+                    <strong>Nội dung:</strong>
+                    <div class="border p-3 rounded mt-1">
+                        ${tb.NoiDung ? tb.NoiDung.replace(/\n/g, '<br>') : '-'}
+                    </div>
+                </div>
+                ${tb.LienKet ? `<div class="mb-3"><strong>Liên kết:</strong> <a href="${tb.LienKet}" target="_blank">${tb.LienKet}</a></div>` : ''}
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+            </div>
+        `;
+        
+        let modalElement = document.getElementById('thongBaoDetailModal');
+        if (!modalElement) {
+            modalElement = document.createElement('div');
+            modalElement.className = 'modal fade';
+            modalElement.id = 'thongBaoDetailModal';
+            modalElement.setAttribute('tabindex', '-1');
+            document.body.appendChild(modalElement);
+        }
+        
+        modalElement.innerHTML = `<div class="modal-dialog modal-lg"><div class="modal-content">${html}</div></div>`;
+        const modal = new bootstrap.Modal(modalElement);
+        modal.show();
+    } catch (error) {
+        console.error('Lỗi xem chi tiết thông báo:', error);
+        showAlert('danger', 'Có lỗi xảy ra: ' + error.message);
+    }
+}
+
+// Mở modal gửi thông báo
+async function openGuiThongBaoModal() {
+    try {
+        const [khachHangRes, nhanVienRes] = await Promise.all([
+            fetch('/admin/api/khach-hang'),
+            fetch('/admin/api/nhan-vien')
+        ]);
+        
+        const khachHangData = await khachHangRes.json();
+        const nhanVienData = await nhanVienRes.json();
+        
+        let html = `
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-send"></i> Gửi thông báo</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">Gửi đến <span class="text-danger">*</span></label>
+                    <select class="form-select" id="guiThongBaoNguoiNhan" required>
+                        <option value="">-- Chọn người nhận --</option>
+                        <optgroup label="Khách hàng">
+                            ${khachHangData.success && khachHangData.khachHang ? 
+                              khachHangData.khachHang.map(kh => 
+                                `<option value="kh_${kh.MaNguoiDung}">${kh.HoTen} - ${kh.SoDienThoai || ''}</option>`
+                              ).join('') : ''}
+                        </optgroup>
+                        <optgroup label="Nhân viên">
+                            ${nhanVienData.success && nhanVienData.nhanVien ? 
+                              nhanVienData.nhanVien.map(nv => 
+                                `<option value="nv_${nv.MaNguoiDung}">${nv.HoTen} - ${nv.SoDienThoai || ''}</option>`
+                              ).join('') : ''}
+                        </optgroup>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Loại thông báo <span class="text-danger">*</span></label>
+                    <select class="form-select" id="guiThongBaoLoai" required>
+                        <option value="">-- Chọn loại --</option>
+                        <option value="LichHen_Moi">Lịch hẹn mới</option>
+                        <option value="LichHen_XacNhan">Lịch hẹn xác nhận</option>
+                        <option value="LichHen_Huy">Lịch hẹn hủy</option>
+                        <option value="DonHang_Moi">Đơn hàng mới</option>
+                        <option value="HoaDon_Moi">Hóa đơn mới</option>
+                        <option value="Khac">Khác</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Tiêu đề <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="guiThongBaoTieuDe" required placeholder="Nhập tiêu đề thông báo...">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Nội dung <span class="text-danger">*</span></label>
+                    <textarea class="form-control" id="guiThongBaoNoiDung" rows="5" required placeholder="Nhập nội dung thông báo..."></textarea>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Liên kết (tùy chọn)</label>
+                    <input type="text" class="form-control" id="guiThongBaoLienKet" placeholder="/lich-hen/123">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-primary" onclick="submitGuiThongBao()">
+                    <i class="bi bi-send"></i> Gửi thông báo
+                </button>
+            </div>
+        `;
+        
+        let modalElement = document.getElementById('guiThongBaoModal');
+        if (!modalElement) {
+            modalElement = document.createElement('div');
+            modalElement.className = 'modal fade';
+            modalElement.id = 'guiThongBaoModal';
+            modalElement.setAttribute('tabindex', '-1');
+            document.body.appendChild(modalElement);
+        }
+        
+        modalElement.innerHTML = `<div class="modal-dialog modal-lg"><div class="modal-content">${html}</div></div>`;
+        const modal = new bootstrap.Modal(modalElement);
+        modal.show();
+    } catch (error) {
+        console.error('Lỗi mở modal gửi thông báo:', error);
+        showAlert('danger', 'Có lỗi xảy ra: ' + error.message);
+    }
+}
+
+// Submit gửi thông báo
+async function submitGuiThongBao() {
+    const nguoiNhan = document.getElementById('guiThongBaoNguoiNhan').value;
+    const loaiThongBao = document.getElementById('guiThongBaoLoai').value;
+    const tieuDe = document.getElementById('guiThongBaoTieuDe').value.trim();
+    const noiDung = document.getElementById('guiThongBaoNoiDung').value.trim();
+    const lienKet = document.getElementById('guiThongBaoLienKet').value.trim();
+    
+    if (!nguoiNhan || !loaiThongBao || !tieuDe || !noiDung) {
+        showAlert('danger', 'Vui lòng nhập đầy đủ thông tin');
+        return;
+    }
+    
+    const [loai, maNguoiDung] = nguoiNhan.split('_');
+    
+    try {
+        const submitBtn = document.querySelector('#guiThongBaoModal button[onclick*="submitGuiThongBao"]');
+        if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Đang gửi...';
+        }
+        
+        const response = await fetch('/admin/api/thong-bao-quan-ly', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                maNguoiDung: parseInt(maNguoiDung),
+                loaiThongBao,
+                tieuDe,
+                noiDung,
+                lienKet: lienKet || null
+            })
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            showAlert('success', result.message || 'Gửi thông báo thành công!');
+            bootstrap.Modal.getInstance(document.getElementById('guiThongBaoModal')).hide();
+            setTimeout(() => {
+                loadThongBaoQuanLy(document.querySelector('form[onsubmit*="loadThongBaoQuanLy"]'));
+            }, 500);
+        } else {
+            showAlert('danger', result.message || 'Có lỗi xảy ra');
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="bi bi-send"></i> Gửi thông báo';
+            }
+        }
+    } catch (error) {
+        console.error('Lỗi gửi thông báo:', error);
+        showAlert('danger', 'Có lỗi xảy ra: ' + error.message);
+        const submitBtn = document.querySelector('#guiThongBaoModal button[onclick*="submitGuiThongBao"]');
+        if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="bi bi-send"></i> Gửi thông báo';
+        }
+    }
+}
+
+// Xóa thông báo
+async function xoaThongBao(maThongBao) {
+    if (!confirm('Bạn có chắc chắn muốn xóa thông báo này?')) {
+        return;
+    }
+    
+    try {
+        const response = await fetch(`/admin/api/thong-bao-quan-ly/${maThongBao}`, {
+            method: 'DELETE'
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            showAlert('success', result.message || 'Xóa thông báo thành công!');
+            setTimeout(() => {
+                loadThongBaoQuanLy(document.querySelector('form[onsubmit*="loadThongBaoQuanLy"]'));
+            }, 500);
+        } else {
+            showAlert('danger', result.message || 'Có lỗi xảy ra khi xóa thông báo');
+        }
+    } catch (error) {
+        console.error('Lỗi xóa thông báo:', error);
+        showAlert('danger', 'Có lỗi xảy ra: ' + error.message);
+    }
+}
+
+// Export functions to global scope
+window.loadThongBaoQuanLy = loadThongBaoQuanLy;
+window.viewThongBaoDetail = viewThongBaoDetail;
+window.openGuiThongBaoModal = openGuiThongBaoModal;
+window.submitGuiThongBao = submitGuiThongBao;
+window.xoaThongBao = xoaThongBao;
+</script>
+

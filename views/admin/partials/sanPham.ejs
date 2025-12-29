@@ -1,0 +1,1439 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="mb-0"><i class="bi bi-box-seam"></i> Quản lý sản phẩm</h1>
+    <div>
+        <button class="btn btn-primary" onclick="openSanPhamModal()" id="btnThemSanPham" style="display: none;">
+            <i class="bi bi-plus-circle"></i> Thêm sản phẩm mới
+        </button>
+        <button class="btn btn-success" onclick="openDanhMucSanPhamModal()" id="btnThemDanhMucSP" style="display: none;">
+            <i class="bi bi-plus-circle"></i> Thêm danh mục mới
+        </button>
+        <button class="btn btn-info" onclick="openNhapKhoModal()" id="btnThemNhapKho" style="display: none;">
+            <i class="bi bi-plus-circle"></i> Tạo phiếu nhập kho
+        </button>
+    </div>
+</div>
+
+<!-- Dashboard Statistics -->
+<% if (typeof stats !== 'undefined' && stats) { %>
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="card border-0 shadow-sm h-100 admin-stat-card bg-primary">
+            <div class="card-body text-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-white-50 mb-2">Tổng sản phẩm</h6>
+                        <h2 class="mb-0"><%= stats.tongSanPham || 0 %></h2>
+                    </div>
+                    <i class="bi bi-box-seam" style="font-size: 3rem; opacity: 0.3;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card border-0 shadow-sm h-100 admin-stat-card bg-success">
+            <div class="card-body text-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-white-50 mb-2">Đang hoạt động</h6>
+                        <h2 class="mb-0"><%= stats.sanPhamDangHoatDong || 0 %></h2>
+                    </div>
+                    <i class="bi bi-check-circle-fill" style="font-size: 3rem; opacity: 0.3;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card border-0 shadow-sm h-100 admin-stat-card bg-info">
+            <div class="card-body text-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-white-50 mb-2">Tổng danh mục</h6>
+                        <h2 class="mb-0"><%= stats.tongDanhMuc || 0 %></h2>
+                    </div>
+                    <i class="bi bi-tags-fill" style="font-size: 3rem; opacity: 0.3;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card border-0 shadow-sm h-100 admin-stat-card bg-warning">
+            <div class="card-body text-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-white-50 mb-2">Giá trị tồn kho</h6>
+                        <h4 class="mb-0"><%= new Intl.NumberFormat('vi-VN', {style: 'currency', currency: 'VND', maximumFractionDigits: 0}).format(stats.giaTriTonKho || 0) %></h4>
+                    </div>
+                    <i class="bi bi-currency-exchange" style="font-size: 3rem; opacity: 0.3;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<% } %>
+
+<!-- Tabs Navigation -->
+<ul class="nav nav-tabs mb-4" id="sanPhamTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="sanPham-tab" data-bs-toggle="tab" data-bs-target="#sanPham-pane" type="button" role="tab" data-tab="sanPham">
+            <i class="bi bi-box-seam"></i> Sản phẩm
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="danhMucSP-tab" data-bs-toggle="tab" data-bs-target="#danhMucSP-pane" type="button" role="tab" data-tab="danhMucSP">
+            <i class="bi bi-tags"></i> Danh mục
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="nhapKho-tab" data-bs-toggle="tab" data-bs-target="#nhapKho-pane" type="button" role="tab" data-tab="nhapKho">
+            <i class="bi bi-arrow-down-circle"></i> Nhập kho
+        </button>
+    </li>
+</ul>
+
+<!-- Tab Content -->
+<div class="tab-content" id="sanPhamTabContent">
+    <!-- Tab Sản phẩm -->
+    <div class="tab-pane fade show active" id="sanPham-pane" role="tabpanel">
+
+<!-- Modal Thêm/Sửa Sản phẩm -->
+<div class="modal fade" id="sanPhamModal" tabindex="-1" aria-labelledby="sanPhamModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="sanPhamModalLabel">
+                    <i class="bi bi-plus-circle"></i> Thêm sản phẩm mới
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="sanPhamForm" onsubmit="event.preventDefault(); submitSanPhamForm();">
+                <div class="modal-body">
+                    <input type="hidden" id="sanPhamMaSanPham" name="MaSanPham">
+                    
+                    <div class="mb-3">
+                        <label for="sanPhamMaDanhMuc" class="form-label">Danh mục</label>
+                        <select class="form-select" id="sanPhamMaDanhMuc" name="MaDanhMuc">
+                            <option value="">-- Chọn danh mục --</option>
+                            <% if (danhMuc && danhMuc.length > 0) { %>
+                                <% danhMuc.forEach(function(dm) { %>
+                                    <option value="<%= dm.MaDanhMuc %>"><%= dm.TenDanhMuc %></option>
+                                <% }); %>
+                            <% } %>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="sanPhamTenSanPham" class="form-label">Tên sản phẩm <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="sanPhamTenSanPham" name="TenSanPham" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="sanPhamMoTa" class="form-label">Mô tả</label>
+                        <textarea class="form-control" id="sanPhamMoTa" name="MoTa" rows="4"></textarea>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="sanPhamGiaBan" class="form-label">Giá bán <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control" id="sanPhamGiaBan" name="GiaBan" min="0" step="1000" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="sanPhamGiaNhap" class="form-label">Giá nhập</label>
+                            <input type="number" class="form-control" id="sanPhamGiaNhap" name="GiaNhap" min="0" step="1000">
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="sanPhamSoLuongTon" class="form-label">Số lượng tồn kho</label>
+                            <input type="number" class="form-control" id="sanPhamSoLuongTon" name="SoLuongTon" min="0" value="0">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="sanPhamDonViTinh" class="form-label">Đơn vị tính</label>
+                            <input type="text" class="form-control" id="sanPhamDonViTinh" name="DonViTinh" value="Cái" placeholder="Cái, Chai, Hộp...">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="sanPhamHinhAnh" class="form-label">Hình ảnh</label>
+                        <input type="text" class="form-control" id="sanPhamHinhAnh" name="HinhAnh" placeholder="/img/ten-file.jpg">
+                        <small class="text-muted">Nhập đường dẫn ảnh (ví dụ: /img/8.jpg)</small>
+                        <div id="sanPhamHinhAnhPreview" class="mt-2"></div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-circle"></i> Lưu
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Filter Form -->
+<form method="GET" action="/admin/api/san-pham" onsubmit="event.preventDefault(); loadSanPham(this);" class="mb-4">
+    <div class="row g-3">
+        <div class="col-md-3">
+            <select name="maDanhMuc" class="form-select">
+                <option value="all" <%= filters.maDanhMuc === 'all' ? 'selected' : '' %>>Tất cả danh mục</option>
+                <% if (danhMuc && danhMuc.length > 0) { %>
+                    <% danhMuc.forEach(function(dm) { %>
+                        <option value="<%= dm.MaDanhMuc %>" <%= filters.maDanhMuc == dm.MaDanhMuc ? 'selected' : '' %>><%= dm.TenDanhMuc %></option>
+                    <% }); %>
+                <% } %>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <input type="text" name="timKiem" class="form-control" placeholder="Tìm kiếm..." value="<%= filters.timKiem %>">
+        </div>
+        <div class="col-md-2">
+            <input type="number" name="giaMin" class="form-control" placeholder="Giá tối thiểu" value="<%= filters.giaMin %>">
+        </div>
+        <div class="col-md-2">
+            <input type="number" name="giaMax" class="form-control" placeholder="Giá tối đa" value="<%= filters.giaMax %>">
+        </div>
+        <div class="col-md-2">
+            <select name="sapXep" class="form-select">
+                <option value="moi-nhat" <%= filters.sapXep === 'moi-nhat' ? 'selected' : '' %>>Mới nhất</option>
+                <option value="gia-tang" <%= filters.sapXep === 'gia-tang' ? 'selected' : '' %>>Giá tăng dần</option>
+                <option value="gia-giam" <%= filters.sapXep === 'gia-giam' ? 'selected' : '' %>>Giá giảm dần</option>
+                <option value="ten-az" <%= filters.sapXep === 'ten-az' ? 'selected' : '' %>>Tên A-Z</option>
+                <option value="ten-za" <%= filters.sapXep === 'ten-za' ? 'selected' : '' %>>Tên Z-A</option>
+            </select>
+        </div>
+    </div>
+    <div class="row mt-2">
+        <div class="col-12">
+            <button type="submit" class="btn btn-primary">Lọc</button>
+            <button type="button" class="btn btn-secondary" onclick="resetSanPhamFilter()">Reset</button>
+        </div>
+    </div>
+</form>
+
+<% if (sanPham && sanPham.length > 0) { %>
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead class="table-primary">
+                <tr>
+                    <th>Mã</th>
+                    <th>Tên sản phẩm</th>
+                    <th>Danh mục</th>
+                    <th>Giá bán</th>
+                    <th>Tồn kho</th>
+                    <th>Trạng thái</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% sanPham.forEach(function(sp) { %>
+                    <tr>
+                        <td>#<%= sp.MaSanPham %></td>
+                        <td><strong><%= sp.TenSanPham %></strong></td>
+                        <td><%= sp.TenDanhMuc || '-' %></td>
+                        <td><%= new Intl.NumberFormat('vi-VN', {style: 'currency', currency: 'VND'}).format(sp.GiaBan) %></td>
+                        <td><%= sp.SoLuongTon || 0 %></td>
+                        <td>
+                            <% if (sp.TrangThai == 1) { %>
+                                <span class="badge bg-success">Hoạt động</span>
+                            <% } else { %>
+                                <span class="badge bg-secondary">Ngừng</span>
+                            <% } %>
+                        </td>
+                        <td>
+                            <button class="btn btn-sm btn-info" onclick="viewSanPham(<%= sp.MaSanPham %>)" title="Xem chi tiết">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                            <button class="btn btn-sm btn-warning" onclick="openSanPhamModal(<%= sp.MaSanPham %>)" title="Sửa">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                            <button class="btn btn-sm btn-danger" onclick="deleteSanPham(<%= sp.MaSanPham %>)" title="Xóa">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                <% }); %>
+            </tbody>
+        </table>
+    </div>
+<% } else { %>
+    <div class="alert alert-info">
+        <i class="bi bi-info-circle"></i> Chưa có sản phẩm nào.
+    </div>
+<% } %>
+    </div>
+
+    <!-- Tab Danh mục -->
+    <div class="tab-pane fade" id="danhMucSP-pane" role="tabpanel">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-primary">
+                    <tr>
+                        <th>Mã</th>
+                        <th>Tên danh mục</th>
+                        <th>Mô tả</th>
+                        <th>Số sản phẩm</th>
+                        <th>Trạng thái</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody id="danhMucSanPhamTableBody">
+                    <tr>
+                        <td colspan="6" class="text-center">
+                            <div class="spinner-border spinner-border-sm text-primary" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Tab Nhập kho -->
+    <div class="tab-pane fade" id="nhapKho-pane" role="tabpanel">
+        <!-- Filter Form -->
+        <form method="GET" action="/admin/api/nhap-kho" onsubmit="event.preventDefault(); loadNhapKho(this);" class="mb-4">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <input type="date" name="ngayBatDau" class="form-control" placeholder="Từ ngày">
+                </div>
+                <div class="col-md-4">
+                    <input type="date" name="ngayKetThuc" class="form-control" placeholder="Đến ngày">
+                </div>
+                <div class="col-md-4">
+                    <button type="submit" class="btn btn-primary">Lọc</button>
+                    <button type="button" class="btn btn-secondary" onclick="resetNhapKhoFilter()">Reset</button>
+                </div>
+            </div>
+        </form>
+
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-primary">
+                    <tr>
+                        <th>Mã phiếu</th>
+                        <th>Ngày nhập</th>
+                        <th>Nhân viên</th>
+                        <th>Số sản phẩm</th>
+                        <th>Tổng tiền</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody id="nhapKhoTableBody">
+                    <tr>
+                        <td colspan="6" class="text-center">
+                            <div class="spinner-border spinner-border-sm text-primary" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+function loadSanPham(form) {
+    const formData = new FormData(form);
+    const params = new URLSearchParams(formData);
+    fetch(`/admin/api/san-pham?${params}`)
+        .then(res => res.text())
+        .then(html => {
+            document.getElementById('main-content').innerHTML = html;
+        })
+        .catch(err => {
+            showAlert('danger', 'Có lỗi xảy ra: ' + err.message);
+        });
+}
+
+function resetSanPhamFilter() {
+    fetch('/admin/api/san-pham')
+        .then(res => res.text())
+        .then(html => {
+            document.getElementById('main-content').innerHTML = html;
+        })
+        .catch(err => {
+            showAlert('danger', 'Có lỗi xảy ra: ' + err.message);
+        });
+}
+
+// Mở modal thêm/sửa sản phẩm
+async function openSanPhamModal(maSanPham = null) {
+    const modalElement = document.getElementById('sanPhamModal');
+    if (!modalElement) {
+        showAlert('danger', 'Không tìm thấy modal sản phẩm');
+        return;
+    }
+    
+    const modal = new bootstrap.Modal(modalElement);
+    const form = document.getElementById('sanPhamForm');
+    const modalTitle = document.getElementById('sanPhamModalLabel');
+    
+    if (!form || !modalTitle) {
+        showAlert('danger', 'Không tìm thấy form hoặc modal title');
+        return;
+    }
+    
+    // Reset form
+    form.reset();
+    const maSanPhamInput = document.getElementById('sanPhamMaSanPham');
+    const donViTinhInput = document.getElementById('sanPhamDonViTinh');
+    const soLuongTonInput = document.getElementById('sanPhamSoLuongTon');
+    const hinhAnhPreview = document.getElementById('sanPhamHinhAnhPreview');
+    
+    if (maSanPhamInput) maSanPhamInput.value = '';
+    if (donViTinhInput) donViTinhInput.value = 'Cái';
+    if (soLuongTonInput) soLuongTonInput.value = '0';
+    if (hinhAnhPreview) hinhAnhPreview.innerHTML = '';
+    
+    // Load lại danh mục vào select
+    try {
+        const danhMucResponse = await fetch('/admin/api/san-pham/danh-muc');
+        const danhMucData = await danhMucResponse.json();
+        const maDanhMucSelect = document.getElementById('sanPhamMaDanhMuc');
+        if (maDanhMucSelect && danhMucData.success) {
+            // Giữ lại option đầu tiên
+            const firstOption = maDanhMucSelect.querySelector('option');
+            maDanhMucSelect.innerHTML = firstOption ? firstOption.outerHTML : '<option value="">-- Chọn danh mục --</option>';
+            // Thêm các danh mục
+            if (danhMucData.danhMuc && danhMucData.danhMuc.length > 0) {
+                danhMucData.danhMuc.forEach(dm => {
+                    const option = document.createElement('option');
+                    option.value = dm.MaDanhMuc;
+                    option.textContent = dm.TenDanhMuc;
+                    maDanhMucSelect.appendChild(option);
+                });
+            }
+        }
+    } catch (error) {
+        console.error('Lỗi load danh mục:', error);
+    }
+    
+    if (maSanPham) {
+        // Sửa: Load dữ liệu
+        modalTitle.innerHTML = '<i class="bi bi-pencil-square"></i> Sửa sản phẩm';
+        try {
+            const response = await fetch(`/admin/api/san-pham/${maSanPham}`);
+            const data = await response.json();
+            
+            if (data.success) {
+                const sp = data.sanPham;
+                const maSanPhamEl = document.getElementById('sanPhamMaSanPham');
+                const maDanhMucEl = document.getElementById('sanPhamMaDanhMuc');
+                const tenSanPhamEl = document.getElementById('sanPhamTenSanPham');
+                const moTaEl = document.getElementById('sanPhamMoTa');
+                const giaBanEl = document.getElementById('sanPhamGiaBan');
+                const giaNhapEl = document.getElementById('sanPhamGiaNhap');
+                const soLuongTonEl = document.getElementById('sanPhamSoLuongTon');
+                const donViTinhEl = document.getElementById('sanPhamDonViTinh');
+                const hinhAnhEl = document.getElementById('sanPhamHinhAnh');
+                const hinhAnhPreviewEl = document.getElementById('sanPhamHinhAnhPreview');
+                
+                if (maSanPhamEl) maSanPhamEl.value = sp.MaSanPham || '';
+                if (maDanhMucEl) maDanhMucEl.value = sp.MaDanhMuc || '';
+                if (tenSanPhamEl) tenSanPhamEl.value = sp.TenSanPham || '';
+                if (moTaEl) moTaEl.value = sp.MoTa || '';
+                if (giaBanEl) giaBanEl.value = sp.GiaBan || '';
+                if (giaNhapEl) giaNhapEl.value = sp.GiaNhap || '';
+                if (soLuongTonEl) soLuongTonEl.value = sp.SoLuongTon || '0';
+                if (donViTinhEl) donViTinhEl.value = sp.DonViTinh || 'Cái';
+                if (hinhAnhEl) hinhAnhEl.value = sp.HinhAnh || '';
+                
+                // Preview hình ảnh
+                if (sp.HinhAnh && hinhAnhPreviewEl) {
+                    hinhAnhPreviewEl.innerHTML = 
+                        `<img src="${sp.HinhAnh}" alt="Preview" class="img-thumbnail" style="max-width: 200px; max-height: 200px;">`;
+                }
+            } else {
+                showAlert('danger', data.message || 'Không thể tải dữ liệu');
+                return;
+            }
+        } catch (error) {
+            showAlert('danger', 'Có lỗi xảy ra: ' + error.message);
+            return;
+        }
+    } else {
+        // Thêm mới
+        modalTitle.innerHTML = '<i class="bi bi-plus-circle"></i> Thêm sản phẩm mới';
+    }
+    
+    modal.show();
+}
+
+// Submit form sản phẩm
+async function submitSanPhamForm() {
+    const form = document.getElementById('sanPhamForm');
+    if (!form) {
+        showAlert('danger', 'Không tìm thấy form');
+        return;
+    }
+    
+    const formData = new FormData(form);
+    const maSanPhamEl = document.getElementById('sanPhamMaSanPham');
+    const maSanPham = maSanPhamEl ? maSanPhamEl.value : '';
+    
+    const url = maSanPham ? `/admin/api/san-pham/${maSanPham}` : '/admin/api/san-pham';
+    const method = maSanPham ? 'PUT' : 'POST';
+    
+    // Validate required fields
+    const tenSanPham = formData.get('TenSanPham');
+    const giaBan = formData.get('GiaBan');
+    
+    if (!tenSanPham || !giaBan) {
+        showAlert('danger', 'Vui lòng nhập đầy đủ thông tin bắt buộc (Tên sản phẩm, Giá bán)');
+        return;
+    }
+    
+    // Chuẩn bị data
+    const data = {
+        MaDanhMuc: formData.get('MaDanhMuc') || null,
+        TenSanPham: tenSanPham.trim(),
+        MoTa: formData.get('MoTa') || null,
+        GiaBan: parseFloat(giaBan),
+        GiaNhap: formData.get('GiaNhap') ? parseFloat(formData.get('GiaNhap')) : null,
+        SoLuongTon: parseInt(formData.get('SoLuongTon')) || 0,
+        DonViTinh: formData.get('DonViTinh') || 'Cái',
+        HinhAnh: formData.get('HinhAnh') || null
+    };
+    
+    try {
+        const response = await fetch(url, {
+            method: method,
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(data)
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            showAlert('success', result.message || 'Thao tác thành công!');
+            const modalElement = document.getElementById('sanPhamModal');
+            if (modalElement) {
+                const modal = bootstrap.Modal.getInstance(modalElement);
+                if (modal) modal.hide();
+            }
+            
+            // Reload danh sách
+            if (typeof loadSection === 'function') {
+                const currentSection = window.history.state?.section || 'san-pham';
+                loadSection(currentSection);
+            } else {
+                // Fallback: reload page
+                window.location.reload();
+            }
+        } else {
+            showAlert('danger', result.message || 'Có lỗi xảy ra');
+        }
+    } catch (error) {
+        console.error('Lỗi submit sản phẩm:', error);
+        showAlert('danger', 'Có lỗi xảy ra: ' + error.message);
+    }
+}
+
+// Xóa sản phẩm
+async function deleteSanPham(maSanPham) {
+    if (!maSanPham) {
+        showAlert('danger', 'Không tìm thấy mã sản phẩm');
+        return;
+    }
+    
+    if (!confirm('Bạn có chắc chắn muốn xóa sản phẩm này? Hành động này không thể hoàn tác.')) return;
+    
+    try {
+        const response = await fetch(`/admin/api/san-pham/${maSanPham}`, {
+            method: 'DELETE'
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            showAlert('success', 'Xóa sản phẩm thành công!');
+            if (typeof loadSection === 'function') {
+                const currentSection = window.history.state?.section || 'san-pham';
+                loadSection(currentSection);
+            } else {
+                window.location.reload();
+            }
+        } else {
+            showAlert('danger', result.message || 'Có lỗi xảy ra khi xóa sản phẩm');
+        }
+    } catch (error) {
+        console.error('Lỗi xóa sản phẩm:', error);
+        showAlert('danger', 'Có lỗi xảy ra: ' + error.message);
+    }
+}
+
+// Xem chi tiết sản phẩm (mở tab mới)
+function viewSanPham(maSanPham) {
+    window.open(`/san-pham/${maSanPham}`, '_blank');
+}
+
+// ============================================
+// QUẢN LÝ DANH MỤC SẢN PHẨM
+// ============================================
+
+// Hiển thị tab sản phẩm
+function showSanPhamTab() {
+    document.getElementById('btnThemSanPham').style.display = 'inline-block';
+    document.getElementById('btnThemDanhMucSP').style.display = 'none';
+    document.getElementById('btnThemNhapKho').style.display = 'none';
+}
+
+// Hiển thị tab danh mục
+async function showDanhMucSanPhamTab() {
+    document.getElementById('btnThemSanPham').style.display = 'none';
+    document.getElementById('btnThemDanhMucSP').style.display = 'inline-block';
+    document.getElementById('btnThemNhapKho').style.display = 'none';
+    
+    // Đợi tab được active trước khi load dữ liệu
+    setTimeout(async () => {
+        await loadDanhMucSanPham();
+    }, 100);
+}
+
+// Load danh sách danh mục sản phẩm
+async function loadDanhMucSanPham() {
+    const tbody = document.getElementById('danhMucSanPhamTableBody');
+    if (!tbody) {
+        console.error('Không tìm thấy element danhMucSanPhamTableBody');
+        return;
+    }
+    
+    // Hiển thị loading
+    tbody.innerHTML = `
+        <tr>
+            <td colspan="6" class="text-center">
+                <div class="spinner-border spinner-border-sm text-primary" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+            </td>
+        </tr>
+    `;
+    
+    try {
+        const response = await fetch('/admin/api/san-pham/danh-muc');
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            if (data.danhMuc && data.danhMuc.length > 0) {
+                let html = '';
+                data.danhMuc.forEach(function(dm) {
+                    html += `
+                        <tr>
+                            <td>#${dm.MaDanhMuc}</td>
+                            <td><strong>${dm.TenDanhMuc}</strong></td>
+                            <td>${dm.MoTa || '-'}</td>
+                            <td><span class="badge bg-info">${dm.SoSanPham || 0} sản phẩm</span></td>
+                            <td>
+                                ${dm.TrangThai == 1 
+                                    ? '<span class="badge bg-success">Hoạt động</span>' 
+                                    : '<span class="badge bg-secondary">Ngừng</span>'}
+                            </td>
+                            <td>
+                                <button class="btn btn-sm btn-warning" onclick="openDanhMucSanPhamModal(${dm.MaDanhMuc})" title="Sửa">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                                <button class="btn btn-sm btn-danger" onclick="deleteDanhMucSanPham(${dm.MaDanhMuc})" title="Xóa">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                });
+                tbody.innerHTML = html;
+            } else {
+                tbody.innerHTML = '<tr><td colspan="6" class="text-center">Chưa có danh mục nào</td></tr>';
+            }
+        } else {
+            tbody.innerHTML = `<tr><td colspan="6" class="text-center text-danger">${data.message || 'Có lỗi xảy ra'}</td></tr>`;
+        }
+    } catch (error) {
+        console.error('Lỗi load danh mục:', error);
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center text-danger">Lỗi: ${error.message}</td></tr>`;
+        showAlert('danger', 'Có lỗi xảy ra khi tải danh mục: ' + error.message);
+    }
+}
+
+// Mở modal thêm/sửa danh mục sản phẩm
+async function openDanhMucSanPhamModal(maDanhMuc = null) {
+    const modalElement = document.getElementById('danhMucSanPhamModal');
+    if (!modalElement) {
+        showAlert('danger', 'Không tìm thấy modal danh mục');
+        return;
+    }
+    
+    const modal = new bootstrap.Modal(modalElement);
+    const form = document.getElementById('danhMucSanPhamForm');
+    const modalTitle = document.getElementById('danhMucSanPhamModalLabel');
+    
+    if (!form || !modalTitle) {
+        showAlert('danger', 'Không tìm thấy form hoặc modal title');
+        return;
+    }
+    
+    form.reset();
+    const maDanhMucInput = document.getElementById('danhMucSanPhamMaDanhMuc');
+    const trangThaiInput = document.getElementById('danhMucSanPhamTrangThai');
+    
+    if (maDanhMucInput) maDanhMucInput.value = '';
+    if (trangThaiInput) trangThaiInput.checked = true;
+    
+    if (maDanhMuc) {
+        modalTitle.innerHTML = '<i class="bi bi-pencil-square"></i> Sửa danh mục';
+        try {
+            const response = await fetch(`/admin/api/san-pham/danh-muc/${maDanhMuc}`);
+            const data = await response.json();
+            
+            if (data.success) {
+                const dm = data.danhMuc;
+                const tenDanhMucInput = document.getElementById('danhMucSanPhamTenDanhMuc');
+                const moTaInput = document.getElementById('danhMucSanPhamMoTa');
+                
+                if (maDanhMucInput) maDanhMucInput.value = dm.MaDanhMuc || '';
+                if (tenDanhMucInput) tenDanhMucInput.value = dm.TenDanhMuc || '';
+                if (moTaInput) moTaInput.value = dm.MoTa || '';
+                if (trangThaiInput) trangThaiInput.checked = dm.TrangThai == 1;
+            } else {
+                showAlert('danger', data.message || 'Không thể tải dữ liệu');
+                return;
+            }
+        } catch (error) {
+            console.error('Lỗi load danh mục:', error);
+            showAlert('danger', 'Có lỗi xảy ra: ' + error.message);
+            return;
+        }
+    } else {
+        modalTitle.innerHTML = '<i class="bi bi-plus-circle"></i> Thêm danh mục mới';
+    }
+    
+    modal.show();
+}
+
+// Submit form danh mục sản phẩm
+async function submitDanhMucSanPhamForm() {
+    const tenDanhMucInput = document.getElementById('danhMucSanPhamTenDanhMuc');
+    const moTaInput = document.getElementById('danhMucSanPhamMoTa');
+    const trangThaiInput = document.getElementById('danhMucSanPhamTrangThai');
+    const maDanhMucInput = document.getElementById('danhMucSanPhamMaDanhMuc');
+    
+    if (!tenDanhMucInput) {
+        showAlert('danger', 'Không tìm thấy form');
+        return;
+    }
+    
+    const tenDanhMuc = tenDanhMucInput.value.trim();
+    if (!tenDanhMuc) {
+        showAlert('danger', 'Vui lòng nhập tên danh mục');
+        return;
+    }
+    
+    const data = {
+        TenDanhMuc: tenDanhMuc,
+        MoTa: moTaInput ? moTaInput.value : '',
+        TrangThai: trangThaiInput && trangThaiInput.checked ? 1 : 0
+    };
+    
+    const maDanhMuc = maDanhMucInput ? maDanhMucInput.value : '';
+    const url = maDanhMuc ? `/admin/api/san-pham/danh-muc/${maDanhMuc}` : '/admin/api/san-pham/danh-muc';
+    const method = maDanhMuc ? 'PUT' : 'POST';
+    
+    try {
+        const response = await fetch(url, {
+            method: method,
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(data)
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            showAlert('success', result.message || 'Thao tác thành công!');
+            const modalElement = document.getElementById('danhMucSanPhamModal');
+            if (modalElement) {
+                const modal = bootstrap.Modal.getInstance(modalElement);
+                if (modal) modal.hide();
+            }
+            await loadDanhMucSanPham();
+            if (typeof loadSection === 'function') {
+                const currentSection = window.history.state?.section || 'san-pham';
+                loadSection(currentSection);
+            }
+        } else {
+            showAlert('danger', result.message || 'Có lỗi xảy ra');
+        }
+    } catch (error) {
+        console.error('Lỗi submit danh mục:', error);
+        showAlert('danger', 'Có lỗi xảy ra: ' + error.message);
+    }
+}
+
+// Xóa danh mục sản phẩm
+async function deleteDanhMucSanPham(maDanhMuc) {
+    if (!confirm('Bạn có chắc chắn muốn xóa danh mục này? Các sản phẩm trong danh mục sẽ không bị xóa nhưng sẽ mất liên kết.')) return;
+    
+    try {
+        const response = await fetch(`/admin/api/san-pham/danh-muc/${maDanhMuc}`, {
+            method: 'DELETE'
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            showAlert('success', 'Xóa danh mục thành công!');
+            await loadDanhMucSanPham();
+            const currentSection = window.history.state?.section || 'san-pham';
+            loadSection(currentSection);
+        } else {
+            showAlert('danger', result.message || 'Có lỗi xảy ra');
+        }
+    } catch (error) {
+        showAlert('danger', 'Có lỗi xảy ra: ' + error.message);
+    }
+}
+
+// ============================================
+// QUẢN LÝ NHẬP KHO
+// ============================================
+
+// Hiển thị tab nhập kho
+async function showNhapKhoTab() {
+    document.getElementById('btnThemSanPham').style.display = 'none';
+    document.getElementById('btnThemDanhMucSP').style.display = 'none';
+    document.getElementById('btnThemNhapKho').style.display = 'inline-block';
+    
+    // Đợi tab được active trước khi load dữ liệu
+    setTimeout(async () => {
+        await loadNhapKho();
+    }, 100);
+}
+
+// Load danh sách nhập kho
+async function loadNhapKho(form = null) {
+    const nhapKhoPane = document.getElementById('nhapKho-pane');
+    if (!nhapKhoPane) {
+        console.error('Không tìm thấy element nhapKho-pane');
+        return;
+    }
+    
+    // Hiển thị loading
+    nhapKhoPane.innerHTML = `
+        <div class="text-center p-4">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Đang tải...</span>
+            </div>
+        </div>
+    `;
+    
+    try {
+        let url = '/admin/api/nhap-kho';
+        if (form) {
+            const formData = new FormData(form);
+            const params = new URLSearchParams(formData);
+            url += `?${params}`;
+        }
+        
+        const response = await fetch(url);
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        
+        const html = await response.text();
+        
+        // API trả về toàn bộ partial view nhapKho.ejs, chỉ cần thay thế nội dung
+        nhapKhoPane.innerHTML = html;
+        
+        // Re-initialize các event listeners nếu cần
+        // (các hàm đã được định nghĩa trong nhapKho.ejs)
+    } catch (error) {
+        console.error('Lỗi load nhập kho:', error);
+        nhapKhoPane.innerHTML = `
+            <div class="alert alert-danger">
+                <i class="bi bi-exclamation-triangle"></i> Có lỗi xảy ra khi tải danh sách nhập kho: ${error.message}
+            </div>
+        `;
+        showAlert('danger', 'Có lỗi xảy ra khi tải danh sách nhập kho: ' + error.message);
+    }
+}
+
+// Reset filter nhập kho
+function resetNhapKhoFilter() {
+    loadNhapKho();
+}
+
+// Mở modal tạo phiếu nhập kho
+async function openNhapKhoModal() {
+    const modalElement = document.getElementById('nhapKhoModal');
+    if (!modalElement) {
+        showAlert('danger', 'Không tìm thấy modal nhập kho');
+        return;
+    }
+    
+    const modal = new bootstrap.Modal(modalElement);
+    
+    // Load danh sách sản phẩm để chọn
+    await loadSanPhamChoNhapKho();
+    
+    // Reset form
+    const form = document.getElementById('nhapKhoForm');
+    if (form) form.reset();
+    
+    const container = document.getElementById('nhapKhoChiTietContainer');
+    if (container) {
+        container.innerHTML = '';
+        addNhapKhoChiTietRow();
+    }
+    
+    // Reset tổng tiền
+    const tongTienElement = document.getElementById('nhapKhoTongTien');
+    if (tongTienElement) tongTienElement.textContent = '0 ₫';
+    
+    modal.show();
+}
+
+// Load danh sách sản phẩm cho dropdown
+async function loadSanPhamChoNhapKho() {
+    try {
+        const response = await fetch('/admin/api/san-pham/list');
+        const data = await response.json();
+        
+        if (data.success && data.sanPham) {
+            window.sanPhamList = data.sanPham;
+        } else {
+            window.sanPhamList = [];
+        }
+    } catch (error) {
+        console.error('Lỗi load sản phẩm:', error);
+        window.sanPhamList = [];
+    }
+}
+
+// Thêm dòng chi tiết nhập kho
+async function addNhapKhoChiTietRow() {
+    const container = document.getElementById('nhapKhoChiTietContainer');
+    if (!container) {
+        console.error('Không tìm thấy container nhapKhoChiTietContainer');
+        showAlert('danger', 'Không tìm thấy container nhập kho. Vui lòng thử lại.');
+        return;
+    }
+    
+    const row = document.createElement('tr');
+    row.className = 'nhap-kho-chi-tiet-row';
+    row.innerHTML = `
+        <td>
+            <select class="form-select form-select-sm san-pham-select" required>
+                <option value="">-- Chọn sản phẩm --</option>
+            </select>
+        </td>
+        <td>
+            <input type="number" class="form-control form-control-sm so-luong" placeholder="Số lượng" min="1" required>
+        </td>
+        <td>
+            <input type="number" class="form-control form-control-sm don-gia" placeholder="Đơn giá" min="0" step="1000" required>
+        </td>
+        <td>
+            <input type="text" class="form-control form-control-sm thanh-tien" placeholder="0" readonly>
+        </td>
+        <td>
+            <button type="button" class="btn btn-danger btn-sm" onclick="window.removeNhapKhoChiTietRow && window.removeNhapKhoChiTietRow(this)">
+                <i class="bi bi-trash"></i>
+            </button>
+        </td>
+    `;
+    
+    container.appendChild(row);
+    
+    // Load danh sách sản phẩm vào select
+    try {
+        await loadSanPhamToSelect(row.querySelector('.san-pham-select'));
+    } catch (error) {
+        console.error('Lỗi load sản phẩm vào select:', error);
+    }
+    
+    // Tính thành tiền tự động
+    const soLuongInput = row.querySelector('.so-luong');
+    const donGiaInput = row.querySelector('.don-gia');
+    
+    if (soLuongInput && donGiaInput) {
+        soLuongInput.addEventListener('input', (e) => {
+            if (window.calculateNhapKhoThanhTien) {
+                window.calculateNhapKhoThanhTien(e);
+            }
+        });
+        donGiaInput.addEventListener('input', (e) => {
+            if (window.calculateNhapKhoThanhTien) {
+                window.calculateNhapKhoThanhTien(e);
+            }
+        });
+    }
+}
+
+// Load sản phẩm vào select
+async function loadSanPhamToSelect(selectElement) {
+    try {
+        // Nếu đã có danh sách sản phẩm, sử dụng luôn
+        if (window.sanPhamList && window.sanPhamList.length > 0) {
+            window.sanPhamList.forEach(sp => {
+                const option = document.createElement('option');
+                option.value = sp.MaSanPham;
+                option.textContent = `${sp.TenSanPham} (Tồn: ${sp.SoLuongTon || 0})`;
+                selectElement.appendChild(option);
+            });
+            return;
+        }
+        
+        // Nếu chưa có, load từ API
+        const response = await fetch('/admin/api/san-pham/list');
+        const data = await response.json();
+        
+        if (data.success && data.sanPham) {
+            window.sanPhamList = data.sanPham;
+            data.sanPham.forEach(sp => {
+                const option = document.createElement('option');
+                option.value = sp.MaSanPham;
+                option.textContent = `${sp.TenSanPham} (Tồn: ${sp.SoLuongTon || 0})`;
+                selectElement.appendChild(option);
+            });
+        }
+    } catch (error) {
+        console.error('Lỗi load sản phẩm vào select:', error);
+    }
+}
+
+// Xóa dòng chi tiết
+function removeNhapKhoChiTietRow(btn) {
+    const row = btn.closest('.nhap-kho-chi-tiet-row');
+    if (row) {
+        row.remove();
+        calculateNhapKhoTongTien();
+    }
+}
+
+// Tính thành tiền cho từng dòng
+function calculateNhapKhoThanhTien(event) {
+    const row = event.target.closest('.nhap-kho-chi-tiet-row');
+    if (!row) return;
+    
+    const soLuongInput = row.querySelector('.so-luong');
+    const donGiaInput = row.querySelector('.don-gia');
+    const thanhTienInput = row.querySelector('.thanh-tien');
+    
+    if (!soLuongInput || !donGiaInput || !thanhTienInput) return;
+    
+    const soLuong = parseFloat(soLuongInput.value) || 0;
+    const donGia = parseFloat(donGiaInput.value) || 0;
+    const thanhTien = soLuong * donGia;
+    thanhTienInput.value = thanhTien.toLocaleString('vi-VN');
+    calculateNhapKhoTongTien();
+}
+
+// Tính tổng tiền
+function calculateNhapKhoTongTien() {
+    let tongTien = 0;
+    document.querySelectorAll('.nhap-kho-chi-tiet-row .thanh-tien').forEach(input => {
+        const value = input.value.replace(/\./g, '').replace(/\s/g, '');
+        tongTien += parseFloat(value) || 0;
+    });
+    const tongTienElement = document.getElementById('nhapKhoTongTien');
+    if (tongTienElement) {
+        tongTienElement.textContent = tongTien.toLocaleString('vi-VN') + ' ₫';
+    }
+}
+
+// Submit form nhập kho
+async function submitNhapKhoForm() {
+    const container = document.getElementById('nhapKhoChiTietContainer');
+    if (!container) {
+        showAlert('danger', 'Không tìm thấy danh sách sản phẩm nhập kho');
+        return;
+    }
+    
+    const chiTiet = [];
+    let hasError = false;
+    const rows = container.querySelectorAll('.nhap-kho-chi-tiet-row');
+    
+    if (rows.length === 0) {
+        showAlert('danger', 'Vui lòng thêm ít nhất một sản phẩm');
+        return;
+    }
+    
+    rows.forEach((row, index) => {
+        const maSanPhamSelect = row.querySelector('.san-pham-select');
+        const soLuongInput = row.querySelector('.so-luong');
+        const donGiaInput = row.querySelector('.don-gia');
+        
+        if (!maSanPhamSelect || !soLuongInput || !donGiaInput) {
+            hasError = true;
+            return;
+        }
+        
+        const maSanPham = maSanPhamSelect.value.trim();
+        const soLuong = soLuongInput.value.trim();
+        const donGia = donGiaInput.value.trim();
+        
+        if (!maSanPham || !soLuong || !donGia) {
+            hasError = true;
+            return;
+        }
+        
+        const soLuongNum = parseInt(soLuong);
+        const donGiaNum = parseFloat(donGia);
+        
+        if (isNaN(soLuongNum) || soLuongNum <= 0 || isNaN(donGiaNum) || donGiaNum <= 0) {
+            hasError = true;
+            return;
+        }
+        
+        chiTiet.push({
+            MaSanPham: parseInt(maSanPham),
+            SoLuong: soLuongNum,
+            DonGia: donGiaNum,
+            ThanhTien: soLuongNum * donGiaNum
+        });
+    });
+    
+    if (hasError || chiTiet.length === 0) {
+        showAlert('danger', 'Vui lòng nhập đầy đủ thông tin cho tất cả sản phẩm (sản phẩm, số lượng > 0, đơn giá > 0)');
+        return;
+    }
+    
+    const ghiChuElement = document.getElementById('nhapKhoGhiChu');
+    const data = {
+        MaNhanVien: null, // Có thể lấy từ session sau
+        GhiChu: ghiChuElement ? ghiChuElement.value.trim() : '',
+        ChiTiet: chiTiet
+    };
+    
+    try {
+        const response = await fetch('/admin/api/nhap-kho', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(data)
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            showAlert('success', result.message || 'Tạo phiếu nhập kho thành công!');
+            const modalElement = document.getElementById('nhapKhoModal');
+            if (modalElement) {
+                const modal = bootstrap.Modal.getInstance(modalElement);
+                if (modal) modal.hide();
+            }
+            await loadNhapKho();
+            // Reload section để cập nhật số lượng tồn kho
+            if (typeof loadSection === 'function') {
+                const currentSection = window.history.state?.section || 'san-pham';
+                loadSection(currentSection);
+            }
+        } else {
+            showAlert('danger', result.message || 'Có lỗi xảy ra');
+        }
+    } catch (error) {
+        console.error('Lỗi submit nhập kho:', error);
+        showAlert('danger', 'Có lỗi xảy ra: ' + error.message);
+    }
+}
+
+// Xem chi tiết phiếu nhập kho
+async function viewNhapKhoDetail(maPhieuNhap) {
+    try {
+        const response = await fetch(`/admin/api/nhap-kho/${maPhieuNhap}`);
+        const data = await response.json();
+        
+        if (data.success) {
+            const phieu = data.phieuNhap;
+            let html = `
+                <div class="modal-header">
+                    <h5 class="modal-title">Chi tiết phiếu nhập #${phieu.MaPhieuNhap}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p><strong>Ngày nhập:</strong> ${new Date(phieu.NgayNhap).toLocaleString('vi-VN')}</p>
+                    <p><strong>Nhân viên:</strong> ${phieu.TenNhanVien || '-'}</p>
+                    <p><strong>Tổng tiền:</strong> ${new Intl.NumberFormat('vi-VN', {style: 'currency', currency: 'VND'}).format(phieu.TongTien)}</p>
+                    <hr>
+                    <h6>Chi tiết sản phẩm:</h6>
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Sản phẩm</th>
+                                <th>Số lượng</th>
+                                <th>Đơn giá</th>
+                                <th>Thành tiền</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+            
+            phieu.ChiTiet.forEach(ct => {
+                html += `
+                    <tr>
+                        <td>${ct.TenSanPham}</td>
+                        <td>${ct.SoLuong} ${ct.DonViTinh || ''}</td>
+                        <td>${new Intl.NumberFormat('vi-VN', {style: 'currency', currency: 'VND'}).format(ct.DonGia)}</td>
+                        <td>${new Intl.NumberFormat('vi-VN', {style: 'currency', currency: 'VND'}).format(ct.ThanhTien)}</td>
+                    </tr>
+                `;
+            });
+            
+            html += `
+                        </tbody>
+                    </table>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                </div>
+            `;
+            
+            // Tạo modal động
+            const modalDiv = document.createElement('div');
+            modalDiv.className = 'modal fade';
+            modalDiv.id = 'nhapKhoDetailModal';
+            modalDiv.innerHTML = `<div class="modal-dialog modal-lg"><div class="modal-content">${html}</div></div>`;
+            document.body.appendChild(modalDiv);
+            
+            const modal = new bootstrap.Modal(modalDiv);
+            modal.show();
+            
+            modalDiv.addEventListener('hidden.bs.modal', () => {
+                modalDiv.remove();
+            });
+        } else {
+            showAlert('danger', data.message || 'Không thể tải chi tiết');
+        }
+    } catch (error) {
+        showAlert('danger', 'Có lỗi xảy ra: ' + error.message);
+    }
+}
+
+// Xóa phiếu nhập kho
+async function deleteNhapKho(maPhieuNhap) {
+    if (!confirm('Bạn có chắc chắn muốn xóa phiếu nhập này? Số lượng tồn kho sẽ bị trừ lại.')) return;
+    
+    try {
+        const response = await fetch(`/admin/api/nhap-kho/${maPhieuNhap}`, {
+            method: 'DELETE'
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            showAlert('success', 'Xóa phiếu nhập kho thành công!');
+            await loadNhapKho();
+            const currentSection = window.history.state?.section || 'san-pham';
+            loadSection(currentSection);
+        } else {
+            showAlert('danger', result.message || 'Có lỗi xảy ra');
+        }
+    } catch (error) {
+        showAlert('danger', 'Có lỗi xảy ra: ' + error.message);
+    }
+}
+
+// Đảm bảo các hàm ở global scope
+window.showSanPhamTab = showSanPhamTab;
+window.showDanhMucSanPhamTab = showDanhMucSanPhamTab;
+window.showNhapKhoTab = showNhapKhoTab;
+window.loadDanhMucSanPham = loadDanhMucSanPham;
+window.loadNhapKho = loadNhapKho;
+window.openDanhMucSanPhamModal = openDanhMucSanPhamModal;
+window.submitDanhMucSanPhamForm = submitDanhMucSanPhamForm;
+window.deleteDanhMucSanPham = deleteDanhMucSanPham;
+window.openNhapKhoModal = openNhapKhoModal;
+window.submitNhapKhoForm = submitNhapKhoForm;
+window.viewNhapKhoDetail = viewNhapKhoDetail;
+window.deleteNhapKho = deleteNhapKho;
+
+// Khởi tạo tabs với event listeners
+function initSanPhamTabs() {
+    const tabsContainer = document.getElementById('sanPhamTabs');
+    if (!tabsContainer) return;
+    
+    // Thêm event listeners cho tabs
+    tabsContainer.addEventListener('click', function(e) {
+        const btn = e.target.closest('button[data-tab]');
+        if (!btn) return;
+        
+        const tabName = btn.getAttribute('data-tab');
+        if (tabName === 'sanPham') {
+            showSanPhamTab();
+        } else if (tabName === 'danhMucSP') {
+            showDanhMucSanPhamTab();
+        } else if (tabName === 'nhapKho') {
+            showNhapKhoTab();
+        }
+    });
+    
+    // Lắng nghe Bootstrap tab events
+    const tabButtons = tabsContainer.querySelectorAll('button[data-bs-toggle="tab"]');
+    tabButtons.forEach(btn => {
+        btn.addEventListener('shown.bs.tab', function(e) {
+            const tabName = this.getAttribute('data-tab');
+            if (tabName === 'sanPham') {
+                showSanPhamTab();
+            } else if (tabName === 'danhMucSP') {
+                showDanhMucSanPhamTab();
+            } else if (tabName === 'nhapKho') {
+                showNhapKhoTab();
+            }
+        });
+    });
+    
+    // Khởi tạo tab mặc định
+    setTimeout(() => {
+        showSanPhamTab();
+    }, 50);
+}
+
+// Khởi tạo khi load trang
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initSanPhamTabs);
+} else {
+    // DOM đã được load
+    setTimeout(initSanPhamTabs, 100);
+}
+
+// Export tất cả hàm ra global scope
+window.loadSanPham = loadSanPham;
+window.resetSanPhamFilter = resetSanPhamFilter;
+window.openSanPhamModal = openSanPhamModal;
+window.submitSanPhamForm = submitSanPhamForm;
+window.deleteSanPham = deleteSanPham;
+window.viewSanPham = viewSanPham;
+window.showSanPhamTab = showSanPhamTab;
+window.showDanhMucSanPhamTab = showDanhMucSanPhamTab;
+window.showNhapKhoTab = showNhapKhoTab;
+window.loadDanhMucSanPham = loadDanhMucSanPham;
+window.loadNhapKho = loadNhapKho;
+window.openDanhMucSanPhamModal = openDanhMucSanPhamModal;
+window.submitDanhMucSanPhamForm = submitDanhMucSanPhamForm;
+window.deleteDanhMucSanPham = deleteDanhMucSanPham;
+window.openNhapKhoModal = openNhapKhoModal;
+window.submitNhapKhoForm = submitNhapKhoForm;
+window.viewNhapKhoDetail = viewNhapKhoDetail;
+window.deleteNhapKho = deleteNhapKho;
+window.addNhapKhoChiTietRow = addNhapKhoChiTietRow;
+window.removeNhapKhoChiTietRow = removeNhapKhoChiTietRow;
+window.calculateNhapKhoThanhTien = calculateNhapKhoThanhTien;
+window.calculateNhapKhoTongTien = calculateNhapKhoTongTien;
+window.loadSanPhamToSelect = loadSanPhamToSelect;
+window.loadSanPhamChoNhapKho = loadSanPhamChoNhapKho;
+window.initSanPhamTabs = initSanPhamTabs;
+</script>
+
+<!-- Modal Thêm/Sửa Danh mục Sản phẩm -->
+<div class="modal fade" id="danhMucSanPhamModal" tabindex="-1" aria-labelledby="danhMucSanPhamModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="danhMucSanPhamModalLabel">
+                    <i class="bi bi-plus-circle"></i> Thêm danh mục mới
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="danhMucSanPhamForm" onsubmit="event.preventDefault(); submitDanhMucSanPhamForm();">
+                <div class="modal-body">
+                    <input type="hidden" id="danhMucSanPhamMaDanhMuc" name="MaDanhMuc">
+                    
+                    <div class="mb-3">
+                        <label for="danhMucSanPhamTenDanhMuc" class="form-label">Tên danh mục <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="danhMucSanPhamTenDanhMuc" name="TenDanhMuc" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="danhMucSanPhamMoTa" class="form-label">Mô tả</label>
+                        <textarea class="form-control" id="danhMucSanPhamMoTa" name="MoTa" rows="3"></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="danhMucSanPhamTrangThai" name="TrangThai" checked>
+                            <label class="form-check-label" for="danhMucSanPhamTrangThai">
+                                Hoạt động
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-circle"></i> Lưu
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Tạo Phiếu Nhập Kho -->
+<div class="modal fade" id="nhapKhoModal" tabindex="-1" aria-labelledby="nhapKhoModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="nhapKhoModalLabel">
+                    <i class="bi bi-arrow-down-circle"></i> Tạo phiếu nhập kho
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="nhapKhoForm" onsubmit="event.preventDefault(); submitNhapKhoForm();">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Ghi chú</label>
+                        <textarea class="form-control" id="nhapKhoGhiChu" name="GhiChu" rows="2"></textarea>
+                    </div>
+                    
+                    <hr>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h6 class="mb-0">Chi tiết sản phẩm</h6>
+                        <button type="button" class="btn btn-sm btn-success" onclick="addNhapKhoChiTietRow()">
+                            <i class="bi bi-plus-circle"></i> Thêm sản phẩm
+                        </button>
+                    </div>
+                    
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Sản phẩm</th>
+                                    <th>Số lượng</th>
+                                    <th>Đơn giá</th>
+                                    <th>Thành tiền</th>
+                                    <th>Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody id="nhapKhoChiTietContainer">
+                                <!-- Sẽ được thêm động -->
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <th colspan="3" class="text-end">Tổng tiền:</th>
+                                    <th id="nhapKhoTongTien">0 ₫</th>
+                                    <th></th>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-circle"></i> Tạo phiếu nhập
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
